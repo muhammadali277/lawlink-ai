@@ -44,7 +44,8 @@ class _ClientMeetingNotesScreenState
             .eq('id', widget.appointmentId)
             .single();
 
-        note = await service.getMeetingNote(
+        // Clients get the shared view (private notes are never returned).
+        note = await service.getSharedMeetingNote(
         widget.appointmentId,
         );
     } catch (e) {

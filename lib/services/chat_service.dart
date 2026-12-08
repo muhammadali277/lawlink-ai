@@ -51,14 +51,6 @@ class ChatService {
         'client_id': clientId,
 
         'lawyer_id': lawyerId,
-
-        'last_message': '',
-
-        'last_sender_id': '',
-
-        'last_message_time':
-            DateTime.now()
-                .toIso8601String(),
       })
               .select()
               .single();
@@ -122,28 +114,8 @@ class ChatService {
           .select('id')
           .single();
 
-      // =============================
-      // UPDATE CONVERSATION
-      // =============================
-
-      await supabase
-          .from('conversations')
-          .update({
-
-        'last_message':
-            cleanText,
-
-        'last_sender_id':
-            senderId,
-
-        'last_message_time':
-            DateTime.now()
-                .toIso8601String(),
-      })
-          .eq(
-            'id',
-            conversationId,
-          );
+      // The conversation preview (last_message, last_sender_id,
+      // last_message_time) is updated by a database trigger.
 
       // Push to the receiver is sent server-side (sender name, recipient
       // and content are read from the database, not trusted from the client).

@@ -10,8 +10,6 @@ class AppointmentService {
   final supabase = Supabase.instance.client;
   final NotifyService _notify = NotifyService();
 
-  static const Set<String> _lawyerDecisions = {'approved', 'rejected'};
-
   // =========================
   // CREATE LAWYER SLOT
   // =========================
@@ -74,12 +72,10 @@ class AppointmentService {
   }) async {
     try {
       final formattedDate =
-          selectedDate
-              .toIso8601String()
-              .split('T')[0];
+          selectedDate.toIso8601String().split('T')[0];
 
-      // GET ALL AVAILABLE SLOTS
-
+      // is_booked is maintained server-side and is true while a pending or
+      // approved appointment holds the slot.
       final slots = await supabase
           .from('lawyer_slots')
           .select()
@@ -88,52 +84,9 @@ class AppointmentService {
           .eq('is_booked', false)
           .order('slot_time');
 
-      // GET PENDING + APPROVED APPOINTMENTS
-
-      final appointments =
-          await supabase
-              .from('appointments')
-              .select(
-                'slot_id, status',
-              )
-              .eq(
-                'lawyer_id',
-                lawyerId,
-              )
-              .eq(
-                'appointment_date',
-                formattedDate,
-              )
-              .inFilter(
-                'status',
-                ['pending', 'approved'],
-              );
-
-      final blockedSlotIds =
-          appointments
-              .map(
-                (e) => e['slot_id']
-                    .toString(),
-              )
-              .toList();
-
-      // REMOVE BLOCKED SLOTS
-
-      final availableSlots =
-          slots.where((slot) {
-        return !blockedSlotIds.contains(
-          slot['id'].toString(),
-        );
-      }).toList();
-
-      return List<
-          Map<String,
-              dynamic>>.from(
-        availableSlots,
-      );
+      return List<Map<String, dynamic>>.from(slots);
     } catch (e) {
       logDebug('Get Available Slots Error', e);
-
       return [];
     }
   }
@@ -142,6 +95,13 @@ class AppointmentService {
   // BOOK SLOT APPOINTMENT
   // =========================
 
+  /// Books a slot atomically via the `book_appointment` RPC. The server locks
+  /// the slot, validates the lawyer/slot/client, fills in names and images,
+  /// and rejects double bookings. Throws [AppointmentException] with a
+  /// user-friendly message on failure.
+  ///
+  /// lawyerId/lawyerName/slotTime/date are kept for call-site compatibility;
+  /// the server derives them from the slot.
   Future<void> bookSlotAppointment({
     required String lawyerId,
     required String lawyerName,
@@ -152,105 +112,21 @@ class AppointmentService {
     String notes = '',
   }) async {
     try {
-      final user =
-          supabase.auth.currentUser;
-
-      if (user == null) return;
-
-      // CHECK EXISTING BOOKING
-
-      final existing =
-          await supabase
-              .from('appointments')
-              .select()
-              .eq('slot_id', slotId)
-              .inFilter(
-                'status',
-                [
-                  'pending',
-                  'approved',
-                ],
-              );
-
-      if (existing.isNotEmpty) {
-        throw Exception(
-          'This slot is already booked.',
-        );
-      }
-
-      // GET CLIENT PROFILE
-
-      final profile =
-          await supabase
-              .from('profiles')
-              .select()
-              .eq('id', user.id)
-              .single();
-
-      // CREATE APPOINTMENT
-
-      final inserted = await supabase
-          .from('appointments')
-          .insert({
-        'client_id': user.id,
-
-        'client_email': user.email,
-
-        'client_name':
-            profile['name'],
-
-        'client_profile_image':
-            profile['profile_image'],
-
-        'lawyer_id': lawyerId,
-
-        'lawyer_name': lawyerName,
-
-        'lawyer_image':
-        (
-          await supabase
-              .from('profiles')
-              .select(
-                'profile_image',
-              )
-              .eq(
-                'id',
-                lawyerId,
-              )
-              .single()
-        )['profile_image'],
-        
-        'appointment_date':
-            date
-                .toIso8601String()
-                .split('T')[0],
-
-        'appointment_slot':
-            slotTime,
-
-        'slot_time': slotTime,
-
-        'slot_id': slotId,
-
-        'meeting_type':
-            meetingType,
-
-        'notes': notes,
-
-        // IMPORTANT
-        'status': 'pending',
-      })
-          .select('id')
-          .single();
+      final appointmentId = await supabase.rpc(
+        'book_appointment',
+        params: {
+          'p_slot_id': slotId,
+          'p_meeting_type': meetingType,
+          'p_notes': notes,
+        },
+      );
 
       // In-app notification, push and emails are sent server-side by the
       // `notify` Edge Function, which derives recipients from the database.
-      unawaited(
-        _notify.appointmentRequested(inserted['id'].toString()),
-      );
-    } catch (e, st) {
+      unawaited(_notify.appointmentRequested(appointmentId.toString()));
+    } on PostgrestException catch (e, st) {
       logDebug('Booking appointment failed', e, st);
-      rethrow;
+      throw AppointmentException(e.message);
     }
   }
 
@@ -402,33 +278,42 @@ class AppointmentService {
     // =========================
     // UPDATE APPOINTMENT STATUS
     // =========================
+    /// Lawyer approves/rejects (or completes/cancels) an appointment via the
+    /// `set_appointment_status` RPC, which also frees the slot when needed.
+    /// [slotId] is kept for call-site compatibility.
     Future<void> updateAppointmentStatus(
       String appointmentId,
       String? slotId,
       String status,
     ) async {
-      if (!_lawyerDecisions.contains(status)) {
-        throw ArgumentError.value(status, 'status', 'Unsupported status');
-      }
-
-      await supabase
-          .from('appointments')
-          .update({
-            'status': status,
-          })
-          .eq('id', appointmentId);
-
-      if (slotId != null) {
-        await supabase
-            .from('lawyer_slots')
-            .update({
-              'is_booked': status == 'approved',
-            })
-            .eq('id', slotId);
+      try {
+        await supabase.rpc(
+          'set_appointment_status',
+          params: {
+            'p_appointment_id': appointmentId,
+            'p_status': status,
+          },
+        );
+      } on PostgrestException catch (e, st) {
+        logDebug('Updating appointment status failed', e, st);
+        throw AppointmentException(e.message);
       }
 
       // Client in-app notification, push and email are sent server-side.
       unawaited(_notify.appointmentStatusChanged(appointmentId));
+    }
+
+    /// Client withdraws their own pending/approved appointment.
+    Future<void> cancelAppointment(String appointmentId) async {
+      try {
+        await supabase.rpc(
+          'cancel_appointment',
+          params: {'p_appointment_id': appointmentId},
+        );
+      } on PostgrestException catch (e, st) {
+        logDebug('Cancelling appointment failed', e, st);
+        throw AppointmentException(e.message);
+      }
     }
 
       // =========================
@@ -506,4 +391,14 @@ class AppointmentService {
         return {};
       }
     }
+}
+
+/// User-facing error from an appointment operation (message is safe to show).
+class AppointmentException implements Exception {
+  AppointmentException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
 }

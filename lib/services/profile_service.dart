@@ -103,34 +103,7 @@ class ProfileService {
         })
         .eq('id', user.id);
 
-    // =========================
-    // GET ROLE
-    // =========================
-
-    final profile =
-        await supabase
-            .from('profiles')
-            .select()
-            .eq('id', user.id)
-            .single();
-
-    // =========================
-    // UPDATE LAWYERS TABLE
-    // =========================
-
-    if (profile['role'] ==
-        'lawyer') {
-      await supabase
-          .from('lawyers')
-          .update({
-            'name': name,
-            'phone': phone,
-            'address': address,
-            'bio': bio,
-            'profile_image':
-                profileImage,
-          })
-          .eq('id', user.id);
-    }
+    // Lawyer rows and appointment display names/images are kept in sync
+    // by the profiles_propagate_changes database trigger.
   }
 }

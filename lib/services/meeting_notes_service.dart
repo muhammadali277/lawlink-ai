@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../core/log.dart';
 import '../models/meeting_note_model.dart';
 
 class MeetingNotesService {
@@ -71,6 +72,27 @@ class MeetingNotesService {
       return MeetingNote.fromMap(response);
     } catch (e) {
       print("GET MEETING NOTE ERROR: $e");
+      return null;
+    }
+  }
+
+  // ==========================
+  // GET SHARED NOTE (CLIENT VIEW)
+  // ==========================
+
+  /// What the client may see: everything except `private_notes`, which the
+  /// database never returns to clients.
+  Future<MeetingNote?> getSharedMeetingNote(String appointmentId) async {
+    try {
+      final rows = await supabase.rpc(
+        'get_shared_meeting_note',
+        params: {'p_appointment_id': appointmentId},
+      ) as List<dynamic>;
+
+      if (rows.isEmpty) return null;
+      return MeetingNote.fromMap(Map<String, dynamic>.from(rows.first as Map));
+    } catch (e) {
+      logDebug('Get shared meeting note failed', e);
       return null;
     }
   }

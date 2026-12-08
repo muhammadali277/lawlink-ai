@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/court_model.dart';
 import '../../services/auth_service.dart';
@@ -527,8 +528,6 @@ class _SignupScreenState extends State<SignupScreen> {
                   courtIds: selectedRole == 'lawyer'
                       ? selectedCourts.map((c) => c.id).toList()
                       : null,
-                  // courtType intentionally not passed — new signups
-                  // rely on lawyer_courts instead (see AuthService).
                 );
 
                 if (mounted) {
@@ -546,10 +545,17 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
                   );
                 } else if (mounted) {
+                  // With email confirmation on, sign-up returns no session.
+                  final needsConfirmation =
+                      Supabase.instance.client.auth.currentSession == null;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    SnackBar(
                       behavior: SnackBarBehavior.floating,
-                      content: Text('Account created successfully'),
+                      content: Text(
+                        needsConfirmation
+                            ? 'Account created! Check your inbox to confirm your email, then sign in.'
+                            : 'Account created successfully',
+                      ),
                     ),
                   );
                   Navigator.pop(context);

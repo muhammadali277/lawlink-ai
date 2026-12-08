@@ -145,14 +145,11 @@ class NotificationService {
     final user = _supabase.auth.currentUser;
     if (user == null) return;
 
-    await _supabase.from('device_tokens').upsert(
-      {
-        'user_id': user.id,
-        'fcm_token': token,
-        'platform': _platform,
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      },
-      onConflict: 'fcm_token',
+    // RPC (not a plain upsert) so a token previously registered by another
+    // account on this device is re-assigned instead of failing RLS.
+    await _supabase.rpc(
+      'register_device_token',
+      params: {'p_token': token, 'p_platform': _platform},
     );
   }
 

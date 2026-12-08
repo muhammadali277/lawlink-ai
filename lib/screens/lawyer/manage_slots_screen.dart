@@ -838,6 +838,12 @@ class _ManageSlotsScreenState
                                 'slot_id',
                                 slot['id'],
                               )
+                              // Only the live booking; older rejected or
+                              // cancelled ones would make maybeSingle() throw.
+                              .inFilter(
+                                'status',
+                                ['pending', 'approved'],
+                              )
                               .maybeSingle(),
                           builder: (
                             context,
