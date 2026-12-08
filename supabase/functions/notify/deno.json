@@ -1,0 +1,7 @@
+{
+  "imports": {
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@^2",
+    "firebase-admin/app": "npm:firebase-admin@^13/app",
+    "firebase-admin/messaging": "npm:firebase-admin@^13/messaging"
+  }
+}

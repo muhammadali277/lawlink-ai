@@ -1,0 +1,5 @@
+{
+  "SUPABASE_URL": "https://YOUR-PROJECT-REF.supabase.co",
+  "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_xxxxxxxxxxxxxxxxxxxxxxxx",
+  "FCM_VAPID_KEY": "YOUR_WEB_PUSH_CERTIFICATE_PUBLIC_KEY"
+}

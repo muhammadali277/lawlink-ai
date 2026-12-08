@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "228784848463",
+    "project_id": "linklaw-72a38",
+    "storage_bucket": "linklaw-72a38.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:228784848463:android:80466916ac0f2385f1f43a",
+        "android_client_info": {
+          "package_name": "com.muhammadali.lawlink"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCBbs0fGBMyo2tmPkCwu79i1sNUuszrEVU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
