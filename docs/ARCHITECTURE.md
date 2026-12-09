@@ -52,7 +52,7 @@ lib/
 | `/admin`, `/admin/verify-lawyers` | Admin | admin |
 | `/notifications` | Notifications | any signed-in user |
 
-Detail screens that take objects (lawyer profile, chat thread, meeting notes) are still pushed imperatively. They get their own URLs, such as `/lawyers/:id`, once their data comes from repositories.
+Detail screens that take objects (lawyer profile, chat thread, meeting notes) are still pushed imperatively. Phase 5 gives them id-based URLs such as `/lawyers/:id` (see [`ROADMAP.md`](ROADMAP.md)).
 
 ## Data layer
 
@@ -92,6 +92,28 @@ Screens render providers with `AsyncValueView`, which gives consistent loading, 
 - `DateFormat` instances are `static final`, not created per row.
 - Search input is debounced before it reaches a provider.
 
+## Conventions for upcoming phases
+
+These rules apply to new code now, so later phases plug in without rewrites.
+
+**UI and theme (prepares Phase 7)**
+- New widgets take colours, text styles, spacing and radii from `Theme.of(context)` (and, from Phase 7, the `AppColors`/`AppSpacing` theme extensions), not from hard-coded `Colors.*` or literal numbers.
+- Reusable UI goes in `lib/shared/`; feature widgets stay in their feature. Phase 7 moves shared components into `lib/shared/ui/`.
+- Text that comes from users or data (names, court names, notes) is always bounded (`maxLines` + ellipsis, or wraps) and sits in `Flexible`/`Expanded` inside rows.
+- Interactive icons get a `tooltip` or `Semantics` label.
+
+**SaaS readiness (prepares Phases 9–10)**
+- **Server is the authority.** Any limit that will become a paid feature (slots per week, featured listing, seats, exports) is enforced in an RPC or RLS policy, never only in the UI. The UI only shows the result.
+- **One entitlements entry point.** Future feature checks go through a single `entitlementsProvider` / `Entitlements` value object (`allows(Feature.x)`, `limit(Limit.y)`). Feature code never compares plan names or prices.
+- **Don't assume "lawyer = paying account".** Repositories take explicit ids (`lawyerId`, later `organizationId`) instead of reading the signed-in user deep inside data code, so firm accounts (many lawyers, one subscription) fit in later.
+- **Verification ≠ subscription.** `verification_status` (bar and identity check) stays separate from billing status. A verified lawyer can be on any plan.
+- **Billing is its own feature.** It lives in `features/billing/{data,domain,presentation}` plus `supabase/functions/billing-*`. Payment providers sit behind a `PaymentGateway` adapter. Webhooks (signature-verified, idempotent) are the only writers of subscription status.
+- **Money and time.** Amounts are integer minor units plus an ISO currency (`PKR`, `USD`), never `double`. Periods and expiry are `timestamptz` in UTC; the UI shows Pakistan time.
+
+## Quality gates
+
+CI ([`docs/CI.md`](CI.md)) blocks merges to `main` unless formatting, analysis (no warnings), Flutter tests, pgTAP database tests, edge-function checks and the web build all pass.
+
 ## Migration status
 
 | Area | State |
@@ -105,4 +127,7 @@ Screens render providers with `AsyncValueView`, which gives consistent loading, 
 | Pagination (notifications, chat, lawyers), change-only realtime | ✅ Phase 3 |
 | Image caching (`AppAvatar`, `AppNetworkImage`) | ✅ Phase 3 |
 | Derived providers, no work in `build()` | ✅ Phase 3 |
-| URL routes for detail screens (`/lawyers/:id`, `/chats/:id`, …) | ⏳ Phase 4 |
+| CI quality gates (format, analyze, tests, pgTAP, edge functions, web build) | ✅ Phase 4 |
+| URL routes for detail screens (`/lawyers/:id`, `/chats/:id`, …) | ⏳ Phase 5 |
+| Design tokens, shared UI components, responsive layouts, a11y | ⏳ Phase 7 |
+| Organizations, entitlements, billing | ⏳ Phases 9–10 |
