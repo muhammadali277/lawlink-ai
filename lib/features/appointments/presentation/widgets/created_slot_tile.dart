@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-class CreatedSlotTile
-    extends StatelessWidget {
-
+class CreatedSlotTile extends StatelessWidget {
   final String date;
 
   final String time;
@@ -16,7 +14,6 @@ class CreatedSlotTile
   final VoidCallback onDelete;
 
   const CreatedSlotTile({
-
     super.key,
 
     required this.date,
@@ -33,10 +30,7 @@ class CreatedSlotTile
   });
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-
+  Widget build(BuildContext context) {
     Color statusColor;
 
     String statusText;
@@ -44,193 +38,102 @@ class CreatedSlotTile
     IconData statusIcon;
 
     if (isExpired) {
+      statusColor = Colors.grey;
 
-      statusColor =
-          Colors.grey;
+      statusText = 'Expired';
 
-      statusText =
-          'Expired';
-
-      statusIcon =
-          Icons.history;
-
+      statusIcon = Icons.history;
     } else if (isBooked) {
+      statusColor = Colors.red;
 
-      statusColor =
-          Colors.red;
+      statusText = 'Booked';
 
-      statusText =
-          'Booked';
-
-      statusIcon =
-          Icons.lock_clock;
-
+      statusIcon = Icons.lock_clock;
     } else {
+      statusColor = const Color(0xFF1E3A8A);
 
-      statusColor =
-          const Color(
-        0xFF1E3A8A,
-      );
+      statusText = 'Available';
 
-      statusText =
-          'Available';
-
-      statusIcon =
-          Icons.schedule;
+      statusIcon = Icons.schedule;
     }
 
     return Opacity(
-
-      opacity:
-          isExpired ? 0.72 : 1,
+      opacity: isExpired ? 0.72 : 1,
 
       child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
 
-        margin:
-            const EdgeInsets.only(
-          bottom: 12,
-        ),
-
-        padding:
-            const EdgeInsets.all(
-          16,
-        ),
+        padding: const EdgeInsets.all(16),
 
         decoration: BoxDecoration(
-
           color: Colors.white,
 
-          borderRadius:
-              BorderRadius.circular(
-            20,
-          ),
+          borderRadius: BorderRadius.circular(20),
 
           boxShadow: [
-
             BoxShadow(
-
-              color:
-                  Colors.black
-                      .withValues(alpha: 0.04,),
+              color: Colors.black.withValues(alpha: 0.04),
 
               blurRadius: 10,
 
-              offset:
-                  const Offset(
-                0,
-                5,
-              ),
+              offset: const Offset(0, 5),
             ),
           ],
         ),
 
         child: Row(
-
           children: [
-
             // =====================
             // ICON
             // =====================
 
             Container(
-
-              padding:
-                  const EdgeInsets.all(
-                12,
-              ),
+              padding: const EdgeInsets.all(12),
 
               decoration: BoxDecoration(
+                color: statusColor.withValues(alpha: 0.12),
 
-                color:
-                    statusColor
-                        .withValues(alpha: 0.12,),
-
-                borderRadius:
-                    BorderRadius.circular(
-                  16,
-                ),
+                borderRadius: BorderRadius.circular(16),
               ),
 
-              child: Icon(
-
-                statusIcon,
-
-                color:
-                    statusColor,
-              ),
+              child: Icon(statusIcon, color: statusColor),
             ),
 
-            const SizedBox(
-              width: 16,
-            ),
+            const SizedBox(width: 16),
 
             // =====================
             // SLOT INFO
             // =====================
-
             Expanded(
-
               child: Column(
-
-                crossAxisAlignment:
-                    CrossAxisAlignment
-                        .start,
+                crossAxisAlignment: CrossAxisAlignment.start,
 
                 children: [
-
                   Text(
-
                     time,
 
-                    style:
-                        const TextStyle(
-
+                    style: const TextStyle(
                       fontSize: 16,
 
-                      fontWeight:
-                          FontWeight.bold,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
 
-                  const SizedBox(
-                    height: 4,
-                  ),
+                  const SizedBox(height: 4),
 
-                  Text(
-
-                    date,
-
-                    style: TextStyle(
-
-                      color:
-                          Colors.grey[700],
-                    ),
-                  ),
+                  Text(date, style: TextStyle(color: Colors.grey[700])),
 
                   // =====================
                   // CLIENT NAME
                   // =====================
-
                   if (clientName != null)
-
                     Padding(
-
-                      padding:
-                          const EdgeInsets.only(
-                        top: 6,
-                      ),
+                      padding: const EdgeInsets.only(top: 6),
 
                       child: Text(
-
                         'Booked by $clientName',
 
-                        style: TextStyle(
-
-                          color:
-                              Colors.grey[700],
-
-                          fontSize: 13,
-                        ),
+                        style: TextStyle(color: Colors.grey[700], fontSize: 13),
                       ),
                     ),
                 ],
@@ -240,61 +143,37 @@ class CreatedSlotTile
             // =====================
             // STATUS
             // =====================
-
             Container(
-
-              padding:
-                  const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 8,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
 
               decoration: BoxDecoration(
+                color: statusColor.withValues(alpha: 0.12),
 
-                color:
-                    statusColor
-                        .withValues(alpha: 0.12,),
-
-                borderRadius:
-                    BorderRadius.circular(
-                  14,
-                ),
+                borderRadius: BorderRadius.circular(14),
               ),
 
               child: Text(
-
                 statusText,
 
                 style: TextStyle(
+                  color: statusColor,
 
-                  color:
-                      statusColor,
-
-                  fontWeight:
-                      FontWeight.w600,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
 
-            const SizedBox(
-              width: 10,
-            ),
+            const SizedBox(width: 10),
 
             // =====================
             // DELETE
             // =====================
-
             IconButton(
+              onPressed: onDelete,
 
-              onPressed:
-                  onDelete,
+              icon: const Icon(Icons.delete_outline),
 
-              icon: const Icon(
-                Icons.delete_outline,
-              ),
-
-              color:
-                  Colors.red,
+              color: Colors.red,
             ),
           ],
         ),

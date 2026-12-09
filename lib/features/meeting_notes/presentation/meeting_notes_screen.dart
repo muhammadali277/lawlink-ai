@@ -15,10 +15,7 @@ const _log = AppLogger('MeetingNotesScreen');
 class MeetingNotesScreen extends ConsumerStatefulWidget {
   final String appointmentId;
 
-  const MeetingNotesScreen({
-    super.key,
-    required this.appointmentId,
-  });
+  const MeetingNotesScreen({super.key, required this.appointmentId});
 
   @override
   ConsumerState<MeetingNotesScreen> createState() => _MeetingNotesScreenState();
@@ -43,35 +40,35 @@ class _MeetingNotesScreenState extends ConsumerState<MeetingNotesScreen> {
     loadMeetingNotes();
   }
 
-    Future<void> loadMeetingNotes() async {
-      try {
-        // Load appointment details
-        appointmentData = await ref
-            .read(appointmentRepositoryProvider)
-            .fetchAppointment(widget.appointmentId);
+  Future<void> loadMeetingNotes() async {
+    try {
+      // Load appointment details
+      appointmentData = await ref
+          .read(appointmentRepositoryProvider)
+          .fetchAppointment(widget.appointmentId);
 
-        // Load meeting note
-        final note = await ref
-            .read(meetingNotesRepositoryProvider)
-            .fetchNote(widget.appointmentId);
+      // Load meeting note
+      final note = await ref
+          .read(meetingNotesRepositoryProvider)
+          .fetchNote(widget.appointmentId);
 
-        if (note != null) {
-          caseSummaryController.text = note.caseSummary ?? '';
-          discussionController.text = note.meetingDiscussion ?? '';
-          documentsController.text = note.documentsRequired ?? '';
-          privateNotesController.text = note.privateNotes ?? '';
-          nextHearing = note.nextHearing;
-        }
-      } on AppException catch (e) {
-        _log.warning('Load meeting data error', e);
+      if (note != null) {
+        caseSummaryController.text = note.caseSummary ?? '';
+        discussionController.text = note.meetingDiscussion ?? '';
+        documentsController.text = note.documentsRequired ?? '';
+        privateNotesController.text = note.privateNotes ?? '';
+        nextHearing = note.nextHearing;
       }
-
-      if (mounted) {
-        setState(() {
-          isLoading = false;
-        });
-      }
+    } on AppException catch (e) {
+      _log.warning('Load meeting data error', e);
     }
+
+    if (mounted) {
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -105,14 +102,11 @@ class _MeetingNotesScreenState extends ConsumerState<MeetingNotesScreen> {
   }) {
     return Card(
       elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               title,
@@ -134,24 +128,16 @@ class _MeetingNotesScreenState extends ConsumerState<MeetingNotesScreen> {
                 filled: true,
                 fillColor: const Color(0xFFF8FAFC),
 
-                contentPadding:
-                    const EdgeInsets.all(18),
+                contentPadding: const EdgeInsets.all(18),
 
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(
-                    color: Colors.grey.shade300,
-                  ),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
                 ),
 
                 focusedBorder: const OutlineInputBorder(
-                  borderRadius: BorderRadius.all(
-                    Radius.circular(16),
-                  ),
-                  borderSide: BorderSide(
-                    color: Color(0xFF1E3A8A),
-                    width: 2,
-                  ),
+                  borderRadius: BorderRadius.all(Radius.circular(16)),
+                  borderSide: BorderSide(color: Color(0xFF1E3A8A), width: 2),
                 ),
               ),
             ),
@@ -169,34 +155,27 @@ class _MeetingNotesScreenState extends ConsumerState<MeetingNotesScreen> {
     return Row(
       children: [
         AppAvatar(
-imageUrl: imageUrl,
-radius: 26,
-backgroundColor: const Color(0xFFEFF4FF),
-placeholder: Text(
-                      name.isNotEmpty
-                          ? name[0].toUpperCase()
-                          : "?",
-                      style: const TextStyle(
-                        color: Color(0xFF1E3A8A),
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-),
+          imageUrl: imageUrl,
+          radius: 26,
+          backgroundColor: const Color(0xFFEFF4FF),
+          placeholder: Text(
+            name.isNotEmpty ? name[0].toUpperCase() : "?",
+            style: const TextStyle(
+              color: Color(0xFF1E3A8A),
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
 
         const SizedBox(width: 14),
 
         Expanded(
           child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               Text(
                 title,
-                style: TextStyle(
-                  color: Colors.grey.shade600,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
               ),
 
               const SizedBox(height: 3),
@@ -215,25 +194,16 @@ placeholder: Text(
     );
   }
 
-  Widget buildInfoTile(
-    IconData icon,
-    String title,
-    String value,
-  ) {
+  Widget buildInfoTile(IconData icon, String title, String value) {
     return Row(
       children: [
-
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: const Color(0xFFEFF4FF),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(
-            icon,
-            color: const Color(0xFF1E3A8A),
-            size: 22,
-          ),
+          child: Icon(icon, color: const Color(0xFF1E3A8A), size: 22),
         ),
 
         const SizedBox(width: 14),
@@ -242,13 +212,9 @@ placeholder: Text(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               Text(
                 title,
-                style: TextStyle(
-                  color: Colors.grey.shade600,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
               ),
 
               const SizedBox(height: 3),
@@ -262,7 +228,7 @@ placeholder: Text(
               ),
             ],
           ),
-        )
+        ),
       ],
     );
   }
@@ -270,11 +236,7 @@ placeholder: Text(
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
@@ -308,13 +270,12 @@ placeholder: Text(
                       color: Colors.black.withValues(alpha: .05),
                       blurRadius: 20,
                       offset: const Offset(0, 8),
-                    )
+                    ),
                   ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     const Text(
                       "Appointment Details",
                       style: TextStyle(
@@ -347,9 +308,7 @@ placeholder: Text(
                       "Date",
                       appointmentData?.appointmentDate != null
                           ? DateFormat('dd MMM yyyy').format(
-                              DateTime.parse(
-                                appointmentData!.appointmentDate,
-                              ),
+                              DateTime.parse(appointmentData!.appointmentDate),
                             )
                           : '',
                     ),
@@ -367,32 +326,24 @@ placeholder: Text(
               const SizedBox(height: 20),
               buildSection(
                 title: "Case Summary",
-                controller:
-                    caseSummaryController,
-                hint:
-                    "Brief overview of the client's case...",
+                controller: caseSummaryController,
+                hint: "Brief overview of the client's case...",
               ),
 
               const SizedBox(height: 18),
 
               buildSection(
-                title:
-                    "Meeting Discussion",
-                controller:
-                    discussionController,
-                hint:
-                    "Discussion during consultation...",
+                title: "Meeting Discussion",
+                controller: discussionController,
+                hint: "Discussion during consultation...",
               ),
 
               const SizedBox(height: 18),
 
               buildSection(
-                title:
-                    "Documents Required",
-                controller:
-                    documentsController,
-                hint:
-                    "Mention documents the client should provide...",
+                title: "Documents Required",
+                controller: documentsController,
+                hint: "Mention documents the client should provide...",
               ),
 
               const SizedBox(height: 18),
@@ -400,22 +351,18 @@ placeholder: Text(
               Card(
                 elevation: 1,
                 shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(20),
                 ),
                 child: Padding(
-                  padding:
-                      const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(16),
                   child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
                         "Next Hearing",
                         style: TextStyle(
                           color: Color(0xFF1E3A8A),
-                          fontWeight:
-                              FontWeight.bold,
+                          fontWeight: FontWeight.bold,
                           fontSize: 17,
                         ),
                       ),
@@ -428,17 +375,11 @@ placeholder: Text(
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: const Color(0xFF1E3A8A),
-                            ),
+                            border: Border.all(color: const Color(0xFF1E3A8A)),
                           ),
                           child: Row(
                             children: [
-
-                              const Icon(
-                                Icons.event,
-                                color: Color(0xFF1E3A8A),
-                              ),
+                              const Icon(Icons.event, color: Color(0xFF1E3A8A)),
 
                               const SizedBox(width: 12),
 
@@ -464,30 +405,24 @@ placeholder: Text(
               const SizedBox(height: 18),
 
               buildSection(
-                title:
-                    "Private Notes (Lawyer Only)",
-                controller:
-                    privateNotesController,
-                hint:
-                    "Only visible to the lawyer...",
+                title: "Private Notes (Lawyer Only)",
+                controller: privateNotesController,
+                hint: "Only visible to the lawyer...",
               ),
               const SizedBox(height: 25),
               SizedBox(
                 width: double.infinity,
                 height: 52,
-                child:
-                    ElevatedButton.icon(
+                child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
                     backgroundColor: const Color(0xFF1E3A8A),
 
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(18),
                     ),
                   ),
-                  icon:
-                      const Icon(Icons.save_rounded, color: Colors.white),
+                  icon: const Icon(Icons.save_rounded, color: Colors.white),
                   label: isSaving
                       ? const Text(
                           "Saving...",
@@ -508,75 +443,59 @@ placeholder: Text(
                   onPressed: isSaving
                       ? null
                       : () async {
-                    final appointment = appointmentData;
-                    if (appointment == null) return;
+                          final appointment = appointmentData;
+                          if (appointment == null) return;
 
-                    setState(() {
-                      isSaving = true;
-                    });
+                          setState(() {
+                            isSaving = true;
+                          });
 
-                    try {
-                      final note =
-                          MeetingNote(
-                        id: '',
-                        appointmentId:
-                            widget
-                                .appointmentId,
-                        lawyerId:
-                            appointment.lawyerId,
-                        clientId:
-                            appointment.clientId,
-                        caseSummary:
-                            caseSummaryController
-                                .text
-                                .trim(),
-                        meetingDiscussion:
-                            discussionController
-                                .text
-                                .trim(),
-                        documentsRequired:
-                            documentsController
-                                .text
-                                .trim(),
-                        nextHearing:
-                            nextHearing,
-                        privateNotes:
-                            privateNotesController
-                                .text
-                                .trim(),
-                      );
+                          try {
+                            final note = MeetingNote(
+                              id: '',
+                              appointmentId: widget.appointmentId,
+                              lawyerId: appointment.lawyerId,
+                              clientId: appointment.clientId,
+                              caseSummary: caseSummaryController.text.trim(),
+                              meetingDiscussion: discussionController.text
+                                  .trim(),
+                              documentsRequired: documentsController.text
+                                  .trim(),
+                              nextHearing: nextHearing,
+                              privateNotes: privateNotesController.text.trim(),
+                            );
 
-                      await ref
-                          .read(meetingNotesRepositoryProvider)
-                          .saveNote(note);
+                            await ref
+                                .read(meetingNotesRepositoryProvider)
+                                .saveNote(note);
 
-                      if (!mounted) return;
+                            if (!mounted) return;
 
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          backgroundColor: Colors.green,
-                          behavior: SnackBarBehavior.floating,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          content: const Text(
-                            "Meeting notes saved successfully!",
-                          ),
-                        ),
-                      );
-                    } on AppException catch (e) {
-                      if (!mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(e.message)),
-                      );
-                    } finally {
-                      if (mounted) {
-                        setState(() {
-                          isSaving = false;
-                        });
-                      }
-                    }
-                  },
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                backgroundColor: Colors.green,
+                                behavior: SnackBarBehavior.floating,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                content: const Text(
+                                  "Meeting notes saved successfully!",
+                                ),
+                              ),
+                            );
+                          } on AppException catch (e) {
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(
+                              context,
+                            ).showSnackBar(SnackBar(content: Text(e.message)));
+                          } finally {
+                            if (mounted) {
+                              setState(() {
+                                isSaving = false;
+                              });
+                            }
+                          }
+                        },
                 ),
               ),
               const SizedBox(height: 25),

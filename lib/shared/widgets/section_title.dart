@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 class SectionTitle extends StatelessWidget {
-
   final String title;
 
   final String? actionText;
@@ -17,13 +16,10 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Row(
-      mainAxisAlignment:
-          MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
       children: [
-
         Text(
           title,
 
@@ -35,7 +31,6 @@ class SectionTitle extends StatelessWidget {
         ),
 
         if (actionText != null)
-
           GestureDetector(
             onTap: onTap,
 

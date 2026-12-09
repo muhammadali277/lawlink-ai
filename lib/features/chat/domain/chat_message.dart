@@ -21,12 +21,12 @@ class ChatMessage {
   final DateTime createdAt;
 
   factory ChatMessage.fromMap(Map<String, dynamic> map) => ChatMessage(
-        id: map['id'] as String,
-        conversationId: map['conversation_id'] as String,
-        senderId: map['sender_id'] as String,
-        receiverId: map['receiver_id'] as String,
-        content: (map['content'] as String?) ?? '',
-        isSeen: (map['is_seen'] as bool?) ?? false,
-        createdAt: parseDateTimeOr(map['created_at']),
-      );
+    id: map['id'] as String,
+    conversationId: map['conversation_id'] as String,
+    senderId: map['sender_id'] as String,
+    receiverId: map['receiver_id'] as String,
+    content: (map['content'] as String?) ?? '',
+    isSeen: (map['is_seen'] as bool?) ?? false,
+    createdAt: parseDateTimeOr(map['created_at']),
+  );
 }

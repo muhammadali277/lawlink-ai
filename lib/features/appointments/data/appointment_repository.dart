@@ -52,28 +52,32 @@ class AppointmentRepository {
       .handleError(_rethrowAsAppException);
 
   Future<Appointment> fetchAppointment(String id) => _guard(() async {
-        final row = await _client.from('appointments').select().eq('id', id).single();
-        return Appointment.fromMap(row);
-      });
+    final row = await _client
+        .from('appointments')
+        .select()
+        .eq('id', id)
+        .single();
+    return Appointment.fromMap(row);
+  });
 
   /// Unbooked slots of [lawyerId] on [date], sorted by time.
   Future<List<LawyerSlot>> fetchAvailableSlots({
     required String lawyerId,
     required DateTime date,
-  }) =>
-      _guard(() async {
-        final rows = await _client
-            .from('lawyer_slots')
-            .select()
-            .eq('lawyer_id', lawyerId)
-            .eq('slot_date', toDateKey(date))
-            .eq('is_booked', false)
-            .order('slot_time');
-        return rows.map(LawyerSlot.fromMap).toList();
-      });
+  }) => _guard(() async {
+    final rows = await _client
+        .from('lawyer_slots')
+        .select()
+        .eq('lawyer_id', lawyerId)
+        .eq('slot_date', toDateKey(date))
+        .eq('is_booked', false)
+        .order('slot_time');
+    return rows.map(LawyerSlot.fromMap).toList();
+  });
 
   /// Calendar markers: for each day with slots, `available` or `full`.
-  Future<Map<DateTime, String>> fetchAvailability(String lawyerId) => _guard(() async {
+  Future<Map<DateTime, String>> fetchAvailability(String lawyerId) =>
+      _guard(() async {
         final rows = await _client
             .from('lawyer_slots')
             .select('slot_date, is_booked')
@@ -104,16 +108,25 @@ class AppointmentRepository {
     String meetingType = 'online',
     String notes = '',
   }) async {
-    final appointmentId = await _guard<dynamic>(() async => await _client.rpc(
-          'book_appointment',
-          params: {'p_slot_id': slotId, 'p_meeting_type': meetingType, 'p_notes': notes},
-        ));
+    final appointmentId = await _guard<dynamic>(
+      () async => await _client.rpc(
+        'book_appointment',
+        params: {
+          'p_slot_id': slotId,
+          'p_meeting_type': meetingType,
+          'p_notes': notes,
+        },
+      ),
+    );
     // In-app notification, push and email are sent server-side.
     unawaited(_notify.appointmentRequested(appointmentId.toString()));
   }
 
   /// Lawyer decision: `approved`, `rejected`, `completed` or `cancelled`.
-  Future<void> setStatus({required String appointmentId, required String status}) async {
+  Future<void> setStatus({
+    required String appointmentId,
+    required String status,
+  }) async {
     await _guard<void>(() async {
       await _client.rpc(
         'set_appointment_status',
@@ -125,8 +138,11 @@ class AppointmentRepository {
 
   /// Client withdraws a pending/approved appointment.
   Future<void> cancel(String appointmentId) => _guard<void>(() async {
-        await _client.rpc('cancel_appointment', params: {'p_appointment_id': appointmentId});
-      });
+    await _client.rpc(
+      'cancel_appointment',
+      params: {'p_appointment_id': appointmentId},
+    );
+  });
 
   // ---------------------------------------------------------------------------
 

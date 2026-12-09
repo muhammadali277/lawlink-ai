@@ -7,6 +7,9 @@ import 'package:lawlink/core/config/env.dart';
 void main() {
   test('Env reports required build-time values that are missing', () {
     // `flutter test` runs without --dart-define, so both must be reported.
-    expect(Env.missing, containsAll(['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY']));
+    expect(
+      Env.missing,
+      containsAll(['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY']),
+    );
   });
 }

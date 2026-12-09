@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-class AppointmentInfoRow
-    extends StatelessWidget {
-
+class AppointmentInfoRow extends StatelessWidget {
   final IconData icon;
 
   final String value;
@@ -14,37 +12,14 @@ class AppointmentInfoRow
   });
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-
+  Widget build(BuildContext context) {
     return Row(
-
       children: [
+        Icon(icon, size: 18, color: Colors.grey),
 
-        Icon(
-          icon,
+        const SizedBox(width: 10),
 
-          size: 18,
-
-          color: Colors.grey,
-        ),
-
-        const SizedBox(
-          width: 10,
-        ),
-
-        Expanded(
-
-          child: Text(
-
-            value,
-
-            style: const TextStyle(
-              fontSize: 14,
-            ),
-          ),
-        ),
+        Expanded(child: Text(value, style: const TextStyle(fontSize: 14))),
       ],
     );
   }

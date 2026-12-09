@@ -14,9 +14,18 @@ void main() {
 
   group('AppRoutes.isAllowed (role guard)', () {
     test('clients cannot open lawyer or admin pages', () {
-      expect(AppRoutes.isAllowed('/lawyer/dashboard', UserRole.client), isFalse);
-      expect(AppRoutes.isAllowed('/lawyer/manage-slots', UserRole.client), isFalse);
-      expect(AppRoutes.isAllowed('/admin/verify-lawyers', UserRole.client), isFalse);
+      expect(
+        AppRoutes.isAllowed('/lawyer/dashboard', UserRole.client),
+        isFalse,
+      );
+      expect(
+        AppRoutes.isAllowed('/lawyer/manage-slots', UserRole.client),
+        isFalse,
+      );
+      expect(
+        AppRoutes.isAllowed('/admin/verify-lawyers', UserRole.client),
+        isFalse,
+      );
     });
 
     test('lawyers cannot open client or admin pages', () {

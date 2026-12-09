@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 class EmptyState extends StatelessWidget {
-
   final IconData icon;
 
   final String title;
@@ -17,7 +16,6 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -26,12 +24,7 @@ class EmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
 
           children: [
-
-            Icon(
-              icon,
-              size: 64,
-              color: Colors.grey.shade400,
-            ),
+            Icon(icon, size: 64, color: Colors.grey.shade400),
 
             const SizedBox(height: 16),
 
@@ -40,10 +33,7 @@ class EmptyState extends StatelessWidget {
 
               textAlign: TextAlign.center,
 
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 8),
@@ -53,10 +43,7 @@ class EmptyState extends StatelessWidget {
 
               textAlign: TextAlign.center,
 
-              style: TextStyle(
-                fontSize: 15,
-                color: Colors.grey.shade600,
-              ),
+              style: TextStyle(fontSize: 15, color: Colors.grey.shade600),
             ),
           ],
         ),

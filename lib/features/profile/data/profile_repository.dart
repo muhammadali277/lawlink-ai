@@ -21,9 +21,13 @@ class ProfileRepository {
 
   /// Returns null when the user has no profile row (e.g. a broken signup).
   Future<UserProfile?> fetchProfile(String userId) => _guard(() async {
-        final row = await _client.from('profiles').select().eq('id', userId).maybeSingle();
-        return row == null ? null : UserProfile.fromMap(row);
-      });
+    final row = await _client
+        .from('profiles')
+        .select()
+        .eq('id', userId)
+        .maybeSingle();
+    return row == null ? null : UserProfile.fromMap(row);
+  });
 
   /// Updates the caller's own profile. The lawyer row and the name/photo
   /// copies on appointments are synced by the `profiles_propagate_changes`
@@ -35,26 +39,31 @@ class ProfileRepository {
     required String address,
     required String bio,
     String? profileImage,
-  }) =>
-      _guard(() async {
-        await _client.from('profiles').update({
+  }) => _guard(() async {
+    await _client
+        .from('profiles')
+        .update({
           'name': name,
           'phone': phone,
           'address': address,
           'bio': bio,
           'profile_image': profileImage,
-        }).eq('id', userId);
-      });
+        })
+        .eq('id', userId);
+  });
 
   /// Uploads an avatar to `profile-images/profiles/<userId>/…` (the only
   /// folder Storage policies let the user write) and returns its public URL.
   Future<String> uploadAvatar({required String userId, required XFile file}) =>
       _guard(() async {
         final bytes = await file.readAsBytes();
-        final fileName = '${DateTime.now().millisecondsSinceEpoch}_${p.basename(file.name)}';
+        final fileName =
+            '${DateTime.now().millisecondsSinceEpoch}_${p.basename(file.name)}';
         final path = 'profiles/$userId/$fileName';
 
-        await _client.storage.from(_avatarBucket).uploadBinary(
+        await _client.storage
+            .from(_avatarBucket)
+            .uploadBinary(
               path,
               bytes,
               fileOptions: FileOptions(
@@ -66,7 +75,8 @@ class ProfileRepository {
         return _client.storage.from(_avatarBucket).getPublicUrl(path);
       });
 
-  static String _mimeFromName(String name) => switch (p.extension(name).toLowerCase()) {
+  static String _mimeFromName(String name) =>
+      switch (p.extension(name).toLowerCase()) {
         '.png' => 'image/png',
         '.webp' => 'image/webp',
         '.gif' => 'image/gif',

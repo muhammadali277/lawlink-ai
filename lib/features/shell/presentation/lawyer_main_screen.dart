@@ -14,26 +14,16 @@ import 'package:lawlink/features/dashboard/presentation/lawyer_dashboard.dart';
 
 import 'package:lawlink/features/appointments/presentation/lawyer_appointments_screen.dart';
 
-class LawyerMainScreen
-    extends StatefulWidget {
-
-  const LawyerMainScreen({
-    super.key,
-    this.initialIndex = 0,
-  });
+class LawyerMainScreen extends StatefulWidget {
+  const LawyerMainScreen({super.key, this.initialIndex = 0});
 
   final int initialIndex;
 
   @override
-  State<LawyerMainScreen>
-      createState() =>
-          _LawyerMainScreenState();
+  State<LawyerMainScreen> createState() => _LawyerMainScreenState();
 }
 
-class _LawyerMainScreenState
-    extends State<
-        LawyerMainScreen> {
-
+class _LawyerMainScreenState extends State<LawyerMainScreen> {
   late int currentIndex = widget.initialIndex;
 
   @override
@@ -41,12 +31,12 @@ class _LawyerMainScreenState
     super.didUpdateWidget(oldWidget);
     // The URL (/…/:tab) changed, e.g. via the drawer or browser back button.
     if (widget.initialIndex != oldWidget.initialIndex) {
-      currentIndex = widget.initialIndex; // build() always follows didUpdateWidget
+      currentIndex =
+          widget.initialIndex; // build() always follows didUpdateWidget
     }
   }
 
   final screens = [
-
     const LawyerDashboard(),
 
     const LawyerAppointmentsScreen(),
@@ -57,55 +47,28 @@ class _LawyerMainScreenState
   ];
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-
+  Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF4F7FB),
 
-      backgroundColor:
-          const Color(
-        0xFFF4F7FB,
-      ),
+      body: IndexedStack(index: currentIndex, children: screens),
 
-      body: IndexedStack(
-
-        index: currentIndex,
-
-        children: screens,
-      ),
-
-      bottomNavigationBar:
-          Padding(
-
-        padding:
-            const EdgeInsets.all(12),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.all(12),
 
         child: ClipRRect(
-
-          borderRadius:
-              BorderRadius.circular(
-            24,
-          ),
+          borderRadius: BorderRadius.circular(24),
 
           child: NavigationBar(
-
             height: 72,
 
-            selectedIndex:
-                currentIndex,
+            selectedIndex: currentIndex,
 
-            backgroundColor:
-                Colors.white,
+            backgroundColor: Colors.white,
 
-            indicatorColor:
-                const Color(
-              0xFFDBEAFE,
-            ),
+            indicatorColor: const Color(0xFFDBEAFE),
 
-            labelBehavior:
-                NavigationDestinationLabelBehavior
-                    .alwaysShow,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
 
             onDestinationSelected: (index) {
               setState(() => currentIndex = index);
@@ -114,21 +77,14 @@ class _LawyerMainScreenState
             },
 
             destinations: [
-
               // =====================
               // DASHBOARD
               // =====================
 
               const NavigationDestination(
+                icon: Icon(Icons.dashboard_outlined),
 
-                icon: Icon(
-                  Icons.dashboard_outlined,
-                ),
-
-                selectedIcon:
-                    Icon(
-                  Icons.dashboard,
-                ),
+                selectedIcon: Icon(Icons.dashboard),
 
                 label: "Dashboard",
               ),
@@ -136,100 +92,59 @@ class _LawyerMainScreenState
               // =====================
               // APPOINTMENTS
               // =====================
-
               const NavigationDestination(
+                icon: Icon(Icons.calendar_month_outlined),
 
-                icon: Icon(
-                  Icons.calendar_month_outlined,
-                ),
+                selectedIcon: Icon(Icons.calendar_month),
 
-                selectedIcon:
-                    Icon(
-                  Icons.calendar_month,
-                ),
-
-                label:
-                    "Appointments",
+                label: "Appointments",
               ),
 
               // =====================
               // CHATS
               // =====================
-
               NavigationDestination(
-
-                icon:
-                    Consumer(
-
+                icon: Consumer(
                   builder: (context, ref, _) {
-
                     final unread = ref.watch(unreadMessageCountProvider);
 
                     return Stack(
-
-                      clipBehavior:
-                          Clip.none,
+                      clipBehavior: Clip.none,
 
                       children: [
-
-                        const Icon(
-                          Icons.chat_bubble_outline,
-                        ),
+                        const Icon(Icons.chat_bubble_outline),
 
                         if (unread > 0)
-
                           Positioned(
-
                             right: -6,
 
                             top: -6,
 
-                            child:
-                                Container(
+                            child: Container(
+                              padding: const EdgeInsets.all(5),
 
-                              padding:
-                                  const EdgeInsets.all(
-                                5,
-                              ),
-
-                              constraints:
-                                  const BoxConstraints(
-
+                              constraints: const BoxConstraints(
                                 minWidth: 20,
 
                                 minHeight: 20,
                               ),
 
-                              decoration:
-                                  const BoxDecoration(
+                              decoration: const BoxDecoration(
+                                color: Colors.red,
 
-                                color:
-                                    Colors.red,
-
-                                shape:
-                                    BoxShape.circle,
+                                shape: BoxShape.circle,
                               ),
 
                               child: Center(
-
                                 child: Text(
+                                  unread > 99 ? '99+' : unread.toString(),
 
-                                  unread > 99
-                                      ? '99+'
-                                      : unread
-                                          .toString(),
+                                  style: const TextStyle(
+                                    color: Colors.white,
 
-                                  style:
-                                      const TextStyle(
+                                    fontSize: 10,
 
-                                    color:
-                                        Colors.white,
-
-                                    fontSize:
-                                        10,
-
-                                    fontWeight:
-                                        FontWeight.bold,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ),
@@ -240,78 +155,47 @@ class _LawyerMainScreenState
                   },
                 ),
 
-                selectedIcon:
-                    Consumer(
-
+                selectedIcon: Consumer(
                   builder: (context, ref, _) {
-
                     final unread = ref.watch(unreadMessageCountProvider);
 
                     return Stack(
-
-                      clipBehavior:
-                          Clip.none,
+                      clipBehavior: Clip.none,
 
                       children: [
-
-                        const Icon(
-                          Icons.chat,
-                        ),
+                        const Icon(Icons.chat),
 
                         if (unread > 0)
-
                           Positioned(
-
                             right: -6,
 
                             top: -6,
 
-                            child:
-                                Container(
+                            child: Container(
+                              padding: const EdgeInsets.all(5),
 
-                              padding:
-                                  const EdgeInsets.all(
-                                5,
-                              ),
-
-                              constraints:
-                                  const BoxConstraints(
-
+                              constraints: const BoxConstraints(
                                 minWidth: 20,
 
                                 minHeight: 20,
                               ),
 
-                              decoration:
-                                  const BoxDecoration(
+                              decoration: const BoxDecoration(
+                                color: Colors.red,
 
-                                color:
-                                    Colors.red,
-
-                                shape:
-                                    BoxShape.circle,
+                                shape: BoxShape.circle,
                               ),
 
                               child: Center(
-
                                 child: Text(
+                                  unread > 99 ? '99+' : unread.toString(),
 
-                                  unread > 99
-                                      ? '99+'
-                                      : unread
-                                          .toString(),
+                                  style: const TextStyle(
+                                    color: Colors.white,
 
-                                  style:
-                                      const TextStyle(
+                                    fontSize: 10,
 
-                                    color:
-                                        Colors.white,
-
-                                    fontSize:
-                                        10,
-
-                                    fontWeight:
-                                        FontWeight.bold,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ),
@@ -328,17 +212,10 @@ class _LawyerMainScreenState
               // =====================
               // PROFILE
               // =====================
-
               const NavigationDestination(
+                icon: Icon(Icons.person_outline),
 
-                icon: Icon(
-                  Icons.person_outline,
-                ),
-
-                selectedIcon:
-                    Icon(
-                  Icons.person,
-                ),
+                selectedIcon: Icon(Icons.person),
 
                 label: "Profile",
               ),

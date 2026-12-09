@@ -9,28 +9,16 @@ import 'package:lawlink/features/lawyers/domain/lawyer.dart';
 import 'package:lawlink/shared/widgets/app_avatar.dart';
 import 'package:lawlink/features/chat/presentation/chat_screen.dart';
 
-class LawyerDetailScreen
-    extends ConsumerStatefulWidget {
-
+class LawyerDetailScreen extends ConsumerStatefulWidget {
   final Lawyer lawyer;
 
-  const LawyerDetailScreen({
-
-    super.key,
-
-    required this.lawyer,
-  });
+  const LawyerDetailScreen({super.key, required this.lawyer});
 
   @override
-  ConsumerState<LawyerDetailScreen>
-      createState() =>
-          _LawyerDetailScreenState();
+  ConsumerState<LawyerDetailScreen> createState() => _LawyerDetailScreenState();
 }
 
-class _LawyerDetailScreenState
-    extends ConsumerState<
-        LawyerDetailScreen> {
-
+class _LawyerDetailScreenState extends ConsumerState<LawyerDetailScreen> {
   AppointmentRepository get _appointments =>
       ref.read(appointmentRepositoryProvider);
 
@@ -44,24 +32,18 @@ class _LawyerDetailScreenState
 
   String? selectedSlotTime;
 
-  Map<DateTime, String>
-      availabilityDates = {};
+  Map<DateTime, String> availabilityDates = {};
 
-  DateTime focusedDay =
-      DateTime.now();
+  DateTime focusedDay = DateTime.now();
 
   bool showCalendar = false;
 
-  String selectedMeetingType =
-    'online';
+  String selectedMeetingType = 'online';
 
-  final TextEditingController
-      notesController =
-      TextEditingController();
+  final TextEditingController notesController = TextEditingController();
 
   @override
   void initState() {
-
     super.initState();
 
     loadAvailability();
@@ -75,7 +57,9 @@ class _LawyerDetailScreenState
 
   void _showError(AppException e) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(e.message)));
   }
 
   // =========================
@@ -83,7 +67,6 @@ class _LawyerDetailScreenState
   // =========================
 
   Future<void> loadAvailability() async {
-
     try {
       final result = await _appointments.fetchAvailability(widget.lawyer.id);
       if (mounted) setState(() => availabilityDates = result);
@@ -93,92 +76,51 @@ class _LawyerDetailScreenState
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-
+  Widget build(BuildContext context) {
     final lawyer = widget.lawyer;
 
     return Scaffold(
-
-      backgroundColor:
-          const Color(
-        0xFFF4F7FB,
-      ),
+      backgroundColor: const Color(0xFFF4F7FB),
 
       body: SafeArea(
-
-        child:
-            SingleChildScrollView(
-
-          padding:
-              const EdgeInsets.all(
-            20,
-          ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
 
           child: Column(
-
-            crossAxisAlignment:
-                CrossAxisAlignment
-                    .start,
+            crossAxisAlignment: CrossAxisAlignment.start,
 
             children: [
-
               // =====================
               // TOP BAR
               // =====================
 
               Row(
-
                 children: [
-
                   Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
 
-                    decoration:
-                        BoxDecoration(
-
-                      color:
-                          Colors.white,
-
-                      borderRadius:
-                          BorderRadius.circular(
-                        16,
-                      ),
+                      borderRadius: BorderRadius.circular(16),
 
                       boxShadow: [
-
                         BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.04),
 
-                          color:
-                              Colors.black
-                                  .withValues(alpha: 0.04,),
+                          blurRadius: 10,
 
-                          blurRadius:
-                              10,
-
-                          offset:
-                              const Offset(
-                            0,
-                            4,
-                          ),
+                          offset: const Offset(0, 4),
                         ),
                       ],
                     ),
 
                     child: IconButton(
-
                       onPressed: () {
-
-                        Navigator.pop(
-                          context,
-                        );
+                        Navigator.pop(context);
                       },
 
                       icon: const Icon(
                         Icons.arrow_back_ios_new,
-                        color: Color(
-                          0xFF1E3A8A,
-                        ),
+                        color: Color(0xFF1E3A8A),
                       ),
                     ),
                   ),
@@ -186,119 +128,71 @@ class _LawyerDetailScreenState
                   const Spacer(),
 
                   Container(
-
-                    padding:
-                        const EdgeInsets.symmetric(
-
+                    padding: const EdgeInsets.symmetric(
                       horizontal: 14,
 
                       vertical: 10,
                     ),
 
-                    decoration:
-                        BoxDecoration(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFDBEAFE),
 
-                      color:
-                          const Color(
-                        0xFFDBEAFE,
-                      ),
-
-                      borderRadius:
-                          BorderRadius.circular(
-                        40,
-                      ),
+                      borderRadius: BorderRadius.circular(40),
                     ),
 
                     child: const Text(
-
                       'Verified Lawyer',
 
                       style: TextStyle(
+                        color: Color(0xFF1E3A8A),
 
-                        color:
-                            Color(
-                          0xFF1E3A8A,
-                        ),
-
-                        fontWeight:
-                            FontWeight.bold,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
                 ],
               ),
 
-              const SizedBox(
-                height: 34,
-              ),
+              const SizedBox(height: 34),
 
               // =====================
               // HERO PROFILE
               // =====================
-
               Container(
-
                 width: double.infinity,
 
-                padding:
-                    const EdgeInsets.all(
-                  28,
-                ),
+                padding: const EdgeInsets.all(28),
 
-                decoration:
-                    BoxDecoration(
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF0F172A), Color(0xFF1E3A8A)],
 
-                  gradient:
-                      const LinearGradient(
+                    begin: Alignment.topLeft,
 
-                    colors: [
-
-                      Color(0xFF0F172A),
-
-                      Color(0xFF1E3A8A),
-                    ],
-
-                    begin:
-                        Alignment.topLeft,
-
-                    end:
-                        Alignment.bottomRight,
+                    end: Alignment.bottomRight,
                   ),
 
-                  borderRadius:
-                      BorderRadius.circular(
-                    34,
-                  ),
+                  borderRadius: BorderRadius.circular(34),
                 ),
 
                 child: Column(
-
                   children: [
-
                     Container(
-
                       width: 118,
 
                       height: 118,
 
-                      decoration:
-                          BoxDecoration(
-
-                        shape:
-                            BoxShape.circle,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
 
                         border: Border.all(
-
-                          color:
-                              Colors.white
-                                  .withValues(alpha: 0.18,),
+                          color: Colors.white.withValues(alpha: 0.18),
 
                           width: 3,
                         ),
                       ),
 
                       child: ClipOval(
-
                         child: AppNetworkImage(
                           imageUrl: lawyer.profileImage,
                           width: 118,
@@ -308,58 +202,36 @@ class _LawyerDetailScreenState
                       ),
                     ),
 
-                    const SizedBox(
-                      height: 22,
-                    ),
+                    const SizedBox(height: 22),
 
                     Row(
-
-                      mainAxisAlignment:
-                          MainAxisAlignment
-                              .center,
+                      mainAxisAlignment: MainAxisAlignment.center,
 
                       children: [
-
                         Flexible(
-
                           child: Text(
-
                             lawyer.name,
 
-                            textAlign:
-                                TextAlign.center,
+                            textAlign: TextAlign.center,
 
-                            style:
-                                const TextStyle(
-
-                              color:
-                                  Colors.white,
+                            style: const TextStyle(
+                              color: Colors.white,
 
                               fontSize: 30,
 
-                              fontWeight:
-                                  FontWeight.bold,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
 
-                        if (lawyer
-                                .verificationStatus ==
-                            'verified')
-
+                        if (lawyer.verificationStatus == 'verified')
                           const Padding(
-
-                            padding:
-                                EdgeInsets.only(
-                              left: 10,
-                            ),
+                            padding: EdgeInsets.only(left: 10),
 
                             child: Icon(
-
                               Icons.verified,
 
-                              color:
-                                  Colors.white,
+                              color: Colors.white,
 
                               size: 28,
                             ),
@@ -367,62 +239,39 @@ class _LawyerDetailScreenState
                       ],
                     ),
 
-                    const SizedBox(
-                      height: 12,
-                    ),
+                    const SizedBox(height: 12),
 
                     Text(
-
                       lawyer.specialty,
 
-                      style:
-                          TextStyle(
-
-                        color:
-                            Colors.white
-                                .withValues(alpha: 0.88,),
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.88),
 
                         fontSize: 16,
                       ),
                     ),
 
-                    const SizedBox(
-                      height: 10,
-                    ),
+                    const SizedBox(height: 10),
 
                     Row(
-
-                      mainAxisAlignment:
-                          MainAxisAlignment
-                              .center,
+                      mainAxisAlignment: MainAxisAlignment.center,
 
                       children: [
-
                         Icon(
-
                           Icons.location_on,
 
-                          color:
-                              Colors.white
-                                  .withValues(alpha: 0.80,),
+                          color: Colors.white.withValues(alpha: 0.80),
 
                           size: 18,
                         ),
 
-                        const SizedBox(
-                          width: 5,
-                        ),
+                        const SizedBox(width: 5),
 
                         Text(
-
                           lawyer.city,
 
-                          style:
-                              TextStyle(
-
-                            color:
-                                Colors.white
-                                    .withValues(alpha: 0.85,),
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.85),
                           ),
                         ),
                       ],
@@ -431,328 +280,199 @@ class _LawyerDetailScreenState
                 ),
               ),
 
-              const SizedBox(
-                height: 28,
-              ),
+              const SizedBox(height: 28),
 
               // =====================
               // QUICK INFO
               // =====================
-
               Row(
-
                 children: [
-
                   Expanded(
+                    child: buildInfoCard(
+                      icon: Icons.account_balance_wallet_outlined,
 
-                    child:
-                        buildInfoCard(
+                      title: 'Consultation Fee',
 
-                      icon:
-                          Icons.account_balance_wallet_outlined,
-
-                      title:
-                          'Consultation Fee',
-
-                      value:
-                          'Rs ${lawyer.fee}',
+                      value: 'Rs ${lawyer.fee}',
                     ),
                   ),
 
-                  const SizedBox(
-                    width: 14,
-                  ),
+                  const SizedBox(width: 14),
 
                   Expanded(
+                    child: buildInfoCard(
+                      icon: Icons.gavel,
 
-                    child:
-                        buildInfoCard(
+                      title: 'Expertise',
 
-                      icon:
-                          Icons.gavel,
-
-                      title:
-                          'Expertise',
-
-                      value:
-                          lawyer.specialty,
+                      value: lawyer.specialty,
                     ),
                   ),
                 ],
               ),
 
-              const SizedBox(
-                height: 34,
-              ),
+              const SizedBox(height: 34),
 
               // =====================
               // ABOUT
               // =====================
-
               const Text(
-
                 'Professional Overview',
 
                 style: TextStyle(
-
                   fontSize: 24,
 
-                  fontWeight:
-                      FontWeight.bold,
+                  fontWeight: FontWeight.bold,
 
-                  color:
-                      Color(
-                    0xFF0F172A,
-                  ),
+                  color: Color(0xFF0F172A),
                 ),
               ),
 
-              const SizedBox(
-                height: 16,
-              ),
+              const SizedBox(height: 16),
 
               Container(
-
                 width: double.infinity,
 
-                padding:
-                    const EdgeInsets.all(
-                  22,
-                ),
+                padding: const EdgeInsets.all(22),
 
-                decoration:
-                    BoxDecoration(
-
+                decoration: BoxDecoration(
                   color: Colors.white,
 
-                  borderRadius:
-                      BorderRadius.circular(
-                    28,
-                  ),
+                  borderRadius: BorderRadius.circular(28),
 
                   boxShadow: [
-
                     BoxShadow(
-
-                      color:
-                          Colors.black
-                              .withValues(alpha: 0.04,),
+                      color: Colors.black.withValues(alpha: 0.04),
 
                       blurRadius: 16,
 
-                      offset:
-                          const Offset(
-                        0,
-                        8,
-                      ),
+                      offset: const Offset(0, 8),
                     ),
                   ],
                 ),
 
                 child: Text(
-
                   '${lawyer.name} is a trusted ${lawyer.specialty} lawyer based in ${lawyer.city}. Schedule secure consultations, discuss legal matters professionally, and connect through LawLink’s trusted appointment system.',
 
                   style: TextStyle(
-
                     height: 1.7,
 
                     fontSize: 15,
 
-                    color:
-                        Colors.grey[800],
+                    color: Colors.grey[800],
                   ),
                 ),
               ),
 
-              const SizedBox(
-                height: 36,
-              ),
+              const SizedBox(height: 36),
 
               // =====================
               // BOOK BUTTON
               // =====================
-
               SizedBox(
-
                 width: double.infinity,
 
                 height: 58,
 
-                child:
-                    ElevatedButton.icon(
-
-                  style:
-                      ElevatedButton.styleFrom(
-
-                    backgroundColor:
-                        const Color(
-                      0xFF1E3A8A,
-                    ),
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF1E3A8A),
 
                     elevation: 0,
 
-                    shape:
-                        RoundedRectangleBorder(
-
-                      borderRadius:
-                          BorderRadius.circular(
-                        20,
-                      ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
                     ),
                   ),
 
                   onPressed: () {
-
                     setState(() {
-
-                      showCalendar =
-                          !showCalendar;
+                      showCalendar = !showCalendar;
                     });
                   },
 
                   icon: Icon(
-
-                    showCalendar
-
-                        ? Icons.expand_less
-
-                        : Icons.calendar_month,
+                    showCalendar ? Icons.expand_less : Icons.calendar_month,
 
                     color: Colors.white,
                   ),
 
                   label: Text(
-
                     showCalendar
-
                         ? 'Hide Appointment Calendar'
-
                         : 'Book Appointment',
 
-                    style:
-                        const TextStyle(
-
+                    style: const TextStyle(
                       fontSize: 17,
 
-                      fontWeight:
-                          FontWeight.bold,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
               ),
 
-              const SizedBox(
-                height: 18,
-              ),
+              const SizedBox(height: 18),
 
               // =====================
               // CALENDAR
               // =====================
-
               AnimatedCrossFade(
+                duration: const Duration(milliseconds: 280),
 
-                duration:
-                    const Duration(
-                  milliseconds: 280,
-                ),
-
-                crossFadeState:
-                    showCalendar
-
-                        ? CrossFadeState.showFirst
-
-                        : CrossFadeState.showSecond,
+                crossFadeState: showCalendar
+                    ? CrossFadeState.showFirst
+                    : CrossFadeState.showSecond,
 
                 firstChild: Column(
-
                   children: [
-
                     Container(
+                      padding: const EdgeInsets.all(18),
 
-                      padding:
-                          const EdgeInsets.all(
-                        18,
-                      ),
-
-                      decoration:
-                          BoxDecoration(
-
+                      decoration: BoxDecoration(
                         color: Colors.white,
 
-                        borderRadius:
-                            BorderRadius.circular(
-                          28,
-                        ),
+                        borderRadius: BorderRadius.circular(28),
 
                         boxShadow: [
-
                           BoxShadow(
-
-                            color:
-                                Colors.black
-                                    .withValues(alpha: 0.04,),
+                            color: Colors.black.withValues(alpha: 0.04),
 
                             blurRadius: 16,
 
-                            offset:
-                                const Offset(
-                              0,
-                              8,
-                            ),
+                            offset: const Offset(0, 8),
                           ),
                         ],
                       ),
 
                       child: Column(
-
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
 
                         children: [
-
                           const Text(
-
                             'Choose Appointment Date',
 
                             style: TextStyle(
-
                               fontSize: 22,
 
-                              fontWeight:
-                                  FontWeight.bold,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
 
-                          const SizedBox(
-                            height: 20,
-                          ),
+                          const SizedBox(height: 20),
 
                           TableCalendar(
+                            firstDay: DateTime.now(),
 
-                            firstDay:
-                                DateTime.now(),
+                            lastDay: DateTime(2030),
 
-                            lastDay:
-                                DateTime(2030),
+                            focusedDay: focusedDay,
 
-                            focusedDay:
-                                focusedDay,
-
-                            selectedDayPredicate:
-                                (day) {
-                              return isSameDay(
-                                selectedDate,
-                                day,
-                              );
+                            selectedDayPredicate: (day) {
+                              return isSameDay(selectedDate, day);
                             },
 
-                            enabledDayPredicate:
-                                (day) {
-
-                              final normalized =
-                                  DateTime(
-
+                            enabledDayPredicate: (day) {
+                              final normalized = DateTime(
                                 day.year,
 
                                 day.month,
@@ -760,99 +480,65 @@ class _LawyerDetailScreenState
                                 day.day,
                               );
 
-                              return availabilityDates[
-                                      normalized] ==
+                              return availabilityDates[normalized] ==
                                   'available';
                             },
 
-                            headerStyle:
-                                const HeaderStyle(
-
+                            headerStyle: const HeaderStyle(
                               titleCentered: true,
 
                               formatButtonVisible: false,
                             ),
 
-                            calendarStyle:
-                                const CalendarStyle(
+                            calendarStyle: const CalendarStyle(
+                              todayDecoration: BoxDecoration(
+                                color: Color(0xFF93C5FD),
 
-                              todayDecoration:
-                                  BoxDecoration(
-
-                                color:
-                                    Color(
-                                  0xFF93C5FD,
-                                ),
-
-                                shape:
-                                    BoxShape.circle,
+                                shape: BoxShape.circle,
                               ),
 
-                              selectedDecoration:
-                                  BoxDecoration(
+                              selectedDecoration: BoxDecoration(
+                                color: Color(0xFF1E3A8A),
 
-                                color:
-                                    Color(
-                                  0xFF1E3A8A,
-                                ),
-
-                                shape:
-                                    BoxShape.circle,
+                                shape: BoxShape.circle,
                               ),
                             ),
 
                             onDaySelected:
-                                (
-                              selectedDay,
-                              focusedDayValue,
-                            ) async {
+                                (selectedDay, focusedDayValue) async {
+                                  setState(() {
+                                    selectedDate = selectedDay;
 
-                              setState(() {
+                                    focusedDay = focusedDayValue;
 
-                                selectedDate =
-                                    selectedDay;
+                                    isLoadingSlots = true;
 
-                                focusedDay =
-                                    focusedDayValue;
+                                    availableSlots = [];
 
-                                isLoadingSlots =
-                                    true;
+                                    selectedSlotId = null;
 
-                                availableSlots = [];
+                                    selectedSlotTime = null;
+                                  });
 
-                                selectedSlotId =
-                                    null;
+                                  try {
+                                    final slots = await _appointments
+                                        .fetchAvailableSlots(
+                                          lawyerId: lawyer.id,
+                                          date: selectedDay,
+                                        );
+                                    if (mounted)
+                                      setState(() => availableSlots = slots);
+                                  } on AppException catch (e) {
+                                    _showError(e);
+                                  } finally {
+                                    if (mounted)
+                                      setState(() => isLoadingSlots = false);
+                                  }
+                                },
 
-                                selectedSlotTime =
-                                    null;
-                              });
-
-                              try {
-                                final slots = await _appointments.fetchAvailableSlots(
-                                  lawyerId: lawyer.id,
-                                  date: selectedDay,
-                                );
-                                if (mounted) setState(() => availableSlots = slots);
-                              } on AppException catch (e) {
-                                _showError(e);
-                              } finally {
-                                if (mounted) setState(() => isLoadingSlots = false);
-                              }
-                            },
-
-                            calendarBuilders:
-                                CalendarBuilders(
-
-                              defaultBuilder:
-                                  (
-                                context,
-                                day,
-                                focusedDay,
-                              ) {
-
-                                final normalized =
-                                    DateTime(
-
+                            calendarBuilders: CalendarBuilders(
+                              defaultBuilder: (context, day, focusedDay) {
+                                final normalized = DateTime(
                                   day.year,
 
                                   day.month,
@@ -860,61 +546,35 @@ class _LawyerDetailScreenState
                                   day.day,
                                 );
 
-                                final status =
-                                    availabilityDates[
-                                        normalized];
+                                final status = availabilityDates[normalized];
 
                                 Color? bgColor;
 
-                                if (status ==
-                                    'available') {
-                                  bgColor =
-                                      const Color(
-                                    0xFF16A34A,
-                                  );
+                                if (status == 'available') {
+                                  bgColor = const Color(0xFF16A34A);
                                 }
 
-                                if (status ==
-                                    'full') {
-                                  bgColor =
-                                      const Color(
-                                    0xFFDC2626,
-                                  );
+                                if (status == 'full') {
+                                  bgColor = const Color(0xFFDC2626);
                                 }
 
                                 return Container(
+                                  margin: const EdgeInsets.all(6),
 
-                                  margin:
-                                      const EdgeInsets.all(
-                                    6,
-                                  ),
+                                  decoration: BoxDecoration(
+                                    color: bgColor,
 
-                                  decoration:
-                                      BoxDecoration(
-
-                                    color:
-                                        bgColor,
-
-                                    shape:
-                                        BoxShape.circle,
+                                    shape: BoxShape.circle,
                                   ),
 
                                   child: Center(
-
                                     child: Text(
-
                                       '${day.day}',
 
-                                      style:
-                                          TextStyle(
-
-                                        color:
-                                            bgColor !=
-                                                    null
-
-                                                ? Colors.white
-
-                                                : Colors.black,
+                                      style: TextStyle(
+                                        color: bgColor != null
+                                            ? Colors.white
+                                            : Colors.black,
                                       ),
                                     ),
                                   ),
@@ -923,813 +583,531 @@ class _LawyerDetailScreenState
                             ),
                           ),
 
-                          const SizedBox(
-                            height: 20,
-                          ),
+                          const SizedBox(height: 20),
 
                           Row(
-
                             children: [
+                              buildLegendDot(const Color(0xFF16A34A)),
 
-                              buildLegendDot(
-                                const Color(
-                                  0xFF16A34A,
-                                ),
-                              ),
+                              const SizedBox(width: 8),
 
-                              const SizedBox(
-                                width: 8,
-                              ),
+                              const Text('Available'),
 
-                              const Text(
-                                'Available',
-                              ),
+                              const SizedBox(width: 24),
 
-                              const SizedBox(
-                                width: 24,
-                              ),
+                              buildLegendDot(const Color(0xFFDC2626)),
 
-                              buildLegendDot(
-                                const Color(
-                                  0xFFDC2626,
-                                ),
-                              ),
+                              const SizedBox(width: 8),
 
-                              const SizedBox(
-                                width: 8,
-                              ),
-
-                              const Text(
-                                'Fully Booked',
-                              ),
+                              const Text('Fully Booked'),
                             ],
                           ),
                         ],
                       ),
                     ),
 
-                    const SizedBox(
-                      height: 22,
-                    ),
+                    const SizedBox(height: 22),
                   ],
                 ),
 
-                secondChild:
-                    const SizedBox.shrink(),
+                secondChild: const SizedBox.shrink(),
               ),
 
               // =====================
               // LOADING
               // =====================
-
               if (isLoadingSlots)
-
                 const Center(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: 12),
 
-                  child:
-                      Padding(
-
-                    padding: EdgeInsets.only(
-                      top: 12,
-                    ),
-
-                    child:
-                        CircularProgressIndicator(),
+                    child: CircularProgressIndicator(),
                   ),
                 ),
 
               // =====================
               // EMPTY
               // =====================
-
               if (!isLoadingSlots &&
                   selectedDate != null &&
                   availableSlots.isEmpty)
-
                 Container(
-
                   width: double.infinity,
 
-                  padding:
-                      const EdgeInsets.all(
-                    20,
-                  ),
+                  padding: const EdgeInsets.all(20),
 
-                  decoration:
-                      BoxDecoration(
-
+                  decoration: BoxDecoration(
                     color: Colors.white,
 
-                    borderRadius:
-                        BorderRadius.circular(
-                      24,
-                    ),
+                    borderRadius: BorderRadius.circular(24),
                   ),
 
                   child: const Text(
-
                     'No slots available for this date.',
 
-                    textAlign:
-                        TextAlign.center,
+                    textAlign: TextAlign.center,
 
-                    style: TextStyle(
-
-                      fontSize: 15,
-
-                      fontWeight:
-                          FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                 ),
 
-               // =====================
+              // =====================
               // SLOTS
               // =====================
-
               if (availableSlots.isNotEmpty)
-
                 Column(
-
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
 
                   children: [
-
                     const Text(
-
                       'Available Slots',
 
                       style: TextStyle(
-
                         fontSize: 22,
 
-                        fontWeight:
-                            FontWeight.bold,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
 
-                    const SizedBox(
-                      height: 18,
-                    ),
+                    const SizedBox(height: 18),
 
                     Wrap(
-
                       spacing: 12,
 
                       runSpacing: 12,
 
-                      children:
-                          availableSlots.map(
-                        (slot) {
+                      children: availableSlots.map((slot) {
+                        final isSelected = selectedSlotId == slot.id;
 
-                          final isSelected =
-                              selectedSlotId ==
-                                  slot.id;
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              selectedSlotId = slot.id;
 
-                          return GestureDetector(
+                              selectedSlotTime = slot.slotTime;
+                            });
+                          },
 
-                            onTap: () {
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
 
-                              setState(() {
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
 
-                                selectedSlotId =
-                                    slot.id;
+                              vertical: 14,
+                            ),
 
-                                selectedSlotTime =
-                                    slot.slotTime;
-                              });
-                            },
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? const Color(0xFF1E3A8A)
+                                  : Colors.white,
 
-                            child:
-                                AnimatedContainer(
+                              borderRadius: BorderRadius.circular(18),
 
-                              duration:
-                                  const Duration(
-                                milliseconds: 220,
+                              border: Border.all(
+                                color: isSelected
+                                    ? const Color(0xFF1E3A8A)
+                                    : Colors.grey.shade300,
                               ),
 
-                              padding:
-                                  const EdgeInsets.symmetric(
+                              boxShadow: [
+                                if (isSelected)
+                                  BoxShadow(
+                                    color: const Color(
+                                      0xFF1E3A8A,
+                                    ).withValues(alpha: 0.18),
 
-                                horizontal: 18,
+                                    blurRadius: 14,
 
-                                vertical: 14,
-                              ),
+                                    offset: const Offset(0, 6),
+                                  ),
+                              ],
+                            ),
 
-                              decoration:
-                                  BoxDecoration(
+                            child: Text(
+                              slot.slotTime,
 
-                                color:
-                                    isSelected
+                              style: TextStyle(
+                                color: isSelected
+                                    ? Colors.white
+                                    : const Color(0xFF0F172A),
 
-                                        ? const Color(
-                                            0xFF1E3A8A,
-                                          )
-
-                                        : Colors.white,
-
-                                borderRadius:
-                                    BorderRadius.circular(
-                                  18,
-                                ),
-
-                                border:
-                                    Border.all(
-
-                                  color:
-                                      isSelected
-
-                                          ? const Color(
-                                              0xFF1E3A8A,
-                                            )
-
-                                          : Colors.grey
-                                              .shade300,
-                                ),
-
-                                boxShadow: [
-
-                                  if (isSelected)
-
-                                    BoxShadow(
-
-                                      color:
-                                          const Color(
-                                            0xFF1E3A8A,
-                                          ).withValues(alpha: 0.18,),
-
-                                      blurRadius: 14,
-
-                                      offset:
-                                          const Offset(
-                                        0,
-                                        6,
-                                      ),
-                                    ),
-                                ],
-                              ),
-
-                              child: Text(
-
-                                slot.slotTime,
-
-                                style: TextStyle(
-
-                                  color:
-                                      isSelected
-
-                                          ? Colors.white
-
-                                          : const Color(
-                                              0xFF0F172A,
-                                            ),
-
-                                  fontWeight:
-                                      FontWeight.w600,
-                                ),
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                          );
-                        },
-                      ).toList(),
+                          ),
+                        );
+                      }).toList(),
                     ),
 
-                    const SizedBox(
-                      height: 30,
-                    ),
+                    const SizedBox(height: 30),
 
                     SizedBox(
-
                       width: double.infinity,
 
                       height: 58,
 
                       child: ElevatedButton(
-
-                        style:
-                            ElevatedButton.styleFrom(
-
-                          backgroundColor:
-                              const Color(
-                            0xFF1E3A8A,
-                          ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF1E3A8A),
 
                           elevation: 0,
 
-                          shape:
-                              RoundedRectangleBorder(
-
-                            borderRadius:
-                                BorderRadius.circular(
-                              20,
-                            ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
                           ),
                         ),
 
-                        onPressed:
-                            selectedSlotId == null
+                        onPressed: selectedSlotId == null
+                            ? null
+                            : () {
+                                showModalBottomSheet(
+                                  context: context,
 
-                                ? null
+                                  isScrollControlled: true,
 
-                                : () {
+                                  backgroundColor: Colors.transparent,
 
-                                    showModalBottomSheet(
+                                  builder: (context) {
+                                    return StatefulBuilder(
+                                      builder: (context, setModalState) {
+                                        return Container(
+                                          padding: EdgeInsets.only(
+                                            left: 24,
 
-                                      context:
-                                          context,
+                                            right: 24,
 
-                                      isScrollControlled:
-                                          true,
+                                            top: 28,
 
-                                      backgroundColor:
-                                          Colors.transparent,
+                                            bottom:
+                                                MediaQuery.of(
+                                                  context,
+                                                ).viewInsets.bottom +
+                                                28,
+                                          ),
 
-                                      builder:
-                                          (context) {
+                                          decoration: const BoxDecoration(
+                                            color: Colors.white,
 
-                                        return StatefulBuilder(
+                                            borderRadius: BorderRadius.vertical(
+                                              top: Radius.circular(34),
+                                            ),
+                                          ),
 
-                                          builder:
-                                              (
-                                            context,
-                                            setModalState,
-                                          ) {
+                                          child: SingleChildScrollView(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
 
-                                            return Container(
+                                              mainAxisSize: MainAxisSize.min,
 
-                                              padding:
-                                                  EdgeInsets.only(
+                                              children: [
+                                                Center(
+                                                  child: Container(
+                                                    width: 54,
 
-                                                left: 24,
+                                                    height: 5,
 
-                                                right: 24,
+                                                    decoration: BoxDecoration(
+                                                      color:
+                                                          Colors.grey.shade300,
 
-                                                top: 28,
-
-                                                bottom:
-                                                    MediaQuery.of(
-                                                              context,
-                                                            )
-                                                            .viewInsets
-                                                            .bottom +
-                                                        28,
-                                              ),
-
-                                              decoration:
-                                                  const BoxDecoration(
-
-                                                color:
-                                                    Colors.white,
-
-                                                borderRadius:
-                                                    BorderRadius.vertical(
-
-                                                  top:
-                                                      Radius.circular(
-                                                    34,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            20,
+                                                          ),
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
 
-                                              child:
-                                                  SingleChildScrollView(
+                                                const SizedBox(height: 28),
 
-                                                child:
-                                                    Column(
+                                                const Text(
+                                                  'Confirm Consultation',
 
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
+                                                  style: TextStyle(
+                                                    fontSize: 26,
 
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
+                                                    fontWeight: FontWeight.bold,
 
+                                                    color: Color(0xFF0F172A),
+                                                  ),
+                                                ),
+
+                                                const SizedBox(height: 24),
+
+                                                Container(
+                                                  width: double.infinity,
+
+                                                  padding: const EdgeInsets.all(
+                                                    20,
+                                                  ),
+
+                                                  decoration: BoxDecoration(
+                                                    color: const Color(
+                                                      0xFFF8FAFC,
+                                                    ),
+
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          24,
+                                                        ),
+                                                  ),
+
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+
+                                                    children: [
+                                                      buildBookingInfoRow(
+                                                        Icons.person,
+                                                        lawyer.name,
+                                                      ),
+
+                                                      const SizedBox(
+                                                        height: 14,
+                                                      ),
+
+                                                      buildBookingInfoRow(
+                                                        Icons.calendar_today,
+                                                        '${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}',
+                                                      ),
+
+                                                      const SizedBox(
+                                                        height: 14,
+                                                      ),
+
+                                                      buildBookingInfoRow(
+                                                        Icons.access_time,
+                                                        selectedSlotTime!,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+
+                                                const SizedBox(height: 30),
+
+                                                const Text(
+                                                  'Meeting Type',
+
+                                                  style: TextStyle(
+                                                    fontSize: 18,
+
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+
+                                                const SizedBox(height: 16),
+
+                                                Row(
                                                   children: [
-
-                                                    Center(
-
-                                                      child:
-                                                          Container(
-
-                                                        width:
-                                                            54,
-
-                                                        height:
-                                                            5,
-
-                                                        decoration:
-                                                            BoxDecoration(
-
-                                                          color:
-                                                              Colors.grey.shade300,
-
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                            20,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-
-                                                    const SizedBox(
-                                                      height:
-                                                          28,
-                                                    ),
-
-                                                    const Text(
-
-                                                      'Confirm Consultation',
-
-                                                      style:
-                                                          TextStyle(
-
-                                                        fontSize:
-                                                            26,
-
-                                                        fontWeight:
-                                                            FontWeight.bold,
-
-                                                        color:
-                                                            Color(
-                                                          0xFF0F172A,
-                                                        ),
-                                                      ),
-                                                    ),
-
-                                                    const SizedBox(
-                                                      height:
-                                                          24,
-                                                    ),
-
-                                                    Container(
-
-                                                      width:
-                                                          double.infinity,
-
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                        20,
-                                                      ),
-
-                                                      decoration:
-                                                          BoxDecoration(
-
-                                                        color:
-                                                            const Color(
-                                                          0xFFF8FAFC,
-                                                        ),
-
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                          24,
-                                                        ),
-                                                      ),
-
-                                                      child:
-                                                          Column(
-
-                                                        crossAxisAlignment:
-                                                            CrossAxisAlignment.start,
-
-                                                        children: [
-
-                                                          buildBookingInfoRow(
-                                                            Icons.person,
-                                                            lawyer.name,
-                                                          ),
-
-                                                          const SizedBox(
-                                                            height:
-                                                                14,
-                                                          ),
-
-                                                          buildBookingInfoRow(
-                                                            Icons.calendar_today,
-                                                            '${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}',
-                                                          ),
-
-                                                          const SizedBox(
-                                                            height:
-                                                                14,
-                                                          ),
-
-                                                          buildBookingInfoRow(
-                                                            Icons.access_time,
-                                                            selectedSlotTime!,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-
-                                                    const SizedBox(
-                                                      height:
-                                                          30,
-                                                    ),
-
-                                                    const Text(
-
-                                                      'Meeting Type',
-
-                                                      style:
-                                                          TextStyle(
-
-                                                        fontSize:
-                                                            18,
-
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                      ),
-                                                    ),
-
-                                                    const SizedBox(
-                                                      height:
-                                                          16,
-                                                    ),
-
-                                                    Row(
-
-                                                      children: [
-
-                                                        Expanded(
-
-                                                          child:
-                                                              buildMeetingTypeCard(
-
-                                                            title:
-                                                                'Online',
-
-                                                            icon:
-                                                                Icons.videocam_rounded,
-
-                                                            value:
-                                                                'online',
-
-                                                            current:
-                                                                selectedMeetingType,
-
-                                                            onTap:
-                                                                () {
-
-                                                              setModalState(() {
-
-                                                                selectedMeetingType =
-                                                                    'online';
-                                                              });
-                                                            },
-                                                          ),
-                                                        ),
-
-                                                        const SizedBox(
-                                                          width:
-                                                              14,
-                                                        ),
-
-                                                        Expanded(
-
-                                                          child:
-                                                              buildMeetingTypeCard(
-
-                                                            title:
-                                                                'In Office',
-
-                                                            icon:
-                                                                Icons.location_city_rounded,
-
-                                                            value:
-                                                                'office',
-
-                                                            current:
-                                                                selectedMeetingType,
-
-                                                            onTap:
-                                                                () {
-
-                                                              setModalState(() {
-
-                                                                selectedMeetingType =
-                                                                    'office';
-                                                              });
-                                                            },
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-
-                                                    const SizedBox(
-                                                      height:
-                                                          30,
-                                                    ),
-
-                                                    const Text(
-
-                                                      'Additional Notes',
-
-                                                      style:
-                                                          TextStyle(
-
-                                                        fontSize:
-                                                            18,
-
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                      ),
-                                                    ),
-
-                                                    const SizedBox(
-                                                      height:
-                                                          14,
-                                                    ),
-
-                                                    TextField(
-
-                                                      controller:
-                                                          notesController,
-
-                                                      maxLines:
-                                                          4,
-
-                                                      decoration:
-                                                          InputDecoration(
-
-                                                        hintText:
-                                                            'Briefly describe your legal concern...',
-
-                                                        filled:
-                                                            true,
-
-                                                        fillColor:
-                                                            const Color(
-                                                          0xFFF8FAFC,
-                                                        ),
-
-                                                        border:
-                                                            OutlineInputBorder(
-
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                            20,
-                                                          ),
-
-                                                          borderSide:
-                                                              BorderSide.none,
-                                                        ),
-
-                                                        contentPadding:
-                                                            const EdgeInsets.all(
-                                                          18,
-                                                        ),
-                                                      ),
-                                                    ),
-
-                                                    const SizedBox(
-                                                      height:
-                                                          34,
-                                                    ),
-
-                                                    SizedBox(
-
-                                                      width:
-                                                          double.infinity,
-
-                                                      height:
-                                                          58,
-
-                                                      child:
-                                                          ElevatedButton(
-
-                                                        style:
-                                                            ElevatedButton.styleFrom(
-
-                                                          backgroundColor:
-                                                              const Color(
-                                                            0xFF1E3A8A,
-                                                          ),
-
-                                                          elevation:
-                                                              0,
-
-                                                          shape:
-                                                              RoundedRectangleBorder(
-
-                                                            borderRadius:
-                                                                BorderRadius.circular(
-                                                              20,
-                                                            ),
-                                                          ),
-                                                        ),
-
-                                                        onPressed:
-                                                            () async {
-
-                                                          try {
-
-                                                            await _appointments.book(
-                                                              slotId: selectedSlotId!,
-                                                              meetingType: selectedMeetingType,
-                                                              notes: notesController.text.trim(),
-                                                            );
-
-                                                            if (context.mounted) {
-
-                                                              Navigator.pop(
-                                                                context,
-                                                              );
-
-                                                              ScaffoldMessenger.of(
-                                                                      context)
-                                                                  .showSnackBar(
-
-                                                                const SnackBar(
-
-                                                                  content:
-                                                                      Text(
-                                                                    'Appointment request sent successfully',
-                                                                  ),
-                                                                ),
-                                                              );
-
-                                                              setState(() {
-
-                                                                availableSlots =
-                                                                    [];
-
-                                                                selectedSlotId =
-                                                                    null;
-
-                                                                selectedSlotTime =
-                                                                    null;
-                                                              });
-
-                                                              notesController
-                                                                  .clear();
-                                                            }
-
-                                                          } catch (e) {
-
-                                                            if (context.mounted) {
-
-                                                              ScaffoldMessenger.of(
-                                                                      context)
-                                                                  .showSnackBar(
-
-                                                                SnackBar(
-
-                                                                  content:
-                                                                      Text(
-                                                                    e.toString(),
-                                                                  ),
-                                                                ),
-                                                              );
-                                                            }
-                                                          }
+                                                    Expanded(
+                                                      child: buildMeetingTypeCard(
+                                                        title: 'Online',
+
+                                                        icon: Icons
+                                                            .videocam_rounded,
+
+                                                        value: 'online',
+
+                                                        current:
+                                                            selectedMeetingType,
+
+                                                        onTap: () {
+                                                          setModalState(() {
+                                                            selectedMeetingType =
+                                                                'online';
+                                                          });
                                                         },
+                                                      ),
+                                                    ),
 
-                                                        child:
-                                                            const Text(
+                                                    const SizedBox(width: 14),
 
-                                                          'Confirm Appointment',
+                                                    Expanded(
+                                                      child: buildMeetingTypeCard(
+                                                        title: 'In Office',
 
-                                                          style:
-                                                              TextStyle(
+                                                        icon: Icons
+                                                            .location_city_rounded,
 
-                                                            fontSize:
-                                                                17,
+                                                        value: 'office',
 
-                                                            fontWeight:
-                                                                FontWeight.bold,
-                                                          ),
-                                                        ),
+                                                        current:
+                                                            selectedMeetingType,
+
+                                                        onTap: () {
+                                                          setModalState(() {
+                                                            selectedMeetingType =
+                                                                'office';
+                                                          });
+                                                        },
                                                       ),
                                                     ),
                                                   ],
                                                 ),
-                                              ),
-                                            );
-                                          },
+
+                                                const SizedBox(height: 30),
+
+                                                const Text(
+                                                  'Additional Notes',
+
+                                                  style: TextStyle(
+                                                    fontSize: 18,
+
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+
+                                                const SizedBox(height: 14),
+
+                                                TextField(
+                                                  controller: notesController,
+
+                                                  maxLines: 4,
+
+                                                  decoration: InputDecoration(
+                                                    hintText:
+                                                        'Briefly describe your legal concern...',
+
+                                                    filled: true,
+
+                                                    fillColor: const Color(
+                                                      0xFFF8FAFC,
+                                                    ),
+
+                                                    border: OutlineInputBorder(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            20,
+                                                          ),
+
+                                                      borderSide:
+                                                          BorderSide.none,
+                                                    ),
+
+                                                    contentPadding:
+                                                        const EdgeInsets.all(
+                                                          18,
+                                                        ),
+                                                  ),
+                                                ),
+
+                                                const SizedBox(height: 34),
+
+                                                SizedBox(
+                                                  width: double.infinity,
+
+                                                  height: 58,
+
+                                                  child: ElevatedButton(
+                                                    style: ElevatedButton.styleFrom(
+                                                      backgroundColor:
+                                                          const Color(
+                                                            0xFF1E3A8A,
+                                                          ),
+
+                                                      elevation: 0,
+
+                                                      shape: RoundedRectangleBorder(
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              20,
+                                                            ),
+                                                      ),
+                                                    ),
+
+                                                    onPressed: () async {
+                                                      try {
+                                                        await _appointments.book(
+                                                          slotId:
+                                                              selectedSlotId!,
+                                                          meetingType:
+                                                              selectedMeetingType,
+                                                          notes: notesController
+                                                              .text
+                                                              .trim(),
+                                                        );
+
+                                                        if (context.mounted) {
+                                                          Navigator.pop(
+                                                            context,
+                                                          );
+
+                                                          ScaffoldMessenger.of(
+                                                            context,
+                                                          ).showSnackBar(
+                                                            const SnackBar(
+                                                              content: Text(
+                                                                'Appointment request sent successfully',
+                                                              ),
+                                                            ),
+                                                          );
+
+                                                          setState(() {
+                                                            availableSlots = [];
+
+                                                            selectedSlotId =
+                                                                null;
+
+                                                            selectedSlotTime =
+                                                                null;
+                                                          });
+
+                                                          notesController
+                                                              .clear();
+                                                        }
+                                                      } catch (e) {
+                                                        if (context.mounted) {
+                                                          ScaffoldMessenger.of(
+                                                            context,
+                                                          ).showSnackBar(
+                                                            SnackBar(
+                                                              content: Text(
+                                                                e.toString(),
+                                                              ),
+                                                            ),
+                                                          );
+                                                        }
+                                                      }
+                                                    },
+
+                                                    child: const Text(
+                                                      'Confirm Appointment',
+
+                                                      style: TextStyle(
+                                                        fontSize: 17,
+
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
                                         );
                                       },
                                     );
                                   },
+                                );
+                              },
 
-                        child:
-                            const Text(
-
+                        child: const Text(
                           'Book Appointment',
 
                           style: TextStyle(
-
                             fontSize: 17,
 
-                            fontWeight:
-                                FontWeight.bold,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
                     ),
 
-                    const SizedBox(
-                      height: 20,
-                    ),
+                    const SizedBox(height: 20),
                   ],
                 ),
               // =====================
@@ -1737,78 +1115,48 @@ class _LawyerDetailScreenState
               // =====================
 
               SizedBox(
-
                 width: double.infinity,
 
                 height: 58,
 
                 child: OutlinedButton(
-
-                  style:
-                      OutlinedButton.styleFrom(
-
-                    side:
-                        const BorderSide(
-
-                      color:
-                          Color(
-                        0xFF1E3A8A,
-                      ),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(
+                      color: Color(0xFF1E3A8A),
 
                       width: 1.4,
                     ),
 
-                    shape:
-                        RoundedRectangleBorder(
-
-                      borderRadius:
-                          BorderRadius.circular(
-                        20,
-                      ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
                     ),
                   ),
 
                   onPressed: () {
-
                     Navigator.push(
-
                       context,
 
                       MaterialPageRoute(
-
-                        builder: (_) =>
-                            ChatScreen(
-
-                          lawyerId:
-                              lawyer.id,
-                        ),
+                        builder: (_) => ChatScreen(lawyerId: lawyer.id),
                       ),
                     );
                   },
 
                   child: const Text(
-
                     'Chat with Lawyer',
 
                     style: TextStyle(
-
-                      color:
-                          Color(
-                        0xFF1E3A8A,
-                      ),
+                      color: Color(0xFF1E3A8A),
 
                       fontSize: 16,
 
-                      fontWeight:
-                          FontWeight.bold,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
               ),
 
-              const SizedBox(
-                height: 30,
-              ),
+              const SizedBox(height: 30),
             ],
           ),
         ),
@@ -1820,42 +1168,24 @@ class _LawyerDetailScreenState
   // AVATAR FALLBACK
   // =========================
 
-  Widget buildFallbackAvatar(
-    String name,
-  ) {
-
+  Widget buildFallbackAvatar(String name) {
     return Container(
-
-      decoration:
-          const BoxDecoration(
-
-        gradient:
-            LinearGradient(
-
-          colors: [
-
-            Color(0xFF2563EB),
-
-            Color(0xFF1E3A8A),
-          ],
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF2563EB), Color(0xFF1E3A8A)],
         ),
       ),
 
       child: Center(
-
         child: Text(
-
           name[0].toUpperCase(),
 
-          style:
-              const TextStyle(
-
+          style: const TextStyle(
             color: Colors.white,
 
             fontSize: 42,
 
-            fontWeight:
-                FontWeight.bold,
+            fontWeight: FontWeight.bold,
           ),
         ),
       ),
@@ -1867,128 +1197,62 @@ class _LawyerDetailScreenState
   // =========================
 
   Widget buildInfoCard({
-
     required IconData icon,
 
     required String title,
 
     required String value,
   }) {
-
     return Container(
+      padding: const EdgeInsets.all(20),
 
-      padding:
-          const EdgeInsets.all(
-        20,
-      ),
-
-      decoration:
-          BoxDecoration(
-
+      decoration: BoxDecoration(
         color: Colors.white,
 
-        borderRadius:
-            BorderRadius.circular(
-          28,
-        ),
+        borderRadius: BorderRadius.circular(28),
 
         boxShadow: [
-
           BoxShadow(
-
-            color:
-                Colors.black
-                    .withValues(alpha: 0.04,),
+            color: Colors.black.withValues(alpha: 0.04),
 
             blurRadius: 16,
 
-            offset:
-                const Offset(
-              0,
-              8,
-            ),
+            offset: const Offset(0, 8),
           ),
         ],
       ),
 
       child: Column(
-
         children: [
-
           Container(
+            padding: const EdgeInsets.all(14),
 
-            padding:
-                const EdgeInsets.all(
-              14,
+            decoration: BoxDecoration(
+              color: const Color(0xFFDBEAFE),
+
+              borderRadius: BorderRadius.circular(18),
             ),
 
-            decoration:
-                BoxDecoration(
-
-              color:
-                  const Color(
-                0xFFDBEAFE,
-              ),
-
-              borderRadius:
-                  BorderRadius.circular(
-                18,
-              ),
-            ),
-
-            child: Icon(
-
-              icon,
-
-              color:
-                  const Color(
-                0xFF1E3A8A,
-              ),
-
-              size: 28,
-            ),
+            child: Icon(icon, color: const Color(0xFF1E3A8A), size: 28),
           ),
 
-          const SizedBox(
-            height: 16,
-          ),
+          const SizedBox(height: 16),
+
+          Text(title, style: TextStyle(color: Colors.grey[600], fontSize: 14)),
+
+          const SizedBox(height: 8),
 
           Text(
-
-            title,
-
-            style: TextStyle(
-
-              color:
-                  Colors.grey[600],
-
-              fontSize: 14,
-            ),
-          ),
-
-          const SizedBox(
-            height: 8,
-          ),
-
-          Text(
-
             value,
 
-            textAlign:
-                TextAlign.center,
+            textAlign: TextAlign.center,
 
-            style:
-                const TextStyle(
-
-              fontWeight:
-                  FontWeight.bold,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
 
               fontSize: 16,
 
-              color:
-                  Color(
-                0xFF0F172A,
-              ),
+              color: Color(0xFF0F172A),
             ),
           ),
         ],
@@ -1999,8 +1263,7 @@ class _LawyerDetailScreenState
   // =========================
   // HELPER WIDGETS
   // =========================
-    Widget buildMeetingTypeCard({
-
+  Widget buildMeetingTypeCard({
     required String title,
 
     required IconData icon,
@@ -2011,98 +1274,43 @@ class _LawyerDetailScreenState
 
     required VoidCallback onTap,
   }) {
-
-    final isSelected =
-        current == value;
+    final isSelected = current == value;
 
     return GestureDetector(
-
       onTap: onTap,
 
       child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
 
-        duration:
-            const Duration(
-          milliseconds: 220,
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 20),
 
-        padding:
-            const EdgeInsets.symmetric(
-          vertical: 20,
-        ),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFF1E3A8A) : const Color(0xFFF8FAFC),
 
-        decoration:
-            BoxDecoration(
-
-          color:
-              isSelected
-
-                  ? const Color(
-                      0xFF1E3A8A,
-                    )
-
-                  : const Color(
-                      0xFFF8FAFC,
-                    ),
-
-          borderRadius:
-              BorderRadius.circular(
-            22,
-          ),
+          borderRadius: BorderRadius.circular(22),
 
           border: Border.all(
-
-            color:
-                isSelected
-
-                    ? const Color(
-                        0xFF1E3A8A,
-                      )
-
-                    : Colors.grey
-                        .shade300,
+            color: isSelected ? const Color(0xFF1E3A8A) : Colors.grey.shade300,
           ),
         ),
 
         child: Column(
-
           children: [
-
             Icon(
-
               icon,
 
-              color:
-                  isSelected
-
-                      ? Colors.white
-
-                      : const Color(
-                          0xFF1E3A8A,
-                        ),
+              color: isSelected ? Colors.white : const Color(0xFF1E3A8A),
             ),
 
-            const SizedBox(
-              height: 10,
-            ),
+            const SizedBox(height: 10),
 
             Text(
-
               title,
 
               style: TextStyle(
+                color: isSelected ? Colors.white : const Color(0xFF0F172A),
 
-                color:
-                    isSelected
-
-                        ? Colors.white
-
-                        : const Color(
-                            0xFF0F172A,
-                          ),
-
-                fontWeight:
-                    FontWeight.bold,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ],
@@ -2111,45 +1319,18 @@ class _LawyerDetailScreenState
     );
   }
 
-  Widget buildBookingInfoRow(
-    IconData icon,
-    String text,
-  ) {
-
+  Widget buildBookingInfoRow(IconData icon, String text) {
     return Row(
-
       children: [
+        Icon(icon, color: const Color(0xFF1E3A8A), size: 20),
 
-        Icon(
-
-          icon,
-
-          color:
-              const Color(
-            0xFF1E3A8A,
-          ),
-
-          size: 20,
-        ),
-
-        const SizedBox(
-          width: 12,
-        ),
+        const SizedBox(width: 12),
 
         Expanded(
-
           child: Text(
-
             text,
 
-            style:
-                const TextStyle(
-
-              fontSize: 15,
-
-              fontWeight:
-                  FontWeight.w600,
-            ),
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),
         ),
       ],
@@ -2159,23 +1340,13 @@ class _LawyerDetailScreenState
   // LEGEND DOT
   // =========================
 
-  Widget buildLegendDot(
-    Color color,
-  ) {
-
+  Widget buildLegendDot(Color color) {
     return Container(
-
       width: 14,
 
       height: 14,
 
-      decoration:
-          BoxDecoration(
-
-        color: color,
-
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }

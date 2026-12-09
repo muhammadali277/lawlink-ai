@@ -50,21 +50,21 @@ class Lawyer {
   bool get isVerified => verificationStatus == VerificationStatus.verified;
 
   factory Lawyer.fromMap(Map<String, dynamic> map) => Lawyer(
-        id: map['id'] as String,
-        name: nonEmptyString(map['name']) ?? 'Lawyer',
-        email: nonEmptyString(map['email']),
-        phone: nonEmptyString(map['phone']),
-        bio: nonEmptyString(map['bio']),
-        city: (map['city'] as String?) ?? '',
-        specialty: (map['specialty'] as String?) ?? '',
-        subSpecialties: (map['sub_specialties'] as String?) ?? '',
-        courtType: (map['court_type'] as String?) ?? '',
-        licenseNumber: (map['license_number'] as String?) ?? '',
-        experienceYears: parseInt(map['experience_years']),
-        fee: parseInt(map['fee']),
-        verificationStatus:
-            (map['verification_status'] as String?) ?? VerificationStatus.pending,
-        rejectionReason: nonEmptyString(map['rejection_reason']),
-        profileImage: nonEmptyString(map['profile_image']),
-      );
+    id: map['id'] as String,
+    name: nonEmptyString(map['name']) ?? 'Lawyer',
+    email: nonEmptyString(map['email']),
+    phone: nonEmptyString(map['phone']),
+    bio: nonEmptyString(map['bio']),
+    city: (map['city'] as String?) ?? '',
+    specialty: (map['specialty'] as String?) ?? '',
+    subSpecialties: (map['sub_specialties'] as String?) ?? '',
+    courtType: (map['court_type'] as String?) ?? '',
+    licenseNumber: (map['license_number'] as String?) ?? '',
+    experienceYears: parseInt(map['experience_years']),
+    fee: parseInt(map['fee']),
+    verificationStatus:
+        (map['verification_status'] as String?) ?? VerificationStatus.pending,
+    rejectionReason: nonEmptyString(map['rejection_reason']),
+    profileImage: nonEmptyString(map['profile_image']),
+  );
 }

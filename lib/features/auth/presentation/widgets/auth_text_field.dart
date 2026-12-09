@@ -3,9 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 class AuthTextField extends StatefulWidget {
-
-  final TextEditingController
-      controller;
+  final TextEditingController controller;
 
   final String hintText;
 
@@ -13,14 +11,11 @@ class AuthTextField extends StatefulWidget {
 
   final bool obscureText;
 
-  final TextInputType?
-      keyboardType;
+  final TextInputType? keyboardType;
 
-  final String? Function(String?)?
-      validator;
+  final String? Function(String?)? validator;
 
   const AuthTextField({
-
     super.key,
 
     required this.controller,
@@ -37,213 +32,121 @@ class AuthTextField extends StatefulWidget {
   });
 
   @override
-  State<AuthTextField>
-      createState() =>
-          _AuthTextFieldState();
+  State<AuthTextField> createState() => _AuthTextFieldState();
 }
 
-class _AuthTextFieldState
-    extends State<AuthTextField> {
-
+class _AuthTextFieldState extends State<AuthTextField> {
   late bool obscure;
 
   bool isFocused = false;
 
   @override
   void initState() {
-
     super.initState();
 
-    obscure =
-        widget.obscureText;
+    obscure = widget.obscureText;
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-
+  Widget build(BuildContext context) {
     return Focus(
-
       onFocusChange: (value) {
-
         setState(() {
-
           isFocused = value;
         });
       },
 
       child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
 
-        duration:
-            const Duration(
-          milliseconds: 220,
-        ),
-
-        decoration:
-            BoxDecoration(
-
-          borderRadius:
-              BorderRadius.circular(
-            24,
-          ),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
 
           boxShadow: [
-
             // =========================
             // FOCUS GLOW
             // =========================
 
             if (isFocused)
-
               BoxShadow(
-
-                color:
-                    const Color(
-                  0xFF2563EB,
-                ).withValues(alpha: 0.18,),
+                color: const Color(0xFF2563EB).withValues(alpha: 0.18),
 
                 blurRadius: 30,
 
                 spreadRadius: 1,
 
-                offset:
-                    const Offset(
-                  0,
-                  10,
-                ),
+                offset: const Offset(0, 10),
               ),
 
             // =========================
             // DEPTH
             // =========================
-
             BoxShadow(
-
-              color:
-                  Colors.black
-                      .withValues(alpha: 0.12,),
+              color: Colors.black.withValues(alpha: 0.12),
 
               blurRadius: 24,
 
-              offset:
-                  const Offset(
-                0,
-                12,
-              ),
+              offset: const Offset(0, 12),
             ),
           ],
         ),
 
         child: ClipRRect(
-
-          borderRadius:
-              BorderRadius.circular(
-            24,
-          ),
+          borderRadius: BorderRadius.circular(24),
 
           child: BackdropFilter(
-
-            filter:
-                ImageFilter.blur(
-
-              sigmaX: 18,
-
-              sigmaY: 18,
-            ),
+            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
 
             child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFF020617).withValues(alpha: 0.82),
 
-              decoration:
-                  BoxDecoration(
-
-                color:
-                    const Color(
-                0xFF020617,
-                ).withValues(alpha: 0.82,),
-
-                borderRadius:
-                    BorderRadius.circular(
-                  24,
-                ),
+                borderRadius: BorderRadius.circular(24),
 
                 border: Border.all(
-
                   color: isFocused
+                      ? const Color(0xFF3B82F6)
+                      : Colors.white.withValues(alpha: 0.08),
 
-                      ? const Color(
-                          0xFF3B82F6,
-                        )
-
-                      : Colors.white
-                          .withValues(alpha: 0.08,),
-
-                  width:
-                      isFocused
-                          ? 1.4
-                          : 1,
+                  width: isFocused ? 1.4 : 1,
                 ),
               ),
 
               child: TextFormField(
+                controller: widget.controller,
 
-                controller:
-                    widget.controller,
+                obscureText: obscure,
 
-                obscureText:
-                    obscure,
+                keyboardType: widget.keyboardType,
 
-                keyboardType:
-                    widget.keyboardType,
+                validator: widget.validator,
 
-                validator:
-                    widget.validator,
-
-                style:
-                    const TextStyle(
-
-                    color:
-                        const Color(
-                     0xFFCBD5E1,
-                    ),
+                style: const TextStyle(
+                  color: const Color(0xFFCBD5E1),
 
                   fontSize: 16,
 
-                  fontWeight:
-                      FontWeight.w500,
+                  fontWeight: FontWeight.w500,
                 ),
 
-                cursorColor:
-                    const Color(
-                0xFFCBD5E1,
-                ),
+                cursorColor: const Color(0xFFCBD5E1),
 
-                 decoration:
-                    InputDecoration(
-                  hintText:
-                      widget.hintText,
+                decoration: InputDecoration(
+                  hintText: widget.hintText,
 
                   filled: true,
 
-                  fillColor:
-                      Colors.transparent,
+                  fillColor: Colors.transparent,
 
-                  hintStyle:
-                      const TextStyle(
-                    color: Color(
-                      0xFF94A3B8,
-                    ),
+                  hintStyle: const TextStyle(
+                    color: Color(0xFF94A3B8),
                     fontSize: 16,
-                    fontWeight:
-                        FontWeight.w400,
+                    fontWeight: FontWeight.w400,
                   ),
 
-                  border:
-                      InputBorder.none,
+                  border: InputBorder.none,
 
-                  contentPadding:
-                      const EdgeInsets.symmetric(
-
+                  contentPadding: const EdgeInsets.symmetric(
                     horizontal: 22,
 
                     vertical: 24,
@@ -252,75 +155,40 @@ class _AuthTextFieldState
                   // =========================
                   // PREFIX ICON
                   // =========================
-
-                  prefixIcon:
-                      Padding(
-
-                    padding:
-                        const EdgeInsets.only(
-                      left: 18,
-                      right: 12,
-                    ),
+                  prefixIcon: Padding(
+                    padding: const EdgeInsets.only(left: 18, right: 12),
 
                     child: Icon(
+                      widget.prefixIcon,
 
-                      widget
-                          .prefixIcon,
-
-                      color: isFocused
-
-                          ? Colors.white
-
-                          : const Color(
-                              0xFF94A3B8,
-                            ),
+                      color: isFocused ? Colors.white : const Color(0xFF94A3B8),
 
                       size: 24,
                     ),
                   ),
 
-                  prefixIconConstraints:
-                      const BoxConstraints(
-
-                    minWidth: 60,
-                  ),
+                  prefixIconConstraints: const BoxConstraints(minWidth: 60),
 
                   // =========================
                   // PASSWORD TOGGLE
                   // =========================
+                  suffixIcon: widget.obscureText
+                      ? IconButton(
+                          onPressed: () {
+                            setState(() {
+                              obscure = !obscure;
+                            });
+                          },
 
-                  suffixIcon:
-                      widget.obscureText
+                          icon: Icon(
+                            obscure
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
 
-                          ? IconButton(
-
-                              onPressed: () {
-
-                                setState(() {
-
-                                  obscure =
-                                      !obscure;
-                                });
-                              },
-
-                              icon: Icon(
-
-                                obscure
-
-                                    ? Icons
-                                        .visibility_off_outlined
-
-                                    : Icons
-                                        .visibility_outlined,
-
-                                color:
-                                    const Color(
-                                  0xFF94A3B8,
-                                ),
-                              ),
-                            )
-
-                          : null,
+                            color: const Color(0xFF94A3B8),
+                          ),
+                        )
+                      : null,
                 ),
               ),
             ),

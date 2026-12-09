@@ -9,33 +9,23 @@ import 'package:lawlink/core/errors/app_exception.dart';
 import 'package:lawlink/features/auth/presentation/providers/session_providers.dart';
 import 'package:lawlink/features/profile/data/profile_repository.dart';
 
-class EditProfileScreen
-    extends ConsumerStatefulWidget {
-  const EditProfileScreen({
-    super.key,
-  });
+class EditProfileScreen extends ConsumerStatefulWidget {
+  const EditProfileScreen({super.key});
 
   @override
-  ConsumerState<EditProfileScreen>
-      createState() =>
-          _EditProfileScreenState();
+  ConsumerState<EditProfileScreen> createState() => _EditProfileScreenState();
 }
 
-class _EditProfileScreenState
-    extends ConsumerState<EditProfileScreen> {
+class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   ProfileRepository get _profiles => ref.read(profileRepositoryProvider);
 
-  final nameController =
-      TextEditingController();
+  final nameController = TextEditingController();
 
-  final phoneController =
-      TextEditingController();
+  final phoneController = TextEditingController();
 
-  final addressController =
-      TextEditingController();
+  final addressController = TextEditingController();
 
-  final bioController =
-      TextEditingController();
+  final bioController = TextEditingController();
 
   bool loading = false;
 
@@ -87,8 +77,7 @@ class _EditProfileScreenState
     );
 
     if (image != null) {
-      final bytes =
-          await image.readAsBytes();
+      final bytes = await image.readAsBytes();
 
       setState(() {
         selectedImage = image;
@@ -110,7 +99,10 @@ class _EditProfileScreenState
     try {
       var uploadedImage = imageUrl;
       if (selectedImage != null) {
-        uploadedImage = await _profiles.uploadAvatar(userId: userId, file: selectedImage!);
+        uploadedImage = await _profiles.uploadAvatar(
+          userId: userId,
+          file: selectedImage!,
+        );
       }
 
       await _profiles.updateProfile(
@@ -129,7 +121,9 @@ class _EditProfileScreenState
       Navigator.pop(context, true);
     } on AppException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
     } finally {
       if (mounted) setState(() => loading = false);
     }
@@ -138,17 +132,12 @@ class _EditProfileScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor:
-          const Color(0xFFF4F7FB),
+      backgroundColor: const Color(0xFFF4F7FB),
 
-      appBar: AppBar(
-        title:
-            const Text("Edit Profile"),
-      ),
+      appBar: AppBar(title: const Text("Edit Profile")),
 
       body: SingleChildScrollView(
-        padding:
-            const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(20),
 
         child: Column(
           children: [
@@ -160,61 +149,37 @@ class _EditProfileScreenState
               children: [
                 CircleAvatar(
                   radius: 60,
-                  backgroundColor:
-                      Colors.grey[300],
+                  backgroundColor: Colors.grey[300],
 
-                  backgroundImage:
-                      imageBytes != null
-                          ? MemoryImage(
-                              imageBytes!,
-                            )
-                          : imageUrl !=
-                                  null
-                              ? CachedNetworkImageProvider(
-                                  imageUrl!,
-                                )
-                              : null,
+                  backgroundImage: imageBytes != null
+                      ? MemoryImage(imageBytes!)
+                      : imageUrl != null
+                      ? CachedNetworkImageProvider(imageUrl!)
+                      : null,
 
-                  child:
-                      imageBytes ==
-                                  null &&
-                              imageUrl ==
-                                  null
-                          ? const Icon(
-                              Icons.person,
-                              size: 60,
-                              color:
-                                  Colors.white,
-                            )
-                          : null,
+                  child: imageBytes == null && imageUrl == null
+                      ? const Icon(Icons.person, size: 60, color: Colors.white)
+                      : null,
                 ),
 
                 Positioned(
                   bottom: 0,
                   right: 0,
 
-                  child:
-                      GestureDetector(
+                  child: GestureDetector(
                     onTap: pickImage,
 
                     child: Container(
-                      padding:
-                          const EdgeInsets
-                              .all(10),
+                      padding: const EdgeInsets.all(10),
 
-                      decoration:
-                          const BoxDecoration(
-                        color: Color(
-                          0xFF2563EB,
-                        ),
-                        shape:
-                            BoxShape.circle,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF2563EB),
+                        shape: BoxShape.circle,
                       ),
 
                       child: const Icon(
                         Icons.camera_alt,
-                        color:
-                            Colors.white,
+                        color: Colors.white,
                         size: 20,
                       ),
                     ),
@@ -226,8 +191,7 @@ class _EditProfileScreenState
             const SizedBox(height: 30),
 
             buildInput(
-              controller:
-                  nameController,
+              controller: nameController,
               hint: "Full Name",
               icon: Icons.person,
             ),
@@ -235,8 +199,7 @@ class _EditProfileScreenState
             const SizedBox(height: 16),
 
             buildInput(
-              controller:
-                  phoneController,
+              controller: phoneController,
               hint: "Phone",
               icon: Icons.phone,
             ),
@@ -244,21 +207,17 @@ class _EditProfileScreenState
             const SizedBox(height: 16),
 
             buildInput(
-              controller:
-                  addressController,
+              controller: addressController,
               hint: "Address",
-              icon:
-                  Icons.location_on,
+              icon: Icons.location_on,
             ),
 
             const SizedBox(height: 16),
 
             buildInput(
-              controller:
-                  bioController,
+              controller: bioController,
               hint: "Bio",
-              icon:
-                  Icons.description,
+              icon: Icons.description,
               maxLines: 4,
             ),
 
@@ -269,45 +228,26 @@ class _EditProfileScreenState
               height: 56,
 
               child: ElevatedButton(
-                style:
-                    ElevatedButton.styleFrom(
-                  backgroundColor:
-                      const Color(
-                    0xFF2563EB,
-                  ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF2563EB),
 
-                  shape:
-                      RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.circular(
-                            18),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
                   ),
                 ),
 
-                onPressed:
-                    loading
-                        ? null
-                        : saveProfile,
+                onPressed: loading ? null : saveProfile,
 
-                child:
-                    loading
-                        ? const CircularProgressIndicator(
-                            color:
-                                Colors.white,
-                          )
-                        : const Text(
-                            "Save Changes",
-                            style:
-                                TextStyle(
-                              color:
-                                  Colors.white,
-                              fontSize:
-                                  16,
-                              fontWeight:
-                                  FontWeight
-                                      .bold,
-                            ),
-                          ),
+                child: loading
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : const Text(
+                        "Save Changes",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
               ),
             ),
           ],
@@ -321,8 +261,7 @@ class _EditProfileScreenState
   // =========================
 
   Widget buildInput({
-    required TextEditingController
-        controller,
+    required TextEditingController controller,
     required String hint,
     required IconData icon,
     int maxLines = 1,
@@ -341,13 +280,9 @@ class _EditProfileScreenState
         fillColor: Colors.white,
 
         border: OutlineInputBorder(
-          borderRadius:
-              BorderRadius.circular(
-            18,
-          ),
+          borderRadius: BorderRadius.circular(18),
 
-          borderSide:
-              BorderSide.none,
+          borderSide: BorderSide.none,
         ),
       ),
     );

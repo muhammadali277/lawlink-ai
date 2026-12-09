@@ -39,27 +39,27 @@ class ChatRepository {
   Future<String> getOrCreateConversation({
     required String clientId,
     required String lawyerId,
-  }) =>
-      _guard(() async {
-        final existing = await _client
-            .from('conversations')
-            .select('id')
-            .eq('client_id', clientId)
-            .eq('lawyer_id', lawyerId)
-            .maybeSingle();
-        if (existing != null) return existing['id'] as String;
+  }) => _guard(() async {
+    final existing = await _client
+        .from('conversations')
+        .select('id')
+        .eq('client_id', clientId)
+        .eq('lawyer_id', lawyerId)
+        .maybeSingle();
+    if (existing != null) return existing['id'] as String;
 
-        final created = await _client
-            .from('conversations')
-            .insert({'client_id': clientId, 'lawyer_id': lawyerId})
-            .select('id')
-            .single();
-        return created['id'] as String;
-      });
+    final created = await _client
+        .from('conversations')
+        .insert({'client_id': clientId, 'lawyer_id': lawyerId})
+        .select('id')
+        .single();
+    return created['id'] as String;
+  });
 
   /// The chat list in ONE query via the `conversation_summaries` view
   /// (names, avatars, unread counts and last-message state included).
-  Future<List<ConversationSummary>> fetchConversationSummaries() => _guard(() async {
+  Future<List<ConversationSummary>> fetchConversationSummaries() =>
+      _guard(() async {
         final rows = await _client
             .from('conversation_summaries')
             .select()
@@ -94,7 +94,9 @@ class ChatRepository {
       onListen: () {
         refresh(); // initial load
         channel = _client
-            .channel('conversation-summaries:$myId:${DateTime.now().microsecondsSinceEpoch}')
+            .channel(
+              'conversation-summaries:$myId:${DateTime.now().microsecondsSinceEpoch}',
+            )
             .onPostgresChanges(
               event: PostgresChangeEvent.all,
               schema: 'public',
@@ -136,18 +138,21 @@ class ChatRepository {
     String conversationId, {
     DateTime? before,
     int limit = kMessagePageSize,
-  }) =>
-      _guard(() async {
-        var query = _client.from('messages').select().eq('conversation_id', conversationId);
-        if (before != null) {
-          query = query.lt('created_at', before.toUtc().toIso8601String());
-        }
-        final rows = await query.order('created_at', ascending: false).limit(limit);
-        return rows.map(ChatMessage.fromMap).toList().reversed.toList();
-      });
+  }) => _guard(() async {
+    var query = _client
+        .from('messages')
+        .select()
+        .eq('conversation_id', conversationId);
+    if (before != null) {
+      query = query.lt('created_at', before.toUtc().toIso8601String());
+    }
+    final rows = await query.order('created_at', ascending: false).limit(limit);
+    return rows.map(ChatMessage.fromMap).toList().reversed.toList();
+  });
 
   /// New / updated messages of a conversation as they happen.
-  Stream<RowChange<ChatMessage>> watchMessageChanges(String conversationId) => watchRowChanges(
+  Stream<RowChange<ChatMessage>> watchMessageChanges(String conversationId) =>
+      watchRowChanges(
         _client,
         table: 'messages',
         column: 'conversation_id',
@@ -166,16 +171,18 @@ class ChatRepository {
     final clean = text.trim();
     if (clean.isEmpty) return;
 
-    final inserted = await _guard<Map<String, dynamic>>(() async => await _client
-        .from('messages')
-        .insert({
-          'conversation_id': conversationId,
-          'sender_id': senderId,
-          'receiver_id': receiverId,
-          'content': clean,
-        })
-        .select('id')
-        .single());
+    final inserted = await _guard<Map<String, dynamic>>(
+      () async => await _client
+          .from('messages')
+          .insert({
+            'conversation_id': conversationId,
+            'sender_id': senderId,
+            'receiver_id': receiverId,
+            'content': clean,
+          })
+          .select('id')
+          .single(),
+    );
 
     unawaited(_notify.chatMessage(inserted['id'] as String));
   }

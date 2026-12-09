@@ -17,24 +17,33 @@ class AdminRepository {
   final SupabaseClient _client;
 
   Future<List<Lawyer>> fetchAllLawyers() => _guard(() async {
-        final rows = await _client.from('lawyers').select().order('created_at', ascending: false);
-        return rows.map(Lawyer.fromMap).toList();
-      });
+    final rows = await _client
+        .from('lawyers')
+        .select()
+        .order('created_at', ascending: false);
+    return rows.map(Lawyer.fromMap).toList();
+  });
 
   /// verified_at / verified_by are stamped by the database trigger.
   Future<void> verifyLawyer(String lawyerId) => _guard(() async {
-        await _client
-            .from('lawyers')
-            .update({'verification_status': VerificationStatus.verified, 'rejection_reason': null})
-            .eq('id', lawyerId);
-      });
+    await _client
+        .from('lawyers')
+        .update({
+          'verification_status': VerificationStatus.verified,
+          'rejection_reason': null,
+        })
+        .eq('id', lawyerId);
+  });
 
   Future<void> rejectLawyer(String lawyerId, String reason) => _guard(() async {
-        await _client
-            .from('lawyers')
-            .update({'verification_status': VerificationStatus.rejected, 'rejection_reason': reason})
-            .eq('id', lawyerId);
-      });
+    await _client
+        .from('lawyers')
+        .update({
+          'verification_status': VerificationStatus.rejected,
+          'rejection_reason': reason,
+        })
+        .eq('id', lawyerId);
+  });
 
   Future<T> _guard<T>(Future<T> Function() body) async {
     try {

@@ -16,7 +16,9 @@ void main() {
   });
 
   test('RLS denials become a permission error without leaking SQL', () {
-    final e = AppException.from(pg('42501', 'new row violates row-level security policy'));
+    final e = AppException.from(
+      pg('42501', 'new row violates row-level security policy'),
+    );
     expect(e, isA<PermissionException>());
     expect(e.message, isNot(contains('row-level')));
   });
@@ -32,9 +34,14 @@ void main() {
   });
 
   test('timeouts and socket errors become network errors', () {
-    expect(AppException.from(TimeoutException('slow')), isA<NetworkException>());
-    expect(AppException.from(Exception('SocketException: Failed host lookup')),
-        isA<NetworkException>());
+    expect(
+      AppException.from(TimeoutException('slow')),
+      isA<NetworkException>(),
+    );
+    expect(
+      AppException.from(Exception('SocketException: Failed host lookup')),
+      isA<NetworkException>(),
+    );
   });
 
   test('anything else is a generic, friendly error', () {

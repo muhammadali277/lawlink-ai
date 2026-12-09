@@ -44,7 +44,7 @@ jobs:
           cache: true
 
       - name: Flutter version
-        run: flutter --version
+        run: flutter 3.50.1
 
       - name: Install dependencies (must match pubspec.lock)
         run: flutter pub get --enforce-lockfile

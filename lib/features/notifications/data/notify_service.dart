@@ -10,7 +10,6 @@ final notifyServiceProvider = Provider<NotifyService>(
   (ref) => NotifyService(ref.watch(supabaseClientProvider)),
 );
 
-
 /// Thin client for the `notify` Edge Function.
 ///
 /// The client only says *what happened* ("appointment X was requested").
@@ -25,12 +24,15 @@ class NotifyService {
 
   final SupabaseClient _client;
 
-  Future<void> appointmentRequested(String appointmentId) =>
-      _send({'event': 'appointment.requested', 'appointment_id': appointmentId});
+  Future<void> appointmentRequested(String appointmentId) => _send({
+    'event': 'appointment.requested',
+    'appointment_id': appointmentId,
+  });
 
-  Future<void> appointmentStatusChanged(String appointmentId) => _send(
-        {'event': 'appointment.status_changed', 'appointment_id': appointmentId},
-      );
+  Future<void> appointmentStatusChanged(String appointmentId) => _send({
+    'event': 'appointment.status_changed',
+    'appointment_id': appointmentId,
+  });
 
   Future<void> chatMessage(String messageId) =>
       _send({'event': 'chat.message', 'message_id': messageId});

@@ -29,7 +29,11 @@ sealed class AppException implements Exception {
         return NetworkException(cause: error, stackTrace: stackTrace);
       }
       // Supabase Auth messages are user-safe ("Invalid login credentials").
-      return AuthenticationException(error.message, cause: error, stackTrace: stackTrace);
+      return AuthenticationException(
+        error.message,
+        cause: error,
+        stackTrace: stackTrace,
+      );
     }
 
     if (error is PostgrestException) {
@@ -60,7 +64,9 @@ sealed class AppException implements Exception {
       case '23514': // check constraint
       case '22001': // value too long
         return ValidationException(
-          e.code == '22023' ? e.message : 'Some of the information entered is invalid.',
+          e.code == '22023'
+              ? e.message
+              : 'Some of the information entered is invalid.',
           cause: e,
           stackTrace: st,
         );
@@ -71,7 +77,9 @@ sealed class AppException implements Exception {
       case '28000':
       case 'PGRST301': // JWT expired / invalid
       case 'PGRST303':
-        return const AuthenticationException('Your session has expired. Please sign in again.');
+        return const AuthenticationException(
+          'Your session has expired. Please sign in again.',
+        );
       default:
         return ServerException(cause: e, stackTrace: st);
     }
@@ -90,7 +98,7 @@ sealed class AppException implements Exception {
 
 final class NetworkException extends AppException {
   const NetworkException({super.cause, super.stackTrace})
-      : super('No connection. Check your internet and try again.');
+    : super('No connection. Check your internet and try again.');
 }
 
 final class AuthenticationException extends AppException {
@@ -99,12 +107,12 @@ final class AuthenticationException extends AppException {
 
 final class PermissionException extends AppException {
   const PermissionException({super.cause, super.stackTrace})
-      : super("You don't have permission to do that.");
+    : super("You don't have permission to do that.");
 }
 
 final class NotFoundException extends AppException {
   const NotFoundException({super.cause, super.stackTrace})
-      : super('We couldn\'t find what you were looking for.');
+    : super('We couldn\'t find what you were looking for.');
 }
 
 final class ValidationException extends AppException {
@@ -113,7 +121,7 @@ final class ValidationException extends AppException {
 
 final class ConflictException extends AppException {
   const ConflictException({super.cause, super.stackTrace})
-      : super('That already exists.');
+    : super('That already exists.');
 }
 
 /// A rule enforced by the server, e.g. "This slot is already booked."
@@ -123,10 +131,10 @@ final class BusinessRuleException extends AppException {
 
 final class ServerException extends AppException {
   const ServerException({super.cause, super.stackTrace})
-      : super('Something went wrong on our side. Please try again.');
+    : super('Something went wrong on our side. Please try again.');
 }
 
 final class UnknownException extends AppException {
   const UnknownException({super.cause, super.stackTrace})
-      : super('Something went wrong. Please try again.');
+    : super('Something went wrong. Please try again.');
 }

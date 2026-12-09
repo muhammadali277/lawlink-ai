@@ -16,52 +16,40 @@ class AdminDashboard extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // =========================
               // HEADER
               // =========================
 
               Row(
-                mainAxisAlignment:
-                    MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         "Admin Dashboard",
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineMedium,
+                        style: Theme.of(context).textTheme.headlineMedium,
                       ),
 
                       const SizedBox(height: 6),
 
                       Text(
                         "Manage lawyers & platform",
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium,
+                        style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],
                   ),
 
                   // LOGOUT BUTTON
-
                   Container(
                     decoration: BoxDecoration(
                       color: Colors.red.shade50,
-                      borderRadius:
-                          BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     child: IconButton(
-                      icon: const Icon(
-                        Icons.logout,
-                        color: Colors.red,
-                      ),
+                      icon: const Icon(Icons.logout, color: Colors.red),
                       onPressed: () async {
                         // The router sends signed-out users to /login.
                         await ref.read(authRepositoryProvider).signOut();
@@ -76,7 +64,6 @@ class AdminDashboard extends ConsumerWidget {
               // =========================
               // ANALYTICS CARDS
               // =========================
-
               Row(
                 children: [
                   Expanded(
@@ -106,12 +93,9 @@ class AdminDashboard extends ConsumerWidget {
               // =========================
               // SECTION TITLE
               // =========================
-
               Text(
                 "Administration",
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge,
+                style: Theme.of(context).textTheme.titleLarge,
               ),
 
               const SizedBox(height: 16),
@@ -119,23 +103,17 @@ class AdminDashboard extends ConsumerWidget {
               // =========================
               // MAIN ACTION CARD
               // =========================
-
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [
-                      AppTheme.primary,
-                      AppTheme.accent,
-                    ],
+                    colors: [AppTheme.primary, AppTheme.accent],
                   ),
-                  borderRadius:
-                      BorderRadius.circular(28),
+                  borderRadius: BorderRadius.circular(28),
                 ),
                 child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Icon(
                       Icons.admin_panel_settings_rounded,
@@ -150,8 +128,7 @@ class AdminDashboard extends ConsumerWidget {
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 24,
-                        fontWeight:
-                            FontWeight.bold,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
 
@@ -169,19 +146,14 @@ class AdminDashboard extends ConsumerWidget {
                     const SizedBox(height: 24),
 
                     ElevatedButton(
-                      style:
-                          ElevatedButton.styleFrom(
-                        backgroundColor:
-                            Colors.white,
-                        foregroundColor:
-                            AppTheme.primary,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: AppTheme.primary,
                       ),
                       onPressed: () {
                         context.push(AppRoutes.adminVerifyLawyers);
                       },
-                      child: const Text(
-                        "Open Verification Panel",
-                      ),
+                      child: const Text("Open Verification Panel"),
                     ),
                   ],
                 ),
@@ -207,8 +179,7 @@ class AdminDashboard extends ConsumerWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius:
-            BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -218,40 +189,27 @@ class AdminDashboard extends ConsumerWidget {
         ],
       ),
       child: Column(
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.12),
-              borderRadius:
-                  BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(
-              icon,
-              color: color,
-            ),
+            child: Icon(icon, color: color),
           ),
 
           const SizedBox(height: 18),
 
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 4),
 
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.grey,
-            ),
-          ),
+          Text(title, style: const TextStyle(color: Colors.grey)),
         ],
       ),
     );

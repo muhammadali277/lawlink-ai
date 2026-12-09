@@ -28,7 +28,9 @@ class LoadMoreScrollListener extends StatelessWidget {
       onNotification: (notification) {
         final metrics = notification.metrics;
         if (notification.depth == 0 && metrics.axis == Axis.vertical) {
-          final remaining = reverse ? metrics.extentBefore : metrics.extentAfter;
+          final remaining = reverse
+              ? metrics.extentBefore
+              : metrics.extentAfter;
           if (remaining < threshold) onLoadMore();
         }
         return false;
@@ -56,7 +58,10 @@ class PaginationStatus<T> extends StatelessWidget {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 16),
         child: Center(
-          child: SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2.5)),
+          child: SizedBox.square(
+            dimension: 24,
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          ),
         ),
       );
     }

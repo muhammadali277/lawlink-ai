@@ -3,15 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:lawlink/features/lawyers/domain/lawyer.dart';
 import 'package:lawlink/shared/widgets/app_avatar.dart';
 
-class LawyerDiscoveryCard
-    extends StatelessWidget {
-
+class LawyerDiscoveryCard extends StatelessWidget {
   final Lawyer lawyer;
 
   final VoidCallback onTap;
 
   const LawyerDiscoveryCard({
-
     super.key,
 
     required this.lawyer,
@@ -20,130 +17,77 @@ class LawyerDiscoveryCard
   });
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-
+  Widget build(BuildContext context) {
     return GestureDetector(
-
       onTap: onTap,
 
       child: Container(
+        margin: const EdgeInsets.only(bottom: 18),
 
-        margin:
-            const EdgeInsets.only(
-          bottom: 18,
-        ),
+        padding: const EdgeInsets.all(20),
 
-        padding:
-            const EdgeInsets.all(
-          20,
-        ),
-
-        decoration:
-            BoxDecoration(
-
+        decoration: BoxDecoration(
           color: Colors.white,
 
-          borderRadius:
-              BorderRadius.circular(
-            28,
-          ),
+          borderRadius: BorderRadius.circular(28),
 
           boxShadow: [
-
             BoxShadow(
-
-              color:
-                  Colors.black
-                      .withValues(alpha: 0.04,),
+              color: Colors.black.withValues(alpha: 0.04),
 
               blurRadius: 18,
 
-              offset:
-                  const Offset(
-                0,
-                8,
-              ),
+              offset: const Offset(0, 8),
             ),
           ],
         ),
 
         child: Row(
-
-          crossAxisAlignment:
-              CrossAxisAlignment
-                  .start,
+          crossAxisAlignment: CrossAxisAlignment.start,
 
           children: [
-
             // =====================
             // AVATAR
             // =====================
 
             Stack(
-
               children: [
-
                 AppAvatar(
-imageUrl: lawyer.profileImage,
-radius: 34,
-backgroundColor: Colors.grey
-                          .shade200,
-placeholder: Text(
+                  imageUrl: lawyer.profileImage,
+                  radius: 34,
+                  backgroundColor: Colors.grey.shade200,
+                  placeholder: Text(
+                    lawyer.name[0].toUpperCase(),
 
-                              lawyer.name[0]
-                                  .toUpperCase(),
+                    style: const TextStyle(
+                      fontSize: 24,
 
-                              style:
-                                  const TextStyle(
+                      fontWeight: FontWeight.bold,
 
-                                fontSize: 24,
+                      color: Color(0xFF1E3A8A),
+                    ),
+                  ),
+                ),
 
-                                fontWeight:
-                                    FontWeight
-                                        .bold,
-
-                                color:
-                                    Color(
-                                  0xFF1E3A8A,
-                                ),
-                              ),
-                            ),
-),
-
-                if (lawyer
-                        .verificationStatus ==
-                    'verified')
-
+                if (lawyer.verificationStatus == 'verified')
                   Positioned(
-
                     right: 0,
 
                     bottom: 0,
 
                     child: Container(
+                      padding: const EdgeInsets.all(5),
 
-                      padding:
-                          const EdgeInsets
-                              .all(5),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
 
-                      decoration:
-                          const BoxDecoration(
-
-                        color:
-                            Colors.white,
-
-                        shape:
-                            BoxShape.circle,
+                        shape: BoxShape.circle,
                       ),
 
                       child: const Icon(
-
                         Icons.verified,
 
-                        color:
-                            Colors.blue,
+                        color: Colors.blue,
 
                         size: 20,
                       ),
@@ -152,143 +96,82 @@ placeholder: Text(
               ],
             ),
 
-            const SizedBox(
-              width: 18,
-            ),
+            const SizedBox(width: 18),
 
             // =====================
             // DETAILS
             // =====================
-
             Expanded(
-
               child: Column(
-
-                crossAxisAlignment:
-                    CrossAxisAlignment
-                        .start,
+                crossAxisAlignment: CrossAxisAlignment.start,
 
                 children: [
-
                   Text(
-
                     lawyer.name,
 
-                    style:
-                        const TextStyle(
-
+                    style: const TextStyle(
                       fontSize: 19,
 
-                      fontWeight:
-                          FontWeight.bold,
+                      fontWeight: FontWeight.bold,
 
-                      color:
-                          Color(
-                        0xFF0F172A,
-                      ),
+                      color: Color(0xFF0F172A),
                     ),
                   ),
 
-                  const SizedBox(
-                    height: 8,
-                  ),
+                  const SizedBox(height: 8),
 
                   Text(
-
                     lawyer.specialty,
 
-                    style:
-                        TextStyle(
-
-                      color:
-                          Colors.grey[700],
-
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: Colors.grey[700], fontSize: 14),
                   ),
 
-                  const SizedBox(
-                    height: 10,
-                  ),
+                  const SizedBox(height: 10),
 
                   Row(
-
                     children: [
-
                       Icon(
-
                         Icons.location_on,
 
                         size: 16,
 
-                        color:
-                            Colors.grey[600],
+                        color: Colors.grey[600],
                       ),
 
-                      const SizedBox(
-                        width: 5,
-                      ),
+                      const SizedBox(width: 5),
 
                       Text(
-
                         lawyer.city,
 
-                        style:
-                            TextStyle(
-
-                          color:
-                              Colors.grey[700],
-                        ),
+                        style: TextStyle(color: Colors.grey[700]),
                       ),
                     ],
                   ),
 
-                  const SizedBox(
-                    height: 16,
-                  ),
+                  const SizedBox(height: 16),
 
                   Row(
-
                     children: [
-
                       Container(
-
-                        padding:
-                            const EdgeInsets.symmetric(
-
+                        padding: const EdgeInsets.symmetric(
                           horizontal: 14,
 
                           vertical: 8,
                         ),
 
-                        decoration:
-                            BoxDecoration(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFDBEAFE),
 
-                          color:
-                              const Color(
-                            0xFFDBEAFE,
-                          ),
-
-                          borderRadius:
-                              BorderRadius.circular(
-                            30,
-                          ),
+                          borderRadius: BorderRadius.circular(30),
                         ),
 
                         child: Text(
-
                           "Rs ${lawyer.fee}",
 
-                          style:
-                              const TextStyle(
+                          style: const TextStyle(
+                            color: Color(0xFF1E3A8A),
 
-                            color:
-                                Color(
-                              0xFF1E3A8A,
-                            ),
-
-                            fontWeight:
-                                FontWeight.bold,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
@@ -296,15 +179,11 @@ placeholder: Text(
                       const Spacer(),
 
                       const Icon(
-
                         Icons.arrow_forward_ios,
 
                         size: 18,
 
-                        color:
-                            Color(
-                          0xFF94A3B8,
-                        ),
+                        color: Color(0xFF94A3B8),
                       ),
                     ],
                   ),

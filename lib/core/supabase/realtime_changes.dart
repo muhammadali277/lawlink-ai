@@ -9,16 +9,16 @@ enum RowChangeType { insert, update, delete }
 /// A single realtime change to a table row, already mapped to a model.
 class RowChange<T> {
   const RowChange.insert(T this.record)
-      : type = RowChangeType.insert,
-        deletedId = null;
+    : type = RowChangeType.insert,
+      deletedId = null;
 
   const RowChange.update(T this.record)
-      : type = RowChangeType.update,
-        deletedId = null;
+    : type = RowChangeType.update,
+      deletedId = null;
 
   const RowChange.delete(this.deletedId)
-      : type = RowChangeType.delete,
-        record = null;
+    : type = RowChangeType.delete,
+      record = null;
 
   final RowChangeType type;
   final T? record;
@@ -51,7 +51,9 @@ Stream<RowChange<T>> watchRowChanges<T>(
   controller = StreamController<RowChange<T>>(
     onListen: () {
       channel = client
-          .channel('$table:$column=$value:${DateTime.now().microsecondsSinceEpoch}')
+          .channel(
+            '$table:$column=$value:${DateTime.now().microsecondsSinceEpoch}',
+          )
           .onPostgresChanges(
             event: PostgresChangeEvent.all,
             schema: 'public',
@@ -68,7 +70,9 @@ Stream<RowChange<T>> watchRowChanges<T>(
                 case PostgresChangeEvent.update:
                   emit(() => RowChange.update(fromMap(payload.newRecord)));
                 case PostgresChangeEvent.delete:
-                  emit(() => RowChange.delete(payload.oldRecord['id']?.toString()));
+                  emit(
+                    () => RowChange.delete(payload.oldRecord['id']?.toString()),
+                  );
                 case PostgresChangeEvent.all:
                   break; // never delivered as a concrete event
               }

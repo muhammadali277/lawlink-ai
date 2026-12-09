@@ -40,7 +40,8 @@ class AppAvatar extends StatelessWidget {
     final fallback = CircleAvatar(
       radius: radius,
       backgroundColor: backgroundColor,
-      child: placeholder ??
+      child:
+          placeholder ??
           Text(
             initialsOf(name),
             style: TextStyle(
@@ -54,7 +55,8 @@ class AppAvatar extends StatelessWidget {
     final url = imageUrl?.trim();
     if (url == null || url.isEmpty) return fallback;
 
-    final cacheSize = (radius * 2 * MediaQuery.devicePixelRatioOf(context)).round();
+    final cacheSize = (radius * 2 * MediaQuery.devicePixelRatioOf(context))
+        .round();
 
     return CachedNetworkImage(
       imageUrl: url,

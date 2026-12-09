@@ -20,8 +20,13 @@ class AppLogger {
   final String tag;
 
   /// Optional sink for warnings/errors in all build modes.
-  static void Function(String tag, String message, Object? error, StackTrace? stackTrace)?
-      reporter;
+  static void Function(
+    String tag,
+    String message,
+    Object? error,
+    StackTrace? stackTrace,
+  )?
+  reporter;
 
   void debug(String message) => _emit('DEBUG', message);
 
@@ -37,7 +42,12 @@ class AppLogger {
     reporter?.call(tag, message, error, stackTrace);
   }
 
-  void _emit(String level, String message, [Object? error, StackTrace? stackTrace]) {
+  void _emit(
+    String level,
+    String message, [
+    Object? error,
+    StackTrace? stackTrace,
+  ]) {
     if (!kDebugMode) return;
     debugPrint('[$level][$tag] $message${error == null ? '' : ' — $error'}');
     if (stackTrace != null) debugPrint(stackTrace.toString());

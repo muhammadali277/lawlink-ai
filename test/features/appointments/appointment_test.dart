@@ -54,12 +54,12 @@ void main() {
 
   group('LawyerSlot', () {
     Map<String, dynamic> row(String date, {bool booked = false}) => {
-          'id': 's1',
-          'lawyer_id': 'l1',
-          'slot_date': date,
-          'slot_time': '11:00 AM',
-          'is_booked': booked,
-        };
+      'id': 's1',
+      'lawyer_id': 'l1',
+      'slot_date': date,
+      'slot_time': '11:00 AM',
+      'is_booked': booked,
+    };
 
     test('isExpired is true only for days before today', () {
       final today = DateTime.now();

@@ -12,11 +12,11 @@ DateTime parseDateTimeOr(Object? value, {DateTime? fallback}) =>
     DateTime.fromMillisecondsSinceEpoch(0);
 
 int parseInt(Object? value, {int fallback = 0}) => switch (value) {
-      final int v => v,
-      final num v => v.toInt(),
-      final String v => int.tryParse(v) ?? fallback,
-      _ => fallback,
-    };
+  final int v => v,
+  final num v => v.toInt(),
+  final String v => int.tryParse(v) ?? fallback,
+  _ => fallback,
+};
 
 /// `YYYY-MM-DD` for a calendar date (no timezone shift).
 String toDateKey(DateTime date) =>

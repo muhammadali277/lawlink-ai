@@ -11,7 +11,9 @@ import 'package:lawlink/core/logging/app_logger.dart';
 import 'package:lawlink/core/navigation/app_keys.dart';
 import 'package:lawlink/core/supabase/supabase_providers.dart';
 
-final pushNotificationServiceProvider = Provider<PushNotificationService>((ref) {
+final pushNotificationServiceProvider = Provider<PushNotificationService>((
+  ref,
+) {
   final service = PushNotificationService(
     ref.watch(supabaseClientProvider),
     FirebaseMessaging.instance,
@@ -50,7 +52,11 @@ class PushNotificationService {
   Future<void> initialize() async {
     if (!await isSupported()) return;
 
-    final settings = await _messaging.requestPermission(alert: true, badge: true, sound: true);
+    final settings = await _messaging.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
     _log.info('Permission: ${settings.authorizationStatus.name}');
     if (!_isGranted(settings.authorizationStatus)) return;
 
@@ -79,10 +85,10 @@ class PushNotificationService {
       _log.info(
         kIsWeb
             ? 'FCM reports this browser context as unsupported. Web push needs a '
-                'secure context (https or localhost) with Service Worker, Push API '
-                'and Notification support. If this happens only under '
-                '`flutter run -d chrome`, test with `flutter run -d web-server '
-                '--web-port 3000` and open http://localhost:3000 in your normal Chrome.'
+                  'secure context (https or localhost) with Service Worker, Push API '
+                  'and Notification support. If this happens only under '
+                  '`flutter run -d chrome`, test with `flutter run -d web-server '
+                  '--web-port 3000` and open http://localhost:3000 in your normal Chrome.'
             : 'FCM is not supported on this platform.',
       );
     }
@@ -133,7 +139,8 @@ class PushNotificationService {
   // =========================
 
   bool _isGranted(AuthorizationStatus status) =>
-      status == AuthorizationStatus.authorized || status == AuthorizationStatus.provisional;
+      status == AuthorizationStatus.authorized ||
+      status == AuthorizationStatus.provisional;
 
   String get _platform {
     if (kIsWeb) return 'web';
@@ -146,7 +153,9 @@ class PushNotificationService {
 
   Future<String?> _getToken() async {
     if (kIsWeb) {
-      return _messaging.getToken(vapidKey: Env.fcmVapidKey.isEmpty ? null : Env.fcmVapidKey);
+      return _messaging.getToken(
+        vapidKey: Env.fcmVapidKey.isEmpty ? null : Env.fcmVapidKey,
+      );
     }
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       // iOS needs an APNs token before FCM can issue one.
@@ -170,21 +179,27 @@ class PushNotificationService {
     _listenersAttached = true;
 
     _subscriptions
-      ..add(_messaging.onTokenRefresh.listen((token) {
-        _registerToken(token).catchError(
-          (Object e, StackTrace st) => _log.warning('Token refresh failed', e, st),
-        );
-      }))
+      ..add(
+        _messaging.onTokenRefresh.listen((token) {
+          _registerToken(token).catchError(
+            (Object e, StackTrace st) =>
+                _log.warning('Token refresh failed', e, st),
+          );
+        }),
+      )
       ..add(FirebaseMessaging.onMessage.listen(_showForegroundMessage))
-      ..add(FirebaseMessaging.onMessageOpenedApp.listen((message) {
-        // Deep-linking into the related chat/appointment is added with the
-        // router in a later step; the payload carries `type` + ids.
-        _log.info('Notification opened: ${message.data['type']}');
-      }));
+      ..add(
+        FirebaseMessaging.onMessageOpenedApp.listen((message) {
+          // Deep-linking into the related chat/appointment is added with the
+          // router in a later step; the payload carries `type` + ids.
+          _log.info('Notification opened: ${message.data['type']}');
+        }),
+      );
   }
 
   void _showForegroundMessage(RemoteMessage message) {
-    final title = message.notification?.title ?? message.data['title'] as String?;
+    final title =
+        message.notification?.title ?? message.data['title'] as String?;
     final body = message.notification?.body ?? message.data['body'] as String?;
     if (title == null && body == null) return;
 

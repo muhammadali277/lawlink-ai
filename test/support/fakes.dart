@@ -13,31 +13,38 @@ import 'package:lawlink/features/notifications/data/notify_service.dart';
 import 'package:lawlink/features/notifications/domain/app_notification.dart';
 
 /// Never used for network calls; only satisfies repository constructors.
-final unusedSupabaseClient = SupabaseClient('http://localhost:54321', 'test-anon-key');
+final unusedSupabaseClient = SupabaseClient(
+  'http://localhost:54321',
+  'test-anon-key',
+);
 
-AppNotification notification(String id, DateTime createdAt, {bool read = false}) =>
-    AppNotification.fromMap({
-      'id': id,
-      'title': 'Title $id',
-      'body': 'Body',
-      'is_read': read,
-      'created_at': createdAt.toUtc().toIso8601String(),
-    });
+AppNotification notification(
+  String id,
+  DateTime createdAt, {
+  bool read = false,
+}) => AppNotification.fromMap({
+  'id': id,
+  'title': 'Title $id',
+  'body': 'Body',
+  'is_read': read,
+  'created_at': createdAt.toUtc().toIso8601String(),
+});
 
 ChatMessage message(String id, DateTime createdAt) => ChatMessage.fromMap({
-      'id': id,
-      'conversation_id': 'conv',
-      'sender_id': 'a',
-      'receiver_id': 'b',
-      'content': 'msg $id',
-      'created_at': createdAt.toUtc().toIso8601String(),
-    });
+  'id': id,
+  'conversation_id': 'conv',
+  'sender_id': 'a',
+  'receiver_id': 'b',
+  'content': 'msg $id',
+  'created_at': createdAt.toUtc().toIso8601String(),
+});
 
 Lawyer lawyer(String id) => Lawyer.fromMap({'id': id, 'name': 'Lawyer $id'});
 
 /// Serves pages from an in-memory list, newest first, keyed by `before`.
 class FakeNotificationRepository extends NotificationRepository {
-  FakeNotificationRepository(this.all, {this.unread = 0}) : super(unusedSupabaseClient);
+  FakeNotificationRepository(this.all, {this.unread = 0})
+    : super(unusedSupabaseClient);
 
   final List<AppNotification> all; // newest first
   int unread;
@@ -46,7 +53,11 @@ class FakeNotificationRepository extends NotificationRepository {
   int countQueries = 0;
 
   @override
-  Future<List<AppNotification>> fetchPage(String userId, {DateTime? before, int limit = 20}) async {
+  Future<List<AppNotification>> fetchPage(
+    String userId, {
+    DateTime? before,
+    int limit = 20,
+  }) async {
     // The real repositories send `before.toUtc()`; record the same instant.
     requestedCursors.add(before?.toUtc());
     return all
@@ -62,7 +73,8 @@ class FakeNotificationRepository extends NotificationRepository {
   }
 
   @override
-  Stream<RowChange<AppNotification>> watchChanges(String userId) => changes.stream;
+  Stream<RowChange<AppNotification>> watchChanges(String userId) =>
+      changes.stream;
 
   Future<void> dispose() => changes.close();
 }
@@ -87,7 +99,8 @@ class FakeLawyerRepository extends LawyerRepository {
 
 /// Holds messages oldest → newest; pages are taken from the end.
 class FakeChatRepository extends ChatRepository {
-  FakeChatRepository(this.all) : super(unusedSupabaseClient, NotifyService(unusedSupabaseClient));
+  FakeChatRepository(this.all)
+    : super(unusedSupabaseClient, NotifyService(unusedSupabaseClient));
 
   final List<ChatMessage> all; // oldest → newest
   final changes = StreamController<RowChange<ChatMessage>>.broadcast();
@@ -103,13 +116,16 @@ class FakeChatRepository extends ChatRepository {
   }) async {
     // The real repositories send `before.toUtc()`; record the same instant.
     requestedCursors.add(before?.toUtc());
-    final older = all.where((m) => before == null || m.createdAt.isBefore(before)).toList();
+    final older = all
+        .where((m) => before == null || m.createdAt.isBefore(before))
+        .toList();
     final start = older.length > limit ? older.length - limit : 0;
     return older.sublist(start);
   }
 
   @override
-  Stream<RowChange<ChatMessage>> watchMessageChanges(String conversationId) => changes.stream;
+  Stream<RowChange<ChatMessage>> watchMessageChanges(String conversationId) =>
+      changes.stream;
 }
 
 /// Lets realtime events and async state updates settle.

@@ -28,18 +28,18 @@ class SignUpRequest {
   final List<String> courtIds;
 
   Map<String, dynamic> toMetadata() => {
-        'name': name,
-        'role': isLawyer ? 'lawyer' : 'client',
-        if (isLawyer) ...{
-          'city': city ?? '',
-          'specialty': specialty ?? 'General',
-          'sub_specialties': subSpecialties ?? '',
-          'experience_years': experienceYears ?? '0',
-          'fee': fee ?? '0',
-          'license_number': licenseNumber ?? '',
-          'court_ids': courtIds,
-        },
-      };
+    'name': name,
+    'role': isLawyer ? 'lawyer' : 'client',
+    if (isLawyer) ...{
+      'city': city ?? '',
+      'specialty': specialty ?? 'General',
+      'sub_specialties': subSpecialties ?? '',
+      'experience_years': experienceYears ?? '0',
+      'fee': fee ?? '0',
+      'license_number': licenseNumber ?? '',
+      'court_ids': courtIds,
+    },
+  };
 }
 
 enum SignUpOutcome {

@@ -4,7 +4,6 @@ import 'package:lawlink/shared/widgets/navigation/app_drawer.dart';
 import 'package:lawlink/shared/widgets/premium_app_bar.dart';
 
 class DashboardScaffold extends StatelessWidget {
-
   final Widget child;
 
   final String title;
@@ -32,57 +31,34 @@ class DashboardScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
+      backgroundColor: const Color(0xFFF4F7FB),
 
-      backgroundColor:
-          const Color(0xFFF4F7FB),
-
-      drawer: AppDrawer(
-
-        currentRoute:
-            currentRoute,
-
-        role: role,
-      ),
+      drawer: AppDrawer(currentRoute: currentRoute, role: role),
 
       appBar: PreferredSize(
-
-        preferredSize:
-            const Size.fromHeight(72),
+        preferredSize: const Size.fromHeight(72),
 
         child: Builder(
-
           builder: (context) {
-
             return PremiumAppBar(
-
               title: title,
 
-              showBackButton:
-                  showBackButton,
+              showBackButton: showBackButton,
 
               actions: actions,
 
               onMenuTap: () {
-
-                Scaffold.of(context)
-                    .openDrawer();
+                Scaffold.of(context).openDrawer();
               },
             );
           },
         ),
       ),
 
-      floatingActionButton:
-          floatingActionButton,
+      floatingActionButton: floatingActionButton,
 
-      body: SafeArea(
-
-        top: false,
-
-        child: child,
-      ),
+      body: SafeArea(top: false, child: child),
     );
   }
 }

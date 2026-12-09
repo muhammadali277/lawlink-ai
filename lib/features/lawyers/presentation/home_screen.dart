@@ -22,25 +22,15 @@ import 'package:lawlink/features/notifications/presentation/notification_screen.
 
 import 'package:lawlink/features/lawyers/presentation/lawyer_detail_screen.dart';
 
-class HomeScreen
-    extends ConsumerStatefulWidget {
-
-  const HomeScreen({
-    super.key,
-  });
+class HomeScreen extends ConsumerStatefulWidget {
+  const HomeScreen({super.key});
 
   @override
-  ConsumerState<HomeScreen>
-      createState() =>
-          _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState
-    extends ConsumerState<HomeScreen> {
-
-  final TextEditingController
-      searchController =
-      TextEditingController();
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  final TextEditingController searchController = TextEditingController();
 
   Timer? _searchDebounce;
 
@@ -59,19 +49,9 @@ class _HomeScreenState
     });
   }
 
-  final cities = [
-
-    'All',
-
-    'Karachi',
-
-    'Lahore',
-
-    'Islamabad',
-  ];
+  final cities = ['All', 'Karachi', 'Lahore', 'Islamabad'];
 
   final specialties = [
-
     'All',
 
     'Criminal Law',
@@ -84,210 +64,118 @@ class _HomeScreenState
   ];
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-
+  Widget build(BuildContext context) {
     final filters = ref.watch(lawyerFiltersProvider);
     final directory = ref.watch(lawyerDirectoryProvider);
     final directoryNotifier = ref.read(lawyerDirectoryProvider.notifier);
 
     return Scaffold(
+      drawer: const AppDrawer(currentRoute: 'dashboard', role: 'client'),
 
-      drawer: const AppDrawer(
-
-        currentRoute: 'dashboard',
-
-        role: 'client',
-      ),
-
-      backgroundColor:
-          const Color(
-        0xFFF4F7FB,
-      ),
+      backgroundColor: const Color(0xFFF4F7FB),
 
       body: SafeArea(
-
         child: Column(
-
           children: [
-
             // =====================
             // HERO HEADER
             // =====================
 
             Container(
-
               width: double.infinity,
 
-              padding:
-                  const EdgeInsets.fromLTRB(
+              padding: const EdgeInsets.fromLTRB(22, 24, 22, 34),
 
-                22,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF0F172A), Color(0xFF1E3A8A)],
 
-                24,
+                  begin: Alignment.topLeft,
 
-                22,
-
-                34,
-              ),
-
-              decoration:
-                  const BoxDecoration(
-
-                gradient:
-                    LinearGradient(
-
-                  colors: [
-
-                    Color(0xFF0F172A),
-
-                    Color(0xFF1E3A8A),
-                  ],
-
-                  begin:
-                      Alignment.topLeft,
-
-                  end:
-                      Alignment.bottomRight,
+                  end: Alignment.bottomRight,
                 ),
 
-                borderRadius:
-                    BorderRadius.only(
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(36),
 
-                  bottomLeft:
-                      Radius.circular(
-                    36,
-                  ),
-
-                  bottomRight:
-                      Radius.circular(
-                    36,
-                  ),
+                  bottomRight: Radius.circular(36),
                 ),
               ),
 
               child: Column(
-
-                crossAxisAlignment:
-                    CrossAxisAlignment
-                        .start,
+                crossAxisAlignment: CrossAxisAlignment.start,
 
                 children: [
-
                   // =====================
                   // TITLE
                   // =====================
 
                   Row(
-
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
 
                     children: [
-
                       // =====================
                       // MENU BUTTON
                       // =====================
 
-                    Builder(
+                      Builder(
+                        builder: (context) {
+                          return GestureDetector(
+                            onTap: () {
+                              Scaffold.of(context).openDrawer();
+                            },
 
-                      builder: (context) {
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
 
-                        return GestureDetector(
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.10),
 
-                          onTap: () {
+                                borderRadius: BorderRadius.circular(18),
 
-                            Scaffold.of(context)
-                                .openDrawer();
-                          },
-
-                          child: Container(
-
-                            padding:
-                                const EdgeInsets.all(
-                              12,
-                            ),
-
-                            decoration:
-                                BoxDecoration(
-
-                              color:
-                                  Colors.white
-                                      .withValues(alpha: 0.10,),
-
-                              borderRadius:
-                                  BorderRadius.circular(
-                                18,
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.08),
+                                ),
                               ),
 
-                              border: Border.all(
+                              child: const Icon(
+                                Icons.menu_rounded,
 
-                                color:
-                                    Colors.white
-                                        .withValues(alpha: 0.08,),
+                                color: Colors.white,
+
+                                size: 24,
                               ),
                             ),
-
-                            child: const Icon(
-
-                              Icons.menu_rounded,
-
-                              color:
-                                  Colors.white,
-
-                              size: 24,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-
-                      const SizedBox(
-                        width: 16,
+                          );
+                        },
                       ),
 
+                      const SizedBox(width: 16),
+
                       Expanded(
-
                         child: Column(
-
-                          crossAxisAlignment:
-                              CrossAxisAlignment
-                                  .start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
 
                           children: [
-
                             const Text(
-
                               "Find Trusted Lawyers",
 
-                              style:
-                                  TextStyle(
-
-                                color:
-                                    Colors.white,
+                              style: TextStyle(
+                                color: Colors.white,
 
                                 fontSize: 32,
 
-                                fontWeight:
-                                    FontWeight.bold,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
 
-                            const SizedBox(
-                              height: 10,
-                            ),
+                            const SizedBox(height: 10),
 
                             Text(
-
                               "Connect with verified legal experts easily.",
 
-                              style:
-                                  TextStyle(
-
-                                color:
-                                    Colors.white
-                                        .withValues(alpha: 0.88,),
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.88),
 
                                 fontSize: 15,
 
@@ -298,46 +186,26 @@ class _HomeScreenState
                         ),
                       ),
 
-                      const SizedBox(
-                        width: 16,
-                      ),
+                      const SizedBox(width: 16),
 
                       Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.10),
 
-                        decoration:
-                            BoxDecoration(
-
-                          color:
-                              Colors.white
-                                  .withValues(alpha: 0.10,),
-
-                          borderRadius:
-                              BorderRadius.circular(
-                            18,
-                          ),
+                          borderRadius: BorderRadius.circular(18),
 
                           border: Border.all(
-
-                            color:
-                                Colors.white
-                                    .withValues(alpha: 0.08,),
+                            color: Colors.white.withValues(alpha: 0.08),
                           ),
                         ),
 
-                        child:
-                            NotificationBadgeIcon(
-
+                        child: NotificationBadgeIcon(
                           onTap: () {
-
                             Navigator.push(
-
                               context,
 
                               MaterialPageRoute(
-
-                                builder:
-                                    (_) =>
-                                        const NotificationScreen(),
+                                builder: (_) => const NotificationScreen(),
                               ),
                             );
                           },
@@ -346,53 +214,31 @@ class _HomeScreenState
                     ],
                   ),
 
-                  const SizedBox(
-                    height: 28,
-                  ),
+                  const SizedBox(height: 28),
 
                   // =====================
                   // SEARCH BAR
                   // =====================
-
                   Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
 
-                    decoration:
-                        BoxDecoration(
-
-                      color:
-                          Colors.white,
-
-                      borderRadius:
-                          BorderRadius.circular(
-                        20,
-                      ),
+                      borderRadius: BorderRadius.circular(20),
                     ),
 
                     child: TextField(
-
-                      controller:
-                          searchController,
+                      controller: searchController,
 
                       onChanged: _onSearchChanged,
 
-                      decoration:
-                          const InputDecoration(
+                      decoration: const InputDecoration(
+                        hintText: "Search by name, city, or specialization",
 
-                        hintText:
-                            "Search by name, city, or specialization",
+                        prefixIcon: Icon(Icons.search),
 
-                        prefixIcon:
-                            Icon(
-                          Icons.search,
-                        ),
+                        border: InputBorder.none,
 
-                        border:
-                            InputBorder.none,
-
-                        contentPadding:
-                            EdgeInsets.symmetric(
-                          vertical: 18,
-                        ),
+                        contentPadding: EdgeInsets.symmetric(vertical: 18),
                       ),
                     ),
                   ),
@@ -403,12 +249,8 @@ class _HomeScreenState
             // =====================
             // BODY
             // =====================
-
             Expanded(
-
-              child:
-                  AsyncValueView<Paginated<Lawyer>>(
-
+              child: AsyncValueView<Paginated<Lawyer>>(
                 value: directory,
 
                 // Keep the list (and the filter chips) on screen while a
@@ -418,248 +260,163 @@ class _HomeScreenState
                 onRetry: () => ref.invalidate(lawyerDirectoryProvider),
 
                 data: (page) {
-
                   final filtered = page.items;
 
                   return RefreshIndicator(
-
                     onRefresh: directoryNotifier.refresh,
 
                     child: LoadMoreScrollListener(
-
                       onLoadMore: directoryNotifier.loadMore,
 
                       child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
 
-                    physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.all(18),
 
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
 
-                    padding:
-                        const EdgeInsets.all(
-                      18,
-                    ),
+                          children: [
+                            // =====================
+                            // CITY FILTERS
+                            // =====================
 
-                    child: Column(
+                            SizedBox(
+                              height: 46,
 
-                      crossAxisAlignment:
-                          CrossAxisAlignment
-                              .start,
+                              child: ListView(
+                                scrollDirection: Axis.horizontal,
 
-                      children: [
+                                children: cities.map((city) {
+                                  return ClientFilterChip(
+                                    label: city,
 
-                        // =====================
-                        // CITY FILTERS
-                        // =====================
+                                    isSelected: (filters.city ?? 'All') == city,
 
-                        SizedBox(
-
-                          height: 46,
-
-                          child: ListView(
-
-                            scrollDirection:
-                                Axis.horizontal,
-
-                            children:
-                                cities.map(
-                              (
-                                city,
-                              ) {
-
-                                return ClientFilterChip(
-
-                                  label:
-                                      city,
-
-                                  isSelected: (filters.city ?? 'All') == city,
-
-                                  onTap: () => ref.read(lawyerFiltersProvider.notifier).setCity(city),
-                                );
-                              },
-                            ).toList(),
-                          ),
-                        ),
-
-                        const SizedBox(
-                          height: 14,
-                        ),
-
-                        // =====================
-                        // SPECIALTY FILTERS
-                        // =====================
-
-                        SizedBox(
-
-                          height: 46,
-
-                          child: ListView(
-
-                            scrollDirection:
-                                Axis.horizontal,
-
-                            children:
-                                specialties.map(
-                              (
-                                specialty,
-                              ) {
-
-                                return ClientFilterChip(
-
-                                  label:
-                                      specialty,
-
-                                  isSelected: (filters.specialty ?? 'All') == specialty,
-
-                                  onTap: () => ref.read(lawyerFiltersProvider.notifier).setSpecialty(specialty),
-                                );
-                              },
-                            ).toList(),
-                          ),
-                        ),
-
-                        const SizedBox(
-                          height: 30,
-                        ),
-
-                        if (directory.isLoading)
-                          const Padding(
-                            padding: EdgeInsets.only(bottom: 12),
-                            child: LinearProgressIndicator(minHeight: 2),
-                          ),
-
-                        ClientSectionHeader(
-
-                          title:
-                              'Verified Lawyers',
-
-                          subtitle:
-                              '${filtered.length}${page.hasMore ? '+' : ''} legal experts available',
-                        ),
-
-                        const SizedBox(
-                          height: 22,
-                        ),
-
-                        if (filtered
-                            .isEmpty)
-
-                          Center(
-
-                            child: Padding(
-
-                              padding:
-                                  const EdgeInsets.only(
-                                top: 60,
-                              ),
-
-                              child: Column(
-
-                                children: [
-
-                                  Icon(
-
-                                    Icons.search_off,
-
-                                    size: 90,
-
-                                    color:
-                                        Colors.grey
-                                            .shade400,
-                                  ),
-
-                                  const SizedBox(
-                                    height: 18,
-                                  ),
-
-                                  Text(
-
-                                    "No lawyers found",
-
-                                    style:
-                                        TextStyle(
-
-                                      fontSize: 20,
-
-                                      fontWeight:
-                                          FontWeight.bold,
-
-                                      color:
-                                          Colors.grey
-                                              .shade700,
-                                    ),
-                                  ),
-
-                                  const SizedBox(
-                                    height: 10,
-                                  ),
-
-                                  Text(
-
-                                    "Try changing filters or search keywords.",
-
-                                    style:
-                                        TextStyle(
-
-                                      color:
-                                          Colors.grey
-                                              .shade600,
-                                    ),
-                                  ),
-                                ],
+                                    onTap: () => ref
+                                        .read(lawyerFiltersProvider.notifier)
+                                        .setCity(city),
+                                  );
+                                }).toList(),
                               ),
                             ),
-                          )
 
-                        else
+                            const SizedBox(height: 14),
 
-                          Column(
+                            // =====================
+                            // SPECIALTY FILTERS
+                            // =====================
+                            SizedBox(
+                              height: 46,
 
-                            children:
-                                filtered.map(
-                              (
-                                lawyer,
-                              ) {
+                              child: ListView(
+                                scrollDirection: Axis.horizontal,
 
-                                return LawyerDiscoveryCard(
+                                children: specialties.map((specialty) {
+                                  return ClientFilterChip(
+                                    label: specialty,
 
-                                  lawyer:
-                                      lawyer,
+                                    isSelected:
+                                        (filters.specialty ?? 'All') ==
+                                        specialty,
 
-                                  onTap:
-                                      () {
+                                    onTap: () => ref
+                                        .read(lawyerFiltersProvider.notifier)
+                                        .setSpecialty(specialty),
+                                  );
+                                }).toList(),
+                              ),
+                            ),
 
-                                    Navigator.push(
+                            const SizedBox(height: 30),
 
-                                      context,
+                            if (directory.isLoading)
+                              const Padding(
+                                padding: EdgeInsets.only(bottom: 12),
+                                child: LinearProgressIndicator(minHeight: 2),
+                              ),
 
-                                      MaterialPageRoute(
+                            ClientSectionHeader(
+                              title: 'Verified Lawyers',
 
-                                        builder:
-                                            (_) =>
-                                                LawyerDetailScreen(
+                              subtitle:
+                                  '${filtered.length}${page.hasMore ? '+' : ''} legal experts available',
+                            ),
 
-                                          lawyer:
-                                              lawyer,
+                            const SizedBox(height: 22),
+
+                            if (filtered.isEmpty)
+                              Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(top: 60),
+
+                                  child: Column(
+                                    children: [
+                                      Icon(
+                                        Icons.search_off,
+
+                                        size: 90,
+
+                                        color: Colors.grey.shade400,
+                                      ),
+
+                                      const SizedBox(height: 18),
+
+                                      Text(
+                                        "No lawyers found",
+
+                                        style: TextStyle(
+                                          fontSize: 20,
+
+                                          fontWeight: FontWeight.bold,
+
+                                          color: Colors.grey.shade700,
                                         ),
                                       ),
-                                    );
-                                  },
-                                );
-                              },
-                            ).toList(),
-                          ),
 
-                        PaginationStatus(
-                          page: page,
-                          onRetry: directoryNotifier.loadMore,
-                        ),
+                                      const SizedBox(height: 10),
 
-                        const SizedBox(
-                          height: 40,
+                                      Text(
+                                        "Try changing filters or search keywords.",
+
+                                        style: TextStyle(
+                                          color: Colors.grey.shade600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            else
+                              Column(
+                                children: filtered.map((lawyer) {
+                                  return LawyerDiscoveryCard(
+                                    lawyer: lawyer,
+
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+
+                                        MaterialPageRoute(
+                                          builder: (_) => LawyerDetailScreen(
+                                            lawyer: lawyer,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  );
+                                }).toList(),
+                              ),
+
+                            PaginationStatus(
+                              page: page,
+                              onRetry: directoryNotifier.loadMore,
+                            ),
+
+                            const SizedBox(height: 40),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
+                      ),
                     ),
                   );
                 },
