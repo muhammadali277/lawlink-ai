@@ -42,11 +42,16 @@ Future<void> main() async {
   await SupabaseConfig.init();
 
   final container = ProviderContainer();
-  runApp(UncontrolledProviderScope(container: container, child: const LawLinkApp()));
+  runApp(
+    UncontrolledProviderScope(container: container, child: const LawLinkApp()),
+  );
 
   // Push setup must never block or break start-up.
   unawaited(
-    container.read(pushNotificationServiceProvider).initialize().catchError(
+    container
+        .read(pushNotificationServiceProvider)
+        .initialize()
+        .catchError(
           (Object e, StackTrace st) => _log.warning('Push init failed', e, st),
         ),
   );
@@ -68,7 +73,7 @@ class _ConfigErrorApp extends StatelessWidget {
             child: Text(
               kDebugMode
                   ? 'Missing build configuration: ${missing.join(', ')}.\n\n'
-                      'Run with: flutter run --dart-define-from-file=env/dev.json'
+                        'Run with: flutter run --dart-define-from-file=env/dev.json'
                   : 'LawLink is temporarily unavailable. Please try again later.',
               textAlign: TextAlign.center,
             ),

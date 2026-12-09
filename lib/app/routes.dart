@@ -24,17 +24,19 @@ abstract final class AppRoutes {
 
   /// Landing page for a signed-in user.
   static String homeFor(UserRole role) => switch (role) {
-        UserRole.admin => admin,
-        UserRole.lawyer => lawyer(LawyerTab.dashboard),
-        UserRole.client => client(ClientTab.home),
-      };
+    UserRole.admin => admin,
+    UserRole.lawyer => lawyer(LawyerTab.dashboard),
+    UserRole.client => client(ClientTab.home),
+  };
 
   /// Pages anyone can see without signing in.
-  static bool isPublic(String location) => location == login || location == signup;
+  static bool isPublic(String location) =>
+      location == login || location == signup;
 
   /// Role guard: may [role] open [location]?
   static bool isAllowed(String location, UserRole role) {
-    bool under(String prefix) => location == prefix || location.startsWith('$prefix/');
+    bool under(String prefix) =>
+        location == prefix || location.startsWith('$prefix/');
     if (under(admin)) return role == UserRole.admin;
     if (under(lawyerShell)) return role == UserRole.lawyer;
     if (under(clientShell)) return role == UserRole.client;
@@ -49,8 +51,10 @@ enum ClientTab {
   chats,
   profile;
 
-  static ClientTab fromName(String? name) =>
-      ClientTab.values.firstWhere((t) => t.name == name, orElse: () => ClientTab.home);
+  static ClientTab fromName(String? name) => ClientTab.values.firstWhere(
+    (t) => t.name == name,
+    orElse: () => ClientTab.home,
+  );
 }
 
 /// Bottom-navigation tabs of the lawyer shell, in display order.
@@ -60,6 +64,8 @@ enum LawyerTab {
   chats,
   profile;
 
-  static LawyerTab fromName(String? name) =>
-      LawyerTab.values.firstWhere((t) => t.name == name, orElse: () => LawyerTab.dashboard);
+  static LawyerTab fromName(String? name) => LawyerTab.values.firstWhere(
+    (t) => t.name == name,
+    orElse: () => LawyerTab.dashboard,
+  );
 }

@@ -15,23 +15,16 @@ import 'package:lawlink/features/appointments/presentation/widgets/appointment_o
 
 import 'package:lawlink/shared/widgets/dashboard_scaffold.dart';
 
-class LawyerAppointmentsScreen
-    extends ConsumerStatefulWidget {
-
-  const LawyerAppointmentsScreen({
-    super.key,
-  });
+class LawyerAppointmentsScreen extends ConsumerStatefulWidget {
+  const LawyerAppointmentsScreen({super.key});
 
   @override
-  ConsumerState<LawyerAppointmentsScreen>
-      createState() =>
-          _LawyerAppointmentsScreenState();
+  ConsumerState<LawyerAppointmentsScreen> createState() =>
+      _LawyerAppointmentsScreenState();
 }
 
 class _LawyerAppointmentsScreenState
-    extends ConsumerState<
-        LawyerAppointmentsScreen> {
-
+    extends ConsumerState<LawyerAppointmentsScreen> {
   String selectedFilter = 'all';
 
   /// Approve/reject via the repository; shows server messages such as
@@ -43,21 +36,17 @@ class _LawyerAppointmentsScreenState
           .setStatus(appointmentId: appt.id, status: status);
     } on AppException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-
+  Widget build(BuildContext context) {
     final counts = ref.watch(lawyerAppointmentCountsProvider);
 
     return DashboardScaffold(
-
       title: 'Appointments',
 
       currentRoute: 'appointments',
@@ -65,13 +54,11 @@ class _LawyerAppointmentsScreenState
       role: 'lawyer',
 
       child: AsyncValueView<List<Appointment>>(
-
         value: ref.watch(lawyerAppointmentsProvider),
 
         onRetry: () => ref.invalidate(lawyerAppointmentsProvider),
 
         data: (allAppointments) {
-
           // Already sorted newest-first by the repository.
           var appointments = allAppointments;
 
@@ -87,198 +74,113 @@ class _LawyerAppointmentsScreenState
           // FILTERS
           // =====================
 
-          if (selectedFilter !=
-              'all') {
-
-            appointments =
-                appointments
-                    .where(
-                      (e) =>
-                          e.status ==
-                          selectedFilter,
-                    )
-                    .toList();
+          if (selectedFilter != 'all') {
+            appointments = appointments
+                .where((e) => e.status == selectedFilter)
+                .toList();
           }
 
           return SingleChildScrollView(
-
-            padding:
-                const EdgeInsets.all(
-              18,
-            ),
+            padding: const EdgeInsets.all(18),
 
             child: Column(
-
-              crossAxisAlignment:
-                  CrossAxisAlignment
-                      .start,
+              crossAxisAlignment: CrossAxisAlignment.start,
 
               children: [
-
                 // =====================
                 // FILTER CHIPS
                 // =====================
 
                 SizedBox(
-
                   height: 42,
 
                   child: ListView(
-
-                    scrollDirection:
-                        Axis.horizontal,
+                    scrollDirection: Axis.horizontal,
 
                     children: [
+                      buildFilterChip('all', 'All'),
 
-                      buildFilterChip(
-                        'all',
-                        'All',
-                      ),
+                      buildFilterChip('pending', 'Pending'),
 
-                      buildFilterChip(
-                        'pending',
-                        'Pending',
-                      ),
+                      buildFilterChip('approved', 'Approved'),
 
-                      buildFilterChip(
-                        'approved',
-                        'Approved',
-                      ),
-
-                      buildFilterChip(
-                        'rejected',
-                        'Rejected',
-                      ),
+                      buildFilterChip('rejected', 'Rejected'),
                     ],
                   ),
                 ),
 
-                const SizedBox(
-                  height: 24,
-                ),
+                const SizedBox(height: 24),
 
                 // =====================
                 // OVERVIEW STRIP
                 // =====================
-
                 Row(
                   children: [
+                    AppointmentOverviewTile(
+                      title: 'Pending',
+
+                      count: totalPending.toString(),
+
+                      color: Colors.orange,
+                    ),
+
+                    const SizedBox(width: 12),
 
                     AppointmentOverviewTile(
+                      title: 'Approved',
 
-                      title:
-                          'Pending',
+                      count: totalApproved.toString(),
 
-                      count:
-                          totalPending
-                              .toString(),
-
-                      color:
-                          Colors.orange,
+                      color: Colors.green,
                     ),
 
-                    const SizedBox(
-                      width: 12,
-                    ),
+                    const SizedBox(width: 12),
 
                     AppointmentOverviewTile(
+                      title: 'Rejected',
 
-                      title:
-                          'Approved',
+                      count: totalRejected.toString(),
 
-                      count:
-                          totalApproved
-                              .toString(),
-
-                      color:
-                          Colors.green,
-                    ),
-
-                    const SizedBox(
-                      width: 12,
-                    ),
-
-                    AppointmentOverviewTile(
-
-                      title:
-                          'Rejected',
-
-                      count:
-                          totalRejected
-                              .toString(),
-
-                      color:
-                          Colors.red,
+                      color: Colors.red,
                     ),
                   ],
                 ),
 
-                const SizedBox(
-                  height: 28,
-                ),
+                const SizedBox(height: 28),
 
                 // =====================
                 // SECTION TITLE
                 // =====================
+                SectionTitle(title: '${appointments.length} Appointments'),
 
-                SectionTitle(
-                  title:
-                      '${appointments.length} Appointments',
-                ),
-
-                const SizedBox(
-                  height: 18,
-                ),
+                const SizedBox(height: 18),
 
                 // =====================
                 // EMPTY STATE
                 // =====================
-
-                if (appointments
-                    .isEmpty)
-
+                if (appointments.isEmpty)
                   const EmptyState(
+                    icon: Icons.calendar_month_outlined,
 
-                    icon:
-                        Icons
-                            .calendar_month_outlined,
+                    title: 'No appointments found',
 
-                    title:
-                        'No appointments found',
-
-                    subtitle:
-                        'Appointments will appear here.',
+                    subtitle: 'Appointments will appear here.',
                   )
-
                 else
-
                   Column(
+                    children: appointments.map((appt) {
+                      return LawyerAppointmentCard(
+                        appointment: appt,
 
-                    children:
-                        appointments.map(
-                      (appt) {
+                        onAccept: () async {
+                          await _setStatus(appt, AppointmentStatus.approved);
+                        },
 
-                        return LawyerAppointmentCard(
-
-                          appointment:
-                              appt,
-
-                          onAccept:
-                              () async {
-
-                            await _setStatus(appt, AppointmentStatus.approved);
-
-                          },
-
-                          onReject:
-                              () async {
-
-                            await _setStatus(appt, AppointmentStatus.rejected);
-
-                          },
-                        );
-                      },
-                    ).toList(),
+                        onReject: () async {
+                          await _setStatus(appt, AppointmentStatus.rejected);
+                        },
+                      );
+                    }).toList(),
                   ),
               ],
             ),
@@ -292,106 +194,52 @@ class _LawyerAppointmentsScreenState
   // FILTER CHIP
   // =====================
 
-  Widget buildFilterChip(
-    String value,
-    String label,
-  ) {
-
-    final isSelected =
-        selectedFilter == value;
+  Widget buildFilterChip(String value, String label) {
+    final isSelected = selectedFilter == value;
 
     return Padding(
-
-      padding:
-          const EdgeInsets.only(
-        right: 10,
-      ),
+      padding: const EdgeInsets.only(right: 10),
 
       child: GestureDetector(
-
         onTap: () {
-
           setState(() {
-
-            selectedFilter =
-                value;
+            selectedFilter = value;
           });
         },
 
         child: Container(
-
-          padding:
-              const EdgeInsets.symmetric(
-            horizontal: 18,
-            vertical: 10,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
 
           decoration: BoxDecoration(
+            color: isSelected ? const Color(0xFF1E3A8A) : Colors.white,
 
-            color:
-                isSelected
-
-                    ? const Color(
-                        0xFF1E3A8A,
-                      )
-
-                    : Colors.white,
-
-            borderRadius:
-                BorderRadius.circular(
-              50,
-            ),
+            borderRadius: BorderRadius.circular(50),
 
             border: Border.all(
-
-              color:
-                  isSelected
-
-                      ? const Color(
-                          0xFF1E3A8A,
-                        )
-
-                      : Colors.grey
-                          .withValues(alpha: 0.15,),
+              color: isSelected
+                  ? const Color(0xFF1E3A8A)
+                  : Colors.grey.withValues(alpha: 0.15),
             ),
 
             boxShadow: [
-
               if (isSelected)
-
                 BoxShadow(
-
-                  color:
-                      const Color(
-                        0xFF1E3A8A,
-                      ).withValues(alpha: 0.18,),
+                  color: const Color(0xFF1E3A8A).withValues(alpha: 0.18),
 
                   blurRadius: 12,
 
-                  offset:
-                      const Offset(
-                    0,
-                    4,
-                  ),
+                  offset: const Offset(0, 4),
                 ),
             ],
           ),
 
           child: Text(
-
             label,
 
             style: TextStyle(
+              color: isSelected ? Colors.white : const Color(0xFF475569),
 
-              color:
-                  isSelected
-                      ? Colors.white
-                      : const Color(
-                          0xFF475569,
-                        ),
-
-              fontWeight:
-                  FontWeight.w600,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),

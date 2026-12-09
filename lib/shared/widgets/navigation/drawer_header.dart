@@ -17,28 +17,14 @@ class DrawerHeaderWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Container(
-
       width: double.infinity,
 
-      padding: const EdgeInsets.fromLTRB(
-        20,
-        28,
-        20,
-        24,
-      ),
+      padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
 
       decoration: const BoxDecoration(
-
         gradient: LinearGradient(
-
-          colors: [
-
-            Color(0xFF0F172A),
-
-            Color(0xFF1E3A8A),
-          ],
+          colors: [Color(0xFF0F172A), Color(0xFF1E3A8A)],
 
           begin: Alignment.topLeft,
 
@@ -47,49 +33,36 @@ class DrawerHeaderWidget extends StatelessWidget {
       ),
 
       child: Column(
-
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
 
         children: [
-
           AppAvatar(
-imageUrl: profileImage,
-radius: 34,
-backgroundColor: Colors.white.withValues(alpha: 0.18),
-placeholder: Text(
+            imageUrl: profileImage,
+            radius: 34,
+            backgroundColor: Colors.white.withValues(alpha: 0.18),
+            placeholder: Text(
+              name.isNotEmpty ? name[0].toUpperCase() : 'U',
 
-                        name.isNotEmpty
-                            ? name[0].toUpperCase()
-                            : 'U',
+              style: const TextStyle(
+                color: Colors.white,
 
-                        style: const TextStyle(
+                fontSize: 28,
 
-                          color: Colors.white,
-
-                          fontSize: 28,
-
-                          fontWeight:
-                              FontWeight.bold,
-                        ),
-                      ),
-),
-
-          const SizedBox(
-            height: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
 
-          Text(
+          const SizedBox(height: 18),
 
+          Text(
             name,
 
             maxLines: 1,
 
-            overflow:
-                TextOverflow.ellipsis,
+            overflow: TextOverflow.ellipsis,
 
             style: const TextStyle(
-
               color: Colors.white,
 
               fontSize: 22,
@@ -98,62 +71,39 @@ placeholder: Text(
             ),
           ),
 
-          const SizedBox(
-            height: 6,
-          ),
+          const SizedBox(height: 6),
 
           Text(
-
             email,
 
             maxLines: 1,
 
-            overflow:
-                TextOverflow.ellipsis,
+            overflow: TextOverflow.ellipsis,
 
             style: TextStyle(
-
-              color:
-                  Colors.white.withValues(alpha: 0.78),
+              color: Colors.white.withValues(alpha: 0.78),
 
               fontSize: 14,
             ),
           ),
 
-          const SizedBox(
-            height: 16,
-          ),
+          const SizedBox(height: 16),
 
           Container(
-
-            padding:
-                const EdgeInsets.symmetric(
-
-              horizontal: 14,
-              vertical: 7,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
 
             decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.14),
 
-              color:
-                  Colors.white.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(30),
 
-              borderRadius:
-                  BorderRadius.circular(30),
-
-              border: Border.all(
-
-                color:
-                    Colors.white.withValues(alpha: 0.10,),
-              ),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
             ),
 
             child: Text(
-
               role.toUpperCase(),
 
               style: const TextStyle(
-
                 color: Colors.white,
 
                 fontSize: 11,

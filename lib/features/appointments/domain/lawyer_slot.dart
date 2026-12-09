@@ -31,19 +31,19 @@ class LawyerSlot {
   }
 
   LawyerSlot copyWith({String? bookedClientName}) => LawyerSlot(
-        id: id,
-        lawyerId: lawyerId,
-        slotDate: slotDate,
-        slotTime: slotTime,
-        isBooked: isBooked,
-        bookedClientName: bookedClientName ?? this.bookedClientName,
-      );
+    id: id,
+    lawyerId: lawyerId,
+    slotDate: slotDate,
+    slotTime: slotTime,
+    isBooked: isBooked,
+    bookedClientName: bookedClientName ?? this.bookedClientName,
+  );
 
   factory LawyerSlot.fromMap(Map<String, dynamic> map) => LawyerSlot(
-        id: map['id'] as String,
-        lawyerId: map['lawyer_id'] as String,
-        slotDate: map['slot_date'] as String,
-        slotTime: (map['slot_time'] as String?) ?? '',
-        isBooked: (map['is_booked'] as bool?) ?? false,
-      );
+    id: map['id'] as String,
+    lawyerId: map['lawyer_id'] as String,
+    slotDate: map['slot_date'] as String,
+    slotTime: (map['slot_time'] as String?) ?? '',
+    isBooked: (map['is_booked'] as bool?) ?? false,
+  );
 }

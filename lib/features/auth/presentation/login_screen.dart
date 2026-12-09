@@ -12,33 +12,23 @@ import 'package:lawlink/features/auth/presentation/widgets/auth_text_field.dart'
 import 'package:lawlink/features/auth/presentation/widgets/auth_primary_button.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
-
-  const LoginScreen({
-    super.key,
-  });
+  const LoginScreen({super.key});
 
   @override
-  ConsumerState<LoginScreen> createState() =>
-      _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState
-    extends ConsumerState<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final emailController = TextEditingController();
 
-  final emailController =
-      TextEditingController();
+  final passwordController = TextEditingController();
 
-  final passwordController =
-      TextEditingController();
-
-  final formKey =
-      GlobalKey<FormState>();
+  final formKey = GlobalKey<FormState>();
 
   bool loading = false;
 
   @override
   void dispose() {
-
     emailController.dispose();
 
     passwordController.dispose();
@@ -47,64 +37,43 @@ class _LoginScreenState
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-
+  Widget build(BuildContext context) {
     return AuthLayout(
-
       child: Form(
-
         key: formKey,
 
         child: Column(
-
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
 
           children: [
-
             // =========================
             // HEADER
             // =========================
 
             const AuthHeader(
+              title: 'Welcome Back',
 
-              title:
-                  'Welcome Back',
-
-              subtitle:
-                  'Login to continue using LawLink',
+              subtitle: 'Login to continue using LawLink',
             ),
 
             // =========================
             // EMAIL
             // =========================
-
             AuthTextField(
+              controller: emailController,
 
-              controller:
-                  emailController,
+              hintText: 'Enter your email',
 
-              hintText:
-                  'Enter your email',
+              prefixIcon: Icons.email_outlined,
 
-              prefixIcon:
-                  Icons.email_outlined,
-
-              keyboardType:
-                  TextInputType.emailAddress,
+              keyboardType: TextInputType.emailAddress,
 
               validator: (value) {
-
-                if (value == null ||
-                    value.trim().isEmpty) {
-
+                if (value == null || value.trim().isEmpty) {
                   return 'Email is required';
                 }
 
                 if (!value.contains('@')) {
-
                   return 'Enter a valid email';
                 }
 
@@ -112,37 +81,26 @@ class _LoginScreenState
               },
             ),
 
-            const SizedBox(
-              height: 22,
-            ),
+            const SizedBox(height: 22),
 
             // =========================
             // PASSWORD
             // =========================
-
             AuthTextField(
+              controller: passwordController,
 
-              controller:
-                  passwordController,
+              hintText: 'Enter your password',
 
-              hintText:
-                  'Enter your password',
-
-              prefixIcon:
-                  Icons.lock_outline_rounded,
+              prefixIcon: Icons.lock_outline_rounded,
 
               obscureText: true,
 
               validator: (value) {
-
-                if (value == null ||
-                    value.isEmpty) {
-
+                if (value == null || value.isEmpty) {
                   return 'Password is required';
                 }
 
                 if (value.length < 6) {
-
                   return 'Password must be at least 6 characters';
                 }
 
@@ -150,89 +108,59 @@ class _LoginScreenState
               },
             ),
 
-            const SizedBox(
-              height: 16,
-            ),
+            const SizedBox(height: 16),
 
             // =========================
             // FORGOT PASSWORD
             // =========================
-
             Align(
-
-              alignment:
-                  Alignment.centerRight,
+              alignment: Alignment.centerRight,
 
               child: TextButton(
-
                 onPressed: () {
-
                   // TODO:
                   // FORGOT PASSWORD FLOW
                 },
 
-                style:
-                    TextButton.styleFrom(
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
 
-                  padding:
-                      EdgeInsets.zero,
-
-                  foregroundColor:
-                      const Color(
-                    0xFF1E3A8A,
-                  ),
+                  foregroundColor: const Color(0xFF1E3A8A),
                 ),
 
                 child: const Text(
-
                   'Forgot Password?',
 
-                  style: TextStyle(
-
-                    fontSize: 14,
-
-                    fontWeight:
-                        FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
               ),
             ),
 
-            const SizedBox(
-              height: 28,
-            ),
+            const SizedBox(height: 28),
 
             // =========================
             // LOGIN BUTTON
             // =========================
-
             AuthPrimaryButton(
-
               text: 'Login',
 
-              isLoading:
-                  loading,
+              isLoading: loading,
 
               onPressed: () async {
+                FocusScope.of(context).unfocus();
 
-                FocusScope.of(
-                  context,
-                ).unfocus();
-
-                if (!formKey
-                    .currentState!
-                    .validate()) {
-
+                if (!formKey.currentState!.validate()) {
                   return;
                 }
 
                 setState(() {
-
                   loading = true;
                 });
 
                 try {
-                  await ref.read(authRepositoryProvider).signIn(
+                  await ref
+                      .read(authRepositoryProvider)
+                      .signIn(
                         email: emailController.text.trim(),
                         password: passwordController.text.trim(),
                       );
@@ -253,60 +181,32 @@ class _LoginScreenState
               },
             ),
 
-            const SizedBox(
-              height: 34,
-            ),
+            const SizedBox(height: 34),
 
             // =========================
             // SIGNUP REDIRECT
             // =========================
-
             Row(
-
-              mainAxisAlignment:
-                  MainAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
 
               children: [
-
                 const Text(
-
                   "Don't have an account?",
 
-                  style: TextStyle(
-
-                    color:
-                        Color(
-                      0xFF64748B,
-                    ),
-
-                    fontSize: 15,
-                  ),
+                  style: TextStyle(color: Color(0xFF64748B), fontSize: 15),
                 ),
 
                 TextButton(
-
                   onPressed: () => context.push(AppRoutes.signup),
 
-                  style:
-                      TextButton.styleFrom(
-
-                    foregroundColor:
-                        const Color(
-                      0xFF1E3A8A,
-                    ),
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF1E3A8A),
                   ),
 
                   child: const Text(
-
                     'Create Account',
 
-                    style: TextStyle(
-
-                      fontSize: 15,
-
-                      fontWeight:
-                          FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],

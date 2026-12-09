@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-class AppointmentOverviewTile
-    extends StatelessWidget {
-
+class AppointmentOverviewTile extends StatelessWidget {
   final String title;
 
   final String count;
@@ -10,7 +8,6 @@ class AppointmentOverviewTile
   final Color color;
 
   const AppointmentOverviewTile({
-
     super.key,
 
     required this.title,
@@ -21,82 +18,50 @@ class AppointmentOverviewTile
   });
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-
+  Widget build(BuildContext context) {
     return Expanded(
-
       child: Container(
-
-        padding:
-            const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 18,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
 
         decoration: BoxDecoration(
-
           color: Colors.white,
 
-          borderRadius:
-              BorderRadius.circular(
-            20,
-          ),
+          borderRadius: BorderRadius.circular(20),
 
           boxShadow: [
-
             BoxShadow(
-
-              color:
-                  Colors.black
-                      .withValues(alpha: 0.04,),
+              color: Colors.black.withValues(alpha: 0.04),
 
               blurRadius: 10,
 
-              offset:
-                  const Offset(
-                0,
-                5,
-              ),
+              offset: const Offset(0, 5),
             ),
           ],
         ),
 
         child: Column(
-
           children: [
-
             Text(
-
               count,
 
               style: TextStyle(
-
                 fontSize: 24,
 
-                fontWeight:
-                    FontWeight.bold,
+                fontWeight: FontWeight.bold,
 
                 color: color,
               ),
             ),
 
-            const SizedBox(
-              height: 6,
-            ),
+            const SizedBox(height: 6),
 
             Text(
-
               title,
 
               style: TextStyle(
+                color: Colors.grey[700],
 
-                color:
-                    Colors.grey[700],
-
-                fontWeight:
-                    FontWeight.w500,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ],

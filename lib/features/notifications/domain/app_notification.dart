@@ -1,7 +1,6 @@
 import 'package:lawlink/core/utils/json_parsing.dart';
 
 class AppNotification {
-
   final String id;
 
   final String title;
@@ -17,7 +16,6 @@ class AppNotification {
   final DateTime createdAt;
 
   AppNotification({
-
     required this.id,
 
     required this.title,
@@ -33,12 +31,8 @@ class AppNotification {
     required this.createdAt,
   });
 
-  factory AppNotification.fromMap(
-    Map<String, dynamic> map,
-  ) {
-
+  factory AppNotification.fromMap(Map<String, dynamic> map) {
     return AppNotification(
-
       id: map['id'],
 
       title: map['title'],
@@ -47,11 +41,9 @@ class AppNotification {
 
       type: map['type'] ?? 'general',
 
-      isRead:
-          map['is_read'] ?? false,
+      isRead: map['is_read'] ?? false,
 
-      relatedId:
-          map['related_id'],
+      relatedId: map['related_id'],
 
       createdAt: parseDateTimeOr(map['created_at']),
     );

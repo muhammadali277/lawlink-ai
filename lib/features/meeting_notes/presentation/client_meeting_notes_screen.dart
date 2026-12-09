@@ -15,10 +15,7 @@ const _log = AppLogger('ClientMeetingNotesScreen');
 class ClientMeetingNotesScreen extends ConsumerStatefulWidget {
   final String appointmentId;
 
-  const ClientMeetingNotesScreen({
-    super.key,
-    required this.appointmentId,
-  });
+  const ClientMeetingNotesScreen({super.key, required this.appointmentId});
 
   @override
   ConsumerState<ClientMeetingNotesScreen> createState() =>
@@ -27,9 +24,8 @@ class ClientMeetingNotesScreen extends ConsumerStatefulWidget {
 
 class _ClientMeetingNotesScreenState
     extends ConsumerState<ClientMeetingNotesScreen> {
-
   Appointment? appointmentData;
-  
+
   bool isLoading = true;
 
   MeetingNote? note;
@@ -40,24 +36,24 @@ class _ClientMeetingNotesScreenState
     loadNote();
   }
 
-    Future<void> loadNote() async {
+  Future<void> loadNote() async {
     try {
-        appointmentData = await ref
-            .read(appointmentRepositoryProvider)
-            .fetchAppointment(widget.appointmentId);
+      appointmentData = await ref
+          .read(appointmentRepositoryProvider)
+          .fetchAppointment(widget.appointmentId);
 
-        // Clients get the shared view (private notes are never returned).
-        note = await ref
-            .read(meetingNotesRepositoryProvider)
-            .fetchSharedNote(widget.appointmentId);
+      // Clients get the shared view (private notes are never returned).
+      note = await ref
+          .read(meetingNotesRepositoryProvider)
+          .fetchSharedNote(widget.appointmentId);
     } on AppException catch (e) {
-        _log.warning('Load client note error', e);
+      _log.warning('Load client note error', e);
     }
 
     if (mounted) {
-        setState(() {
+      setState(() {
         isLoading = false;
-        });
+      });
     }
   }
 
@@ -69,34 +65,27 @@ class _ClientMeetingNotesScreenState
     return Row(
       children: [
         AppAvatar(
-imageUrl: imageUrl,
-radius: 26,
-backgroundColor: const Color(0xFFEFF4FF),
-placeholder: Text(
-                      name.isNotEmpty
-                          ? name[0].toUpperCase()
-                          : "?",
-                      style: const TextStyle(
-                        color: Color(0xFF1E3A8A),
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-),
+          imageUrl: imageUrl,
+          radius: 26,
+          backgroundColor: const Color(0xFFEFF4FF),
+          placeholder: Text(
+            name.isNotEmpty ? name[0].toUpperCase() : "?",
+            style: const TextStyle(
+              color: Color(0xFF1E3A8A),
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
 
         const SizedBox(width: 14),
 
         Expanded(
           child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               Text(
                 title,
-                style: TextStyle(
-                  color: Colors.grey.shade600,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
               ),
 
               const SizedBox(height: 3),
@@ -115,25 +104,16 @@ placeholder: Text(
     );
   }
 
-  Widget buildInfoTile(
-    IconData icon,
-    String title,
-    String value,
-  ) {
+  Widget buildInfoTile(IconData icon, String title, String value) {
     return Row(
       children: [
-
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: const Color(0xFFEFF4FF),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(
-            icon,
-            color: const Color(0xFF1E3A8A),
-            size: 22,
-          ),
+          child: Icon(icon, color: const Color(0xFF1E3A8A), size: 22),
         ),
 
         const SizedBox(width: 14),
@@ -142,13 +122,9 @@ placeholder: Text(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               Text(
                 title,
-                style: TextStyle(
-                  color: Colors.grey.shade600,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
               ),
 
               const SizedBox(height: 3),
@@ -162,38 +138,27 @@ placeholder: Text(
               ),
             ],
           ),
-        )
+        ),
       ],
     );
   }
 
-  Widget buildCard(
-    String title,
-    String? value,
-    IconData icon,
-  ) {
+  Widget buildCard(String title, String? value, IconData icon) {
     if (value == null || value.trim().isEmpty) {
       return const SizedBox.shrink();
     }
 
     return Card(
       elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(
-                  icon,
-                  color: const Color(0xFF1E3A8A),
-                  size: 20,
-                ),
+                Icon(icon, color: const Color(0xFF1E3A8A), size: 20),
                 const SizedBox(width: 8),
                 Text(
                   title,
@@ -215,10 +180,7 @@ placeholder: Text(
               ),
               child: SelectableText(
                 value,
-                style: const TextStyle(
-                  fontSize: 15,
-                  height: 1.6,
-                ),
+                style: const TextStyle(fontSize: 15, height: 1.6),
               ),
             ),
           ],
@@ -239,11 +201,7 @@ placeholder: Text(
       items.add(buildCard(title, value, icon));
     }
 
-    addCard(
-      "Case Summary",
-      note!.caseSummary,
-      Icons.description_outlined,
-    );
+    addCard("Case Summary", note!.caseSummary, Icons.description_outlined);
 
     addCard(
       "Meeting Discussion",
@@ -261,9 +219,7 @@ placeholder: Text(
       "Next Hearing",
       note!.nextHearing == null
           ? null
-          : DateFormat('dd MMM yyyy').format(
-              note!.nextHearing!,
-            ),
+          : DateFormat('dd MMM yyyy').format(note!.nextHearing!),
       Icons.event_outlined,
     );
 
@@ -278,16 +234,11 @@ placeholder: Text(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircularProgressIndicator(
-                color: Color(0xFF1E3A8A),
-              ),
+              CircularProgressIndicator(color: Color(0xFF1E3A8A)),
               SizedBox(height: 16),
               Text(
                 "Loading Meeting Notes...",
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: Colors.grey, fontSize: 14),
               ),
             ],
           ),
@@ -316,8 +267,7 @@ placeholder: Text(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Appointment Information Card
               Container(
@@ -330,12 +280,11 @@ placeholder: Text(
                       color: Colors.black.withValues(alpha: .05),
                       blurRadius: 20,
                       offset: const Offset(0, 8),
-                    )
+                    ),
                   ],
                 ),
                 child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
                       "Appointment Information",
@@ -361,9 +310,7 @@ placeholder: Text(
                       "Date",
                       appointmentData?.appointmentDate != null
                           ? DateFormat('dd MMM yyyy').format(
-                              DateTime.parse(
-                                appointmentData!.appointmentDate,
-                              ),
+                              DateTime.parse(appointmentData!.appointmentDate),
                             )
                           : '',
                     ),
@@ -394,10 +341,7 @@ placeholder: Text(
                 const SizedBox(height: 4),
                 Text(
                   "Last updated: ${DateFormat('dd MMM yyyy • h:mm a').format(note!.updatedAt!)}",
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey.shade600,
-                  ),
+                  style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
                 ),
               ],
 
@@ -414,9 +358,7 @@ placeholder: Text(
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: Colors.grey.shade200,
-                      ),
+                      border: Border.all(color: Colors.grey.shade200),
                     ),
                     child: Column(
                       children: [
@@ -450,27 +392,20 @@ placeholder: Text(
                   ),
                 )
               else
-                Column(
-                  children: buildNoteCards(),
-                ),
+                Column(children: buildNoteCards()),
 
               const SizedBox(height: 24),
 
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.blue.withValues(alpha: 0.08,),
-                  borderRadius:
-                      BorderRadius.circular(18),
+                  color: Colors.blue.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(18),
                 ),
                 child: const Row(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.verified_user_outlined,
-                      color: Colors.blue,
-                    ),
+                    Icon(Icons.verified_user_outlined, color: Colors.blue),
                     SizedBox(width: 10),
                     Expanded(
                       child: Text(

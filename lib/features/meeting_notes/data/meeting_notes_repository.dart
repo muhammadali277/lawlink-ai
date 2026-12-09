@@ -18,28 +18,34 @@ class MeetingNotesRepository {
 
   /// Full note including private notes (lawyer only; RLS enforced).
   Future<MeetingNote?> fetchNote(String appointmentId) => _guard(() async {
-        final row = await _client
-            .from('meeting_notes')
-            .select()
-            .eq('appointment_id', appointmentId)
-            .maybeSingle();
-        return row == null ? null : MeetingNote.fromMap(row);
-      });
+    final row = await _client
+        .from('meeting_notes')
+        .select()
+        .eq('appointment_id', appointmentId)
+        .maybeSingle();
+    return row == null ? null : MeetingNote.fromMap(row);
+  });
 
   /// Client-safe view of the note.
-  Future<MeetingNote?> fetchSharedNote(String appointmentId) => _guard(() async {
-        final rows = await _client.rpc(
-          'get_shared_meeting_note',
-          params: {'p_appointment_id': appointmentId},
-        ) as List<dynamic>;
-        if (rows.isEmpty) return null;
-        return MeetingNote.fromMap(Map<String, dynamic>.from(rows.first as Map));
-      });
+  Future<MeetingNote?> fetchSharedNote(String appointmentId) => _guard(
+    () async {
+      final rows =
+          await _client.rpc(
+                'get_shared_meeting_note',
+                params: {'p_appointment_id': appointmentId},
+              )
+              as List<dynamic>;
+      if (rows.isEmpty) return null;
+      return MeetingNote.fromMap(Map<String, dynamic>.from(rows.first as Map));
+    },
+  );
 
   /// Creates or updates the note for its appointment (one per appointment).
   Future<void> saveNote(MeetingNote note) => _guard(() async {
-        await _client.from('meeting_notes').upsert(note.toMap(), onConflict: 'appointment_id');
-      });
+    await _client
+        .from('meeting_notes')
+        .upsert(note.toMap(), onConflict: 'appointment_id');
+  });
 
   Future<T> _guard<T>(Future<T> Function() body) async {
     try {

@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 
-class SlotSectionTitle
-    extends StatelessWidget {
-
+class SlotSectionTitle extends StatelessWidget {
   final String title;
 
   final String subtitle;
 
   const SlotSectionTitle({
-
     super.key,
 
     required this.title,
@@ -17,46 +14,20 @@ class SlotSectionTitle
   });
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-
+  Widget build(BuildContext context) {
     return Column(
-
-      crossAxisAlignment:
-          CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
 
       children: [
-
         Text(
-
           title,
 
-          style: const TextStyle(
-
-            fontSize: 20,
-
-            fontWeight:
-                FontWeight.bold,
-          ),
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
 
-        const SizedBox(
-          height: 4,
-        ),
+        const SizedBox(height: 4),
 
-        Text(
-
-          subtitle,
-
-          style: TextStyle(
-
-            color:
-                Colors.grey[700],
-
-            height: 1.4,
-          ),
-        ),
+        Text(subtitle, style: TextStyle(color: Colors.grey[700], height: 1.4)),
       ],
     );
   }

@@ -37,9 +37,11 @@ class ConversationSummary {
 
   String otherPartyId(String myId) => isClient(myId) ? lawyerId : clientId;
 
-  String otherPartyName(String myId) => isClient(myId) ? lawyerName : clientName;
+  String otherPartyName(String myId) =>
+      isClient(myId) ? lawyerName : clientName;
 
-  String? otherPartyImage(String myId) => isClient(myId) ? lawyerImage : clientImage;
+  String? otherPartyImage(String myId) =>
+      isClient(myId) ? lawyerImage : clientImage;
 
   bool lastMessageIsMine(String myId) => lastSenderId == myId;
 

@@ -5,39 +5,30 @@ class AppTheme {
   // COLORS
   // =========================
 
-  static const Color primary =
-      Color(0xFF1E3A8A);
+  static const Color primary = Color(0xFF1E3A8A);
 
-  static const Color accent =
-      Color(0xFF3B82F6);
+  static const Color accent = Color(0xFF3B82F6);
 
-  static const Color background =
-      Color(0xFFF4F7FB);
+  static const Color background = Color(0xFFF4F7FB);
 
-  static const Color darkText =
-      Color(0xFF111827);
+  static const Color darkText = Color(0xFF111827);
 
-  static const Color lightText =
-      Color(0xFF6B7280);
+  static const Color lightText = Color(0xFF6B7280);
 
-  static const Color cardColor =
-      Colors.white;
+  static const Color cardColor = Colors.white;
 
   // =========================
   // LIGHT THEME
   // =========================
 
-  static ThemeData lightTheme =
-      ThemeData(
+  static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
 
     fontFamily: 'Roboto',
 
-    scaffoldBackgroundColor:
-        background,
+    scaffoldBackgroundColor: background,
 
-    colorScheme:
-        ColorScheme.fromSeed(
+    colorScheme: ColorScheme.fromSeed(
       seedColor: primary,
       brightness: Brightness.light,
     ),
@@ -45,196 +36,113 @@ class AppTheme {
     // =========================
     // APP BAR THEME
     // =========================
-
-    appBarTheme:
-        const AppBarTheme(
+    appBarTheme: const AppBarTheme(
       elevation: 0,
       centerTitle: false,
 
-      backgroundColor:
-          Colors.transparent,
+      backgroundColor: Colors.transparent,
 
-      foregroundColor:
-          darkText,
+      foregroundColor: darkText,
 
-      surfaceTintColor:
-          Colors.transparent,
+      surfaceTintColor: Colors.transparent,
 
       titleTextStyle: TextStyle(
         color: darkText,
         fontSize: 26,
-        fontWeight:
-            FontWeight.bold,
+        fontWeight: FontWeight.bold,
       ),
 
-      iconTheme: IconThemeData(
-        color: darkText,
-        size: 26,
-      ),
+      iconTheme: IconThemeData(color: darkText, size: 26),
     ),
 
     // =========================
     // CARD THEME
     // =========================
-
     cardTheme: CardThemeData(
       elevation: 0,
 
       color: cardColor,
 
-      shadowColor:
-          Colors.black12,
+      shadowColor: Colors.black12,
 
-      shape:
-          RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.circular(
-                24),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
 
-      margin:
-          const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 8,
-      ),
+      margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
     ),
 
     // =========================
     // ELEVATED BUTTON THEME
     // =========================
-
-    elevatedButtonTheme:
-        ElevatedButtonThemeData(
-      style:
-          ElevatedButton.styleFrom(
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
         backgroundColor: primary,
 
-        foregroundColor:
-            Colors.white,
+        foregroundColor: Colors.white,
 
         elevation: 0,
 
-        padding:
-            const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 16,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
 
-        shape:
-            RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.circular(
-                  18),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
 
-        textStyle:
-            const TextStyle(
-          fontSize: 16,
-          fontWeight:
-              FontWeight.w600,
-        ),
+        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       ),
     ),
 
     // =========================
     // INPUT THEME
     // =========================
-
-    inputDecorationTheme:
-        InputDecorationTheme(
+    inputDecorationTheme: InputDecorationTheme(
       filled: true,
 
       fillColor: Colors.white,
 
-      contentPadding:
-          const EdgeInsets.symmetric(
-        horizontal: 18,
-        vertical: 16,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
 
-      hintStyle:
-          const TextStyle(
-        color: lightText,
-      ),
+      hintStyle: const TextStyle(color: lightText),
 
       border: OutlineInputBorder(
-        borderRadius:
-            BorderRadius.circular(
-                18),
+        borderRadius: BorderRadius.circular(18),
 
-        borderSide:
-            BorderSide.none,
+        borderSide: BorderSide.none,
       ),
 
-      enabledBorder:
-          OutlineInputBorder(
-        borderRadius:
-            BorderRadius.circular(
-                18),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
 
-        borderSide:
-            BorderSide.none,
+        borderSide: BorderSide.none,
       ),
 
-      focusedBorder:
-          OutlineInputBorder(
-        borderRadius:
-            BorderRadius.circular(
-                18),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
 
-        borderSide:
-            const BorderSide(
-          color: primary,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: primary, width: 1.5),
       ),
     ),
 
     // =========================
     // CHIP THEME
     // =========================
-
     chipTheme: ChipThemeData(
-      backgroundColor:
-          Colors.white,
+      backgroundColor: Colors.white,
 
       selectedColor: accent,
 
-      disabledColor:
-          Colors.grey.shade300,
+      disabledColor: Colors.grey.shade300,
 
-      labelStyle:
-          const TextStyle(
-        color: darkText,
-        fontWeight:
-            FontWeight.w500,
-      ),
+      labelStyle: const TextStyle(color: darkText, fontWeight: FontWeight.w500),
 
-      secondaryLabelStyle:
-          const TextStyle(
-        color: Colors.white,
-      ),
+      secondaryLabelStyle: const TextStyle(color: Colors.white),
 
-      padding:
-          const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 8,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
 
-      shape:
-          RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.circular(
-                14),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
 
     // =========================
     // DIVIDER THEME
     // =========================
-
-    dividerTheme:
-        const DividerThemeData(
+    dividerTheme: const DividerThemeData(
       color: Color(0xFFE5E7EB),
       thickness: 1,
       space: 1,
@@ -243,48 +151,33 @@ class AppTheme {
     // =========================
     // ICON THEME
     // =========================
-
-    iconTheme: const IconThemeData(
-      color: darkText,
-      size: 24,
-    ),
+    iconTheme: const IconThemeData(color: darkText, size: 24),
 
     // =========================
     // TEXT THEME
     // =========================
-
     textTheme: const TextTheme(
       headlineLarge: TextStyle(
         fontSize: 32,
-        fontWeight:
-            FontWeight.bold,
+        fontWeight: FontWeight.bold,
         color: darkText,
       ),
 
-      headlineMedium:
-          TextStyle(
+      headlineMedium: TextStyle(
         fontSize: 24,
-        fontWeight:
-            FontWeight.bold,
+        fontWeight: FontWeight.bold,
         color: darkText,
       ),
 
       titleLarge: TextStyle(
         fontSize: 20,
-        fontWeight:
-            FontWeight.w700,
+        fontWeight: FontWeight.w700,
         color: darkText,
       ),
 
-      bodyLarge: TextStyle(
-        fontSize: 16,
-        color: darkText,
-      ),
+      bodyLarge: TextStyle(fontSize: 16, color: darkText),
 
-      bodyMedium: TextStyle(
-        fontSize: 14,
-        color: lightText,
-      ),
+      bodyMedium: TextStyle(fontSize: 14, color: lightText),
     ),
   );
 }

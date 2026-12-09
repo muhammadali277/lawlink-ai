@@ -64,19 +64,19 @@ class Appointment {
   }
 
   factory Appointment.fromMap(Map<String, dynamic> map) => Appointment(
-        id: map['id'] as String,
-        clientId: map['client_id'] as String,
-        lawyerId: map['lawyer_id'] as String,
-        slotId: map['slot_id'] as String?,
-        appointmentDate: (map['appointment_date'] as String?) ?? '',
-        slotTime: (map['slot_time'] as String?) ?? '',
-        meetingType: (map['meeting_type'] as String?) ?? 'online',
-        notes: (map['notes'] as String?) ?? '',
-        status: (map['status'] as String?) ?? AppointmentStatus.pending,
-        clientName: nonEmptyString(map['client_name']) ?? 'Client',
-        clientProfileImage: nonEmptyString(map['client_profile_image']),
-        lawyerName: nonEmptyString(map['lawyer_name']) ?? 'Lawyer',
-        lawyerImage: nonEmptyString(map['lawyer_image']),
-        createdAt: parseDateTimeOr(map['created_at']),
-      );
+    id: map['id'] as String,
+    clientId: map['client_id'] as String,
+    lawyerId: map['lawyer_id'] as String,
+    slotId: map['slot_id'] as String?,
+    appointmentDate: (map['appointment_date'] as String?) ?? '',
+    slotTime: (map['slot_time'] as String?) ?? '',
+    meetingType: (map['meeting_type'] as String?) ?? 'online',
+    notes: (map['notes'] as String?) ?? '',
+    status: (map['status'] as String?) ?? AppointmentStatus.pending,
+    clientName: nonEmptyString(map['client_name']) ?? 'Client',
+    clientProfileImage: nonEmptyString(map['client_profile_image']),
+    lawyerName: nonEmptyString(map['lawyer_name']) ?? 'Lawyer',
+    lawyerImage: nonEmptyString(map['lawyer_image']),
+    createdAt: parseDateTimeOr(map['created_at']),
+  );
 }

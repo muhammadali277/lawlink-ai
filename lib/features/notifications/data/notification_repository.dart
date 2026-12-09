@@ -25,29 +25,29 @@ class NotificationRepository {
     String userId, {
     DateTime? before,
     int limit = kPageSize,
-  }) =>
-      _guard(() async {
-        var query = _client.from('notifications').select().eq('user_id', userId);
-        if (before != null) {
-          query = query.lt('created_at', before.toUtc().toIso8601String());
-        }
-        final rows = await query.order('created_at', ascending: false).limit(limit);
-        return rows.map(AppNotification.fromMap).toList();
-      });
+  }) => _guard(() async {
+    var query = _client.from('notifications').select().eq('user_id', userId);
+    if (before != null) {
+      query = query.lt('created_at', before.toUtc().toIso8601String());
+    }
+    final rows = await query.order('created_at', ascending: false).limit(limit);
+    return rows.map(AppNotification.fromMap).toList();
+  });
 
   /// Exact unread count without downloading rows (HEAD-style count query).
   Future<int> countUnread(String userId) => _guard(() async {
-        final response = await _client
-            .from('notifications')
-            .select('id')
-            .eq('user_id', userId)
-            .eq('is_read', false)
-            .count(CountOption.exact);
-        return response.count;
-      });
+    final response = await _client
+        .from('notifications')
+        .select('id')
+        .eq('user_id', userId)
+        .eq('is_read', false)
+        .count(CountOption.exact);
+    return response.count;
+  });
 
   /// Inserts/updates/deletes as they happen (no initial snapshot).
-  Stream<RowChange<AppNotification>> watchChanges(String userId) => watchRowChanges(
+  Stream<RowChange<AppNotification>> watchChanges(String userId) =>
+      watchRowChanges(
         _client,
         table: 'notifications',
         column: 'user_id',
@@ -56,17 +56,20 @@ class NotificationRepository {
       );
 
   Future<void> markAsRead(String notificationId) => _guard(() async {
-        await _client.from('notifications').update({'is_read': true}).eq('id', notificationId);
-      });
+    await _client
+        .from('notifications')
+        .update({'is_read': true})
+        .eq('id', notificationId);
+  });
 
   /// One request instead of one per notification.
   Future<void> markAllAsRead(String userId) => _guard(() async {
-        await _client
-            .from('notifications')
-            .update({'is_read': true})
-            .eq('user_id', userId)
-            .eq('is_read', false);
-      });
+    await _client
+        .from('notifications')
+        .update({'is_read': true})
+        .eq('user_id', userId)
+        .eq('is_read', false);
+  });
 
   Future<T> _guard<T>(Future<T> Function() body) async {
     try {

@@ -20,12 +20,11 @@ class LawyerFilters {
     String? Function()? city,
     String? Function()? specialty,
     String? query,
-  }) =>
-      LawyerFilters(
-        city: city != null ? city() : this.city,
-        specialty: specialty != null ? specialty() : this.specialty,
-        query: query ?? this.query,
-      );
+  }) => LawyerFilters(
+    city: city != null ? city() : this.city,
+    specialty: specialty != null ? specialty() : this.specialty,
+    query: query ?? this.query,
+  );
 
   @override
   bool operator ==(Object other) =>

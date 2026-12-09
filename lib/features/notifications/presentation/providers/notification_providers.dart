@@ -13,8 +13,8 @@ const _log = AppLogger('NotificationsNotifier');
 /// Paginated inbox (newest first) kept live by realtime changes.
 final notificationsProvider =
     AsyncNotifierProvider<NotificationsNotifier, Paginated<AppNotification>>(
-  NotificationsNotifier.new,
-);
+      NotificationsNotifier.new,
+    );
 
 class NotificationsNotifier extends AsyncNotifier<Paginated<AppNotification>> {
   @override
@@ -25,9 +25,12 @@ class NotificationsNotifier extends AsyncNotifier<Paginated<AppNotification>> {
     final repo = ref.watch(notificationRepositoryProvider);
 
     // Subscribe BEFORE fetching so nothing inserted in between is missed.
-    final subscription = repo.watchChanges(userId).listen(
+    final subscription = repo
+        .watchChanges(userId)
+        .listen(
           _applyChange,
-          onError: (Object e, StackTrace st) => _log.warning('Realtime error', e, st),
+          onError: (Object e, StackTrace st) =>
+              _log.warning('Realtime error', e, st),
         );
     ref.onDispose(subscription.cancel);
 
@@ -38,7 +41,11 @@ class NotificationsNotifier extends AsyncNotifier<Paginated<AppNotification>> {
   Future<void> loadMore() async {
     final current = state.value;
     final userId = ref.read(currentUserIdProvider);
-    if (current == null || userId == null || !current.canLoadMore || current.isEmpty) return;
+    if (current == null ||
+        userId == null ||
+        !current.canLoadMore ||
+        current.isEmpty)
+      return;
 
     state = AsyncData(current.copyWith(isLoadingMore: true, clearError: true));
     try {
@@ -47,17 +54,21 @@ class NotificationsNotifier extends AsyncNotifier<Paginated<AppNotification>> {
           .fetchPage(userId, before: current.items.last.createdAt);
       if (!ref.mounted) return;
       final latest = state.value ?? current;
-      state = AsyncData(latest.copyWith(
-        items: mergeById(latest.items, page, (n) => n.id),
-        hasMore: page.length >= kPageSize,
-        isLoadingMore: false,
-      ));
+      state = AsyncData(
+        latest.copyWith(
+          items: mergeById(latest.items, page, (n) => n.id),
+          hasMore: page.length >= kPageSize,
+          isLoadingMore: false,
+        ),
+      );
     } catch (e, st) {
       if (!ref.mounted) return;
-      state = AsyncData((state.value ?? current).copyWith(
-        isLoadingMore: false,
-        loadMoreError: AppException.from(e, st),
-      ));
+      state = AsyncData(
+        (state.value ?? current).copyWith(
+          isLoadingMore: false,
+          loadMoreError: AppException.from(e, st),
+        ),
+      );
     }
   }
 
@@ -71,11 +82,17 @@ class NotificationsNotifier extends AsyncNotifier<Paginated<AppNotification>> {
     final current = state.value;
     if (current == null) return;
     final items = switch (change.type) {
-      RowChangeType.insert => mergeById([change.record!], current.items, (n) => n.id),
+      RowChangeType.insert => mergeById(
+        [change.record!],
+        current.items,
+        (n) => n.id,
+      ),
       RowChangeType.update => [
-          for (final n in current.items) n.id == change.record!.id ? change.record! : n,
-        ],
-      RowChangeType.delete => current.items.where((n) => n.id != change.deletedId).toList(),
+        for (final n in current.items)
+          n.id == change.record!.id ? change.record! : n,
+      ],
+      RowChangeType.delete =>
+        current.items.where((n) => n.id != change.deletedId).toList(),
     };
     state = AsyncData(current.copyWith(items: items));
   }

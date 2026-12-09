@@ -13,7 +13,8 @@ import 'package:lawlink/features/notifications/data/notify_service.dart';
 final _unusedClient = SupabaseClient('http://localhost:54321', 'test-anon-key');
 
 class _FakeAppointmentRepository extends AppointmentRepository {
-  _FakeAppointmentRepository(this._items) : super(_unusedClient, NotifyService(_unusedClient));
+  _FakeAppointmentRepository(this._items)
+    : super(_unusedClient, NotifyService(_unusedClient));
 
   final List<Appointment> _items;
   final watchedClientIds = <String>[];
@@ -26,35 +27,45 @@ class _FakeAppointmentRepository extends AppointmentRepository {
 }
 
 Appointment _appointment(String id) => Appointment.fromMap({
-      'id': id,
-      'client_id': 'client-1',
-      'lawyer_id': 'lawyer-1',
-      'appointment_date': '2026-12-10',
-    });
+  'id': id,
+  'client_id': 'client-1',
+  'lawyer_id': 'lawyer-1',
+  'appointment_date': '2026-12-10',
+});
 
 void main() {
   group('clientAppointmentsProvider', () {
-    test('streams the signed-in client\'s appointments from the repository', () async {
-      final repo = _FakeAppointmentRepository([_appointment('a1'), _appointment('a2')]);
-      final container = ProviderContainer(overrides: [
-        currentUserIdProvider.overrideWithValue('client-1'),
-        appointmentRepositoryProvider.overrideWithValue(repo),
-      ]);
-      addTearDown(container.dispose);
-      container.listen(clientAppointmentsProvider, (_, __) {});
+    test(
+      'streams the signed-in client\'s appointments from the repository',
+      () async {
+        final repo = _FakeAppointmentRepository([
+          _appointment('a1'),
+          _appointment('a2'),
+        ]);
+        final container = ProviderContainer(
+          overrides: [
+            currentUserIdProvider.overrideWithValue('client-1'),
+            appointmentRepositoryProvider.overrideWithValue(repo),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.listen(clientAppointmentsProvider, (_, __) {});
 
-      final list = await container.read(clientAppointmentsProvider.future);
+        final list = await container.read(clientAppointmentsProvider.future);
 
-      expect(list.map((a) => a.id), ['a1', 'a2']);
-      expect(repo.watchedClientIds, ['client-1']);
-    });
+        expect(list.map((a) => a.id), ['a1', 'a2']);
+        expect(repo.watchedClientIds, ['client-1']);
+      },
+    );
 
     test('is empty and never queries when signed out', () async {
       final repo = _FakeAppointmentRepository([_appointment('a1')]);
-      final container = ProviderContainer(overrides: [
-        currentUserIdProvider.overrideWithValue(null),
-        appointmentRepositoryProvider.overrideWithValue(repo),
-      ]);
+      final container = ProviderContainer(
+        overrides: [
+          currentUserIdProvider.overrideWithValue(null),
+          appointmentRepositoryProvider.overrideWithValue(repo),
+        ],
+      );
       addTearDown(container.dispose);
       container.listen(clientAppointmentsProvider, (_, __) {});
 

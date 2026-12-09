@@ -26,26 +26,26 @@ class UserProfile {
   bool get isAdmin => role == UserRole.admin;
 
   factory UserProfile.fromMap(Map<String, dynamic> map) => UserProfile(
-        id: map['id'] as String,
-        name: (map['name'] as String?) ?? '',
-        role: UserRole.fromString(map['role'] as String?),
-        email: map['email'] as String?,
-        phone: map['phone'] as String?,
-        address: map['address'] as String?,
-        bio: map['bio'] as String?,
-        profileImage: map['profile_image'] as String?,
-      );
+    id: map['id'] as String,
+    name: (map['name'] as String?) ?? '',
+    role: UserRole.fromString(map['role'] as String?),
+    email: map['email'] as String?,
+    phone: map['phone'] as String?,
+    address: map['address'] as String?,
+    bio: map['bio'] as String?,
+    profileImage: map['profile_image'] as String?,
+  );
 
   /// Legacy screens still read profile data as a map; this keeps them working
   /// until they are migrated to the typed model.
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'name': name,
-        'role': role.name,
-        'email': email,
-        'phone': phone,
-        'address': address,
-        'bio': bio,
-        'profile_image': profileImage,
-      };
+    'id': id,
+    'name': name,
+    'role': role.name,
+    'email': email,
+    'phone': phone,
+    'address': address,
+    'bio': bio,
+    'profile_image': profileImage,
+  };
 }

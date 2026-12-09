@@ -6,19 +6,14 @@ import 'package:lawlink/features/appointments/presentation/widgets/appointment_i
 import 'package:lawlink/features/meeting_notes/presentation/meeting_notes_screen.dart';
 import 'package:lawlink/shared/widgets/app_avatar.dart';
 
-class LawyerAppointmentCard
-    extends StatelessWidget {
-
+class LawyerAppointmentCard extends StatelessWidget {
   final Appointment appointment;
 
-  final VoidCallback?
-      onAccept;
+  final VoidCallback? onAccept;
 
-  final VoidCallback?
-      onReject;
+  final VoidCallback? onReject;
 
   const LawyerAppointmentCard({
-
     super.key,
 
     required this.appointment,
@@ -29,237 +24,144 @@ class LawyerAppointmentCard
   });
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
+  Widget build(BuildContext context) {
+    final clientImage = appointment.clientProfileImage;
 
-    final clientImage =
-        appointment.clientProfileImage;
+    final status = appointment.status;
 
-    final status =
-        appointment.status;
+    final hasNotes = appointment.hasNotes;
 
-    final hasNotes =
-        appointment.hasNotes;
-
-    final meetingType =
-        appointment.meetingType;
+    final meetingType = appointment.meetingType;
 
     return GestureDetector(
-
       onTap: () {
-
         showModalBottomSheet(
-
           context: context,
 
-          isScrollControlled:
-              true,
+          isScrollControlled: true,
 
-          backgroundColor:
-              Colors.transparent,
+          backgroundColor: Colors.transparent,
 
           builder: (context) {
-
-            return buildDetailsSheet(
-              context,
-            );
+            return buildDetailsSheet(context);
           },
         );
       },
 
       child: Container(
+        margin: const EdgeInsets.only(bottom: 18),
 
-        margin:
-            const EdgeInsets.only(
-          bottom: 18,
-        ),
-
-        padding:
-            const EdgeInsets.all(
-          18,
-        ),
+        padding: const EdgeInsets.all(18),
 
         decoration: BoxDecoration(
-
           color: Colors.white,
 
-          borderRadius:
-              BorderRadius.circular(
-            24,
-          ),
+          borderRadius: BorderRadius.circular(24),
 
           boxShadow: [
-
             BoxShadow(
-
-              color:
-                  Colors.black
-                      .withValues(alpha: 0.04,),
+              color: Colors.black.withValues(alpha: 0.04),
 
               blurRadius: 14,
 
-              offset:
-                  const Offset(
-                0,
-                6,
-              ),
+              offset: const Offset(0, 6),
             ),
           ],
         ),
 
         child: Column(
-
-          crossAxisAlignment:
-              CrossAxisAlignment
-                  .start,
+          crossAxisAlignment: CrossAxisAlignment.start,
 
           children: [
-
             // =====================
             // TOP
             // =====================
 
             Row(
               children: [
-
                 AppAvatar(
-imageUrl: clientImage,
-radius: 28,
-backgroundColor: Colors.grey
-                          .shade200,
-placeholder: Text(
-                              (appointment.clientName)[0]
-                                  .toUpperCase(),
-                            ),
-),
-
-                const SizedBox(
-                  width: 14,
+                  imageUrl: clientImage,
+                  radius: 28,
+                  backgroundColor: Colors.grey.shade200,
+                  placeholder: Text((appointment.clientName)[0].toUpperCase()),
                 ),
 
+                const SizedBox(width: 14),
+
                 Expanded(
-
                   child: Column(
-
-                    crossAxisAlignment:
-                        CrossAxisAlignment
-                            .start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
 
                     children: [
-
                       Text(
-
                         appointment.clientName,
 
-                        style:
-                            const TextStyle(
-
+                        style: const TextStyle(
                           fontSize: 17,
 
-                          fontWeight:
-                              FontWeight
-                                  .bold,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
 
-                      const SizedBox(
-                        height: 4,
-                      ),
+                      const SizedBox(height: 4),
 
                       Text(
+                        meetingType == 'office'
+                            ? 'In-office meeting'
+                            : 'Online meeting',
 
-                        meetingType == 'office' ? 'In-office meeting' : 'Online meeting',
-
-                        style: TextStyle(
-                          color:
-                              Colors.grey[
-                                  700],
-                        ),
+                        style: TextStyle(color: Colors.grey[700]),
                       ),
                     ],
                   ),
                 ),
 
-                AppointmentStatusChip(
-                  status: status,
-                ),
+                AppointmentStatusChip(status: status),
               ],
             ),
 
-            const SizedBox(
-              height: 20,
-            ),
+            const SizedBox(height: 20),
 
             // =====================
             // INFO
             // =====================
+            AppointmentInfoRow(
+              icon: Icons.calendar_today,
+
+              value: appointment.appointmentDate,
+            ),
+
+            const SizedBox(height: 12),
 
             AppointmentInfoRow(
+              icon: Icons.access_time,
 
-              icon:
-                  Icons.calendar_today,
-
-              value:
-                  appointment.appointmentDate,
+              value: appointment.slotTime,
             ),
 
-            const SizedBox(
-              height: 12,
-            ),
-
-            AppointmentInfoRow(
-
-              icon:
-                  Icons.access_time,
-
-              value:
-                  appointment.slotTime,
-            ),
-
-            const SizedBox(
-              height: 16,
-            ),
+            const SizedBox(height: 16),
 
             Wrap(
-
               spacing: 10,
 
               runSpacing: 10,
 
               children: [
-
                 buildInfoChip(
+                  icon: meetingType == 'online'
+                      ? Icons.videocam_rounded
+                      : Icons.location_city_rounded,
 
-                  icon:
-                      meetingType ==
-                              'online'
-
-                          ? Icons
-                              .videocam_rounded
-
-                          : Icons
-                              .location_city_rounded,
-
-                  label:
-                      meetingType ==
-                              'online'
-
-                          ? 'Online Consultation'
-
-                          : 'In Office',
+                  label: meetingType == 'online'
+                      ? 'Online Consultation'
+                      : 'In Office',
                 ),
 
                 if (hasNotes)
-
                   buildInfoChip(
+                    icon: Icons.notes_rounded,
 
-                    icon:
-                        Icons
-                            .notes_rounded,
-
-                    label:
-                        'Client Notes',
+                    label: 'Client Notes',
                   ),
               ],
             ),
@@ -267,102 +169,54 @@ placeholder: Text(
             // =====================
             // ACTIONS
             // =====================
-
             if (status == 'pending')
-
               Padding(
-
-                padding:
-                    const EdgeInsets.only(
-                  top: 24,
-                ),
+                padding: const EdgeInsets.only(top: 24),
 
                 child: Row(
-
                   children: [
-
                     Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
 
-                      child:
-                          ElevatedButton(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
 
-                        style:
-                            ElevatedButton.styleFrom(
-
-                          backgroundColor:
-                              Colors.green,
-
-                          padding:
-                              const EdgeInsets.symmetric(
-                            vertical: 14,
-                          ),
-
-                          shape:
-                              RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(
-                              16,
-                            ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
                           ),
                         ),
 
-                        onPressed:
-                            onAccept,
+                        onPressed: onAccept,
 
-                        child:
-                            const Text(
-
+                        child: const Text(
                           'Accept',
 
-                          style: TextStyle(
-                            color:
-                                Colors.white,
-                          ),
+                          style: TextStyle(color: Colors.white),
                         ),
                       ),
                     ),
 
-                    const SizedBox(
-                      width: 14,
-                    ),
+                    const SizedBox(width: 14),
 
                     Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.red,
 
-                      child:
-                          ElevatedButton(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
 
-                        style:
-                            ElevatedButton.styleFrom(
-
-                          backgroundColor:
-                              Colors.red,
-
-                          padding:
-                              const EdgeInsets.symmetric(
-                            vertical: 14,
-                          ),
-
-                          shape:
-                              RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(
-                              16,
-                            ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
                           ),
                         ),
 
-                        onPressed:
-                            onReject,
+                        onPressed: onReject,
 
-                        child:
-                            const Text(
-
+                        child: const Text(
                           'Reject',
 
-                          style: TextStyle(
-                            color:
-                                Colors.white,
-                          ),
+                          style: TextStyle(color: Colors.white),
                         ),
                       ),
                     ),
@@ -379,70 +233,25 @@ placeholder: Text(
   // INFO CHIP
   // =====================
 
-  Widget buildInfoChip({
-
-    required IconData icon,
-
-    required String label,
-  }) {
-
+  Widget buildInfoChip({required IconData icon, required String label}) {
     return Container(
-
-      padding:
-          const EdgeInsets.symmetric(
-
-        horizontal: 14,
-
-        vertical: 10,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
 
       decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
 
-        color:
-            const Color(
-          0xFFF8FAFC,
-        ),
-
-        borderRadius:
-            BorderRadius.circular(
-          16,
-        ),
+        borderRadius: BorderRadius.circular(16),
       ),
 
       child: Row(
-
-        mainAxisSize:
-            MainAxisSize.min,
+        mainAxisSize: MainAxisSize.min,
 
         children: [
+          Icon(icon, size: 18, color: const Color(0xFF1E3A8A)),
 
-          Icon(
+          const SizedBox(width: 8),
 
-            icon,
-
-            size: 18,
-
-            color:
-                const Color(
-              0xFF1E3A8A,
-            ),
-          ),
-
-          const SizedBox(
-            width: 8,
-          ),
-
-          Text(
-
-            label,
-
-            style:
-                const TextStyle(
-
-              fontWeight:
-                  FontWeight.w600,
-            ),
-          ),
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -452,203 +261,113 @@ placeholder: Text(
   // DETAILS SHEET
   // =====================
 
-  Widget buildDetailsSheet(
-    BuildContext context,
-  ) {
-
-    final hasNotes =
-        appointment.hasNotes;
+  Widget buildDetailsSheet(BuildContext context) {
+    final hasNotes = appointment.hasNotes;
 
     return Container(
+      padding: const EdgeInsets.all(24),
 
-      padding:
-          const EdgeInsets.all(
-        24,
-      ),
-
-      decoration:
-          const BoxDecoration(
-
+      decoration: const BoxDecoration(
         color: Colors.white,
 
-        borderRadius:
-            BorderRadius.vertical(
-
-          top:
-              Radius.circular(
-            32,
-          ),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
       ),
 
       child: SingleChildScrollView(
-
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
 
-          crossAxisAlignment:
-              CrossAxisAlignment
-                  .start,
-
-          mainAxisSize:
-              MainAxisSize.min,
+          mainAxisSize: MainAxisSize.min,
 
           children: [
-
             Center(
-
               child: Container(
-
                 width: 54,
 
                 height: 5,
 
-                decoration:
-                    BoxDecoration(
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
 
-                  color:
-                      Colors.grey
-                          .shade300,
-
-                  borderRadius:
-                      BorderRadius.circular(
-                    20,
-                  ),
+                  borderRadius: BorderRadius.circular(20),
                 ),
               ),
             ),
 
-            const SizedBox(
-              height: 28,
-            ),
+            const SizedBox(height: 28),
 
             const Text(
-
               'Appointment Details',
 
               style: TextStyle(
-
                 fontSize: 26,
 
-                fontWeight:
-                    FontWeight.bold,
+                fontWeight: FontWeight.bold,
 
-                color:
-                    Color(
-                  0xFF1E3A8A,
-                ),
+                color: Color(0xFF1E3A8A),
               ),
             ),
 
-            const SizedBox(
-              height: 28,
-            ),
+            const SizedBox(height: 28),
 
             AppointmentInfoRow(
+              icon: Icons.person,
 
-              icon:
-                  Icons.person,
-
-              value:
-                  appointment.clientName,
+              value: appointment.clientName,
             ),
 
-            const SizedBox(
-              height: 14,
-            ),
+            const SizedBox(height: 14),
 
             AppointmentInfoRow(
+              icon: Icons.email,
 
-              icon:
-                  Icons.email,
-
-              value:
-                  appointment.meetingType == 'office' ? 'In-office meeting' : 'Online meeting',
+              value: appointment.meetingType == 'office'
+                  ? 'In-office meeting'
+                  : 'Online meeting',
             ),
 
-            const SizedBox(
-              height: 14,
-            ),
+            const SizedBox(height: 14),
 
             AppointmentInfoRow(
+              icon: Icons.calendar_today,
 
-              icon:
-                  Icons.calendar_today,
-
-              value:
-                  appointment.appointmentDate,
+              value: appointment.appointmentDate,
             ),
 
-            const SizedBox(
-              height: 14,
-            ),
+            const SizedBox(height: 14),
 
             AppointmentInfoRow(
+              icon: Icons.access_time,
 
-              icon:
-                  Icons.access_time,
-
-              value:
-                  appointment.slotTime,
+              value: appointment.slotTime,
             ),
 
             if (hasNotes) ...[
-
-              const SizedBox(
-                height: 28,
-              ),
+              const SizedBox(height: 28),
 
               const Text(
-
                 'Client Notes',
 
-                style: TextStyle(
-
-                  fontSize: 18,
-
-                  fontWeight:
-                      FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
 
-              const SizedBox(
-                height: 14,
-              ),
+              const SizedBox(height: 14),
 
               Container(
+                width: double.infinity,
 
-                width:
-                    double.infinity,
+                padding: const EdgeInsets.all(18),
 
-                padding:
-                    const EdgeInsets.all(
-                  18,
-                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
 
-                decoration:
-                    BoxDecoration(
-
-                  color:
-                      const Color(
-                    0xFFF8FAFC,
-                  ),
-
-                  borderRadius:
-                      BorderRadius.circular(
-                    20,
-                  ),
+                  borderRadius: BorderRadius.circular(20),
                 ),
 
                 child: Text(
-
                   appointment.notes,
 
-                  style:
-                      const TextStyle(
-
-                    height: 1.5,
-
-                    fontSize: 15,
-                  ),
+                  style: const TextStyle(height: 1.5, fontSize: 15),
                 ),
               ),
             ],
@@ -675,9 +394,8 @@ placeholder: Text(
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => MeetingNotesScreen(
-                          appointmentId: appointment.id,
-                        ),
+                        builder: (_) =>
+                            MeetingNotesScreen(appointmentId: appointment.id),
                       ),
                     );
                   },

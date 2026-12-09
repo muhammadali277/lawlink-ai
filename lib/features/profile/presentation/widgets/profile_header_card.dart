@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lawlink/shared/widgets/app_avatar.dart';
 
-class ProfileHeaderCard
-    extends StatelessWidget {
-
+class ProfileHeaderCard extends StatelessWidget {
   final String? imageUrl;
 
   final String name;
@@ -15,7 +13,6 @@ class ProfileHeaderCard
   final VoidCallback onEdit;
 
   const ProfileHeaderCard({
-
     super.key,
 
     required this.imageUrl,
@@ -30,196 +27,112 @@ class ProfileHeaderCard
   });
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-
+  Widget build(BuildContext context) {
     return Container(
-
       width: double.infinity,
 
-      padding:
-          const EdgeInsets.only(
+      padding: const EdgeInsets.only(top: 70, left: 24, right: 24, bottom: 34),
 
-        top: 70,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF0F172A), Color(0xFF1E3A8A)],
 
-        left: 24,
+          begin: Alignment.topLeft,
 
-        right: 24,
-
-        bottom: 34,
-      ),
-
-      decoration:
-          const BoxDecoration(
-
-        gradient:
-            LinearGradient(
-
-          colors: [
-
-            Color(0xFF0F172A),
-
-            Color(0xFF1E3A8A),
-          ],
-
-          begin:
-              Alignment.topLeft,
-
-          end:
-              Alignment.bottomRight,
+          end: Alignment.bottomRight,
         ),
 
-        borderRadius:
-            BorderRadius.only(
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(36),
 
-          bottomLeft:
-              Radius.circular(36),
-
-          bottomRight:
-              Radius.circular(36),
+          bottomRight: Radius.circular(36),
         ),
       ),
 
       child: Column(
-
         children: [
-
           Stack(
-
             children: [
-
               AppAvatar(
-imageUrl: imageUrl,
-radius: 58,
-backgroundColor: Colors.white,
-placeholder: const Icon(
+                imageUrl: imageUrl,
+                radius: 58,
+                backgroundColor: Colors.white,
+                placeholder: const Icon(
+                  Icons.person,
 
-                            Icons.person,
+                  size: 60,
 
-                            size: 60,
-
-                            color: Color(
-                              0xFF1E3A8A,
-                            ),
-                          ),
-),
-
-                if (role.toLowerCase() ==
-                'lawyer')
-
-            Positioned(
-
-                bottom: 2,
-
-                right: 2,
-
-                child: Container(
-
-                padding:
-                    const EdgeInsets
-                        .all(6),
-
-                decoration:
-                    const BoxDecoration(
-
-                    color:
-                        Colors.white,
-
-                    shape:
-                        BoxShape.circle,
-                ),
-
-                child: const Icon(
-
-                    Icons.verified,
-
-                    color:
-                        Colors.blue,
-
-                    size: 22,
-                  ),
+                  color: Color(0xFF1E3A8A),
                 ),
               ),
+
+              if (role.toLowerCase() == 'lawyer')
+                Positioned(
+                  bottom: 2,
+
+                  right: 2,
+
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+
+                      shape: BoxShape.circle,
+                    ),
+
+                    child: const Icon(
+                      Icons.verified,
+
+                      color: Colors.blue,
+
+                      size: 22,
+                    ),
+                  ),
+                ),
             ],
           ),
 
-          const SizedBox(
-            height: 20,
-          ),
+          const SizedBox(height: 20),
 
           Text(
-
             name,
 
-            style:
-                const TextStyle(
-
+            style: const TextStyle(
               color: Colors.white,
 
               fontSize: 28,
 
-              fontWeight:
-                  FontWeight.bold,
+              fontWeight: FontWeight.bold,
             ),
           ),
 
-          const SizedBox(
-            height: 8,
-          ),
+          const SizedBox(height: 8),
 
           Text(
-
             email,
 
-            style:
-                const TextStyle(
-
-              color:
-                  Colors.white70,
-
-              fontSize: 15,
-            ),
+            style: const TextStyle(color: Colors.white70, fontSize: 15),
           ),
 
-          const SizedBox(
-            height: 14,
-          ),
+          const SizedBox(height: 14),
 
           Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
 
-            padding:
-                const EdgeInsets.symmetric(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.14),
 
-              horizontal: 14,
-
-              vertical: 8,
-            ),
-
-            decoration:
-                BoxDecoration(
-
-              color:
-                  Colors.white
-                      .withValues(alpha: 0.14,),
-
-              borderRadius:
-                  BorderRadius.circular(
-                16,
-              ),
+              borderRadius: BorderRadius.circular(16),
             ),
 
             child: Text(
-
               role.toUpperCase(),
 
-              style:
-                  const TextStyle(
-
+              style: const TextStyle(
                 color: Colors.white,
 
-                fontWeight:
-                    FontWeight.w600,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

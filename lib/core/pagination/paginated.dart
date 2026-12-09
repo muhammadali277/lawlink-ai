@@ -41,18 +41,21 @@ class Paginated<T> {
     bool? isLoadingMore,
     Object? loadMoreError,
     bool clearError = false,
-  }) =>
-      Paginated<T>(
-        items: items ?? this.items,
-        hasMore: hasMore ?? this.hasMore,
-        isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-        loadMoreError: clearError ? null : (loadMoreError ?? this.loadMoreError),
-      );
+  }) => Paginated<T>(
+    items: items ?? this.items,
+    hasMore: hasMore ?? this.hasMore,
+    isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    loadMoreError: clearError ? null : (loadMoreError ?? this.loadMoreError),
+  );
 }
 
 /// Concatenates [first] and [second], keeping the first occurrence of each id
 /// (pages can overlap when rows are inserted between requests).
-List<T> mergeById<T>(Iterable<T> first, Iterable<T> second, String Function(T) idOf) {
+List<T> mergeById<T>(
+  Iterable<T> first,
+  Iterable<T> second,
+  String Function(T) idOf,
+) {
   final seen = <String>{};
   return [
     for (final item in [...first, ...second])

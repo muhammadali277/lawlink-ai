@@ -11,69 +11,39 @@ import 'package:lawlink/features/chat/presentation/chat_screen.dart';
 import 'package:lawlink/features/meeting_notes/presentation/client_meeting_notes_screen.dart';
 import 'package:lawlink/shared/widgets/app_avatar.dart';
 
-class MyAppointmentsScreen
-    extends ConsumerStatefulWidget {
-
-  const MyAppointmentsScreen({
-    super.key,
-  });
+class MyAppointmentsScreen extends ConsumerStatefulWidget {
+  const MyAppointmentsScreen({super.key});
 
   @override
-  ConsumerState<MyAppointmentsScreen>
-      createState() =>
-          _MyAppointmentsScreenState();
+  ConsumerState<MyAppointmentsScreen> createState() =>
+      _MyAppointmentsScreenState();
 }
 
-class _MyAppointmentsScreenState
-    extends ConsumerState<
-        MyAppointmentsScreen>
-    with
-        SingleTickerProviderStateMixin {
-
-  late TabController
-      tabController;
+class _MyAppointmentsScreenState extends ConsumerState<MyAppointmentsScreen>
+    with SingleTickerProviderStateMixin {
+  late TabController tabController;
 
   @override
   void initState() {
-
     super.initState();
 
-    tabController =
-        TabController(
-
-      length: 3,
-
-      vsync: this,
-    );
+    tabController = TabController(length: 3, vsync: this);
   }
 
   // =========================
   // STATUS COLOR
   // =========================
 
-  Color getStatusColor(
-    String status,
-  ) {
-
+  Color getStatusColor(String status) {
     switch (status) {
-
       case 'approved':
-
-        return const Color(
-          0xFF16A34A,
-        );
+        return const Color(0xFF16A34A);
 
       case 'rejected':
-
-        return const Color(
-          0xFFDC2626,
-        );
+        return const Color(0xFFDC2626);
 
       default:
-
-        return const Color(
-          0xFF1E3A8A,
-        );
+        return const Color(0xFF1E3A8A);
     }
   }
 
@@ -81,47 +51,24 @@ class _MyAppointmentsScreenState
   // FILTER
   // =========================
 
-  List<Appointment> filterList(
-
-    List<Appointment> list,
-
-    String status,
-  ) {
-
+  List<Appointment> filterList(List<Appointment> list, String status) {
     if (status == 'all') {
       return list;
     }
 
-    return list
-        .where(
-          (a) =>
-              a.status ==
-              status,
-        )
-        .toList();
+    return list.where((a) => a.status == status).toList();
   }
 
   // =========================
   // FORMAT DATE
   // =========================
 
-  String formatDate(
-    String rawDate,
-  ) {
-
+  String formatDate(String rawDate) {
     try {
+      final date = DateTime.parse(rawDate).toLocal();
 
-      final date =
-          DateTime.parse(
-        rawDate,
-      ).toLocal();
-
-      return DateFormat(
-        'MMM dd, yyyy',
-      ).format(date);
-
+      return DateFormat('MMM dd, yyyy').format(date);
     } catch (e) {
-
       return rawDate;
     }
   }
@@ -130,70 +77,41 @@ class _MyAppointmentsScreenState
   // BUILD LIST
   // =========================
 
-  Widget buildList(
-    List<Appointment> list,
-  ) {
-
+  Widget buildList(List<Appointment> list) {
     if (list.isEmpty) {
-
       return Center(
-
         child: Column(
-
-          mainAxisAlignment:
-              MainAxisAlignment
-                  .center,
+          mainAxisAlignment: MainAxisAlignment.center,
 
           children: [
-
             Icon(
-
-              Icons
-                  .calendar_month_rounded,
+              Icons.calendar_month_rounded,
 
               size: 84,
 
-              color:
-                  Colors.grey
-                      .shade400,
+              color: Colors.grey.shade400,
             ),
 
-            const SizedBox(
-              height: 18,
-            ),
+            const SizedBox(height: 18),
 
             Text(
-
               "No Appointments Found",
 
               style: TextStyle(
-
                 fontSize: 20,
 
-                fontWeight:
-                    FontWeight
-                        .bold,
+                fontWeight: FontWeight.bold,
 
-                color:
-                    Colors.grey
-                        .shade700,
+                color: Colors.grey.shade700,
               ),
             ),
 
-            const SizedBox(
-              height: 10,
-            ),
+            const SizedBox(height: 10),
 
             Text(
-
               "Your appointments will appear here.",
 
-              style: TextStyle(
-
-                color:
-                    Colors.grey
-                        .shade600,
-              ),
+              style: TextStyle(color: Colors.grey.shade600),
             ),
           ],
         ),
@@ -201,173 +119,92 @@ class _MyAppointmentsScreenState
     }
 
     return ListView.builder(
+      padding: const EdgeInsets.all(18),
 
-      padding:
-          const EdgeInsets.all(
-        18,
-      ),
+      itemCount: list.length,
 
-      itemCount:
-          list.length,
+      itemBuilder: (context, index) {
+        final appt = list[index];
 
-      itemBuilder:
-          (
-        context,
-        index,
-      ) {
-
-        final appt =
-            list[index];
-
-        final statusColor =
-            getStatusColor(
-          appt.status,
-        );
+        final statusColor = getStatusColor(appt.status);
 
         return Container(
+          margin: const EdgeInsets.only(bottom: 18),
 
-          margin:
-              const EdgeInsets.only(
-            bottom: 18,
-          ),
-
-          decoration:
-              BoxDecoration(
-
+          decoration: BoxDecoration(
             color: Colors.white,
 
-            borderRadius:
-                BorderRadius.circular(
-              30,
-            ),
+            borderRadius: BorderRadius.circular(30),
 
             boxShadow: [
-
               BoxShadow(
-
-                color:
-                    Colors.black
-                        .withValues(alpha: 0.04,),
+                color: Colors.black.withValues(alpha: 0.04),
 
                 blurRadius: 18,
 
-                offset:
-                    const Offset(
-                  0,
-                  8,
-                ),
+                offset: const Offset(0, 8),
               ),
             ],
           ),
 
           child: Padding(
-
-            padding:
-                const EdgeInsets.all(
-              22,
-            ),
+            padding: const EdgeInsets.all(22),
 
             child: Column(
-
-              crossAxisAlignment:
-                  CrossAxisAlignment
-                      .start,
+              crossAxisAlignment: CrossAxisAlignment.start,
 
               children: [
-
                 // =====================
                 // TOP
                 // =====================
 
                 Row(
-
-                  crossAxisAlignment:
-                      CrossAxisAlignment
-                          .start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
 
                   children: [
-
                     AppAvatar(
-imageUrl: appt
-                                      .lawyerImage,
-radius: 32,
-backgroundColor: AppTheme
-                              .primary
-                              .withValues(alpha: 0.10,),
-placeholder: Text(
+                      imageUrl: appt.lawyerImage,
+                      radius: 32,
+                      backgroundColor: AppTheme.primary.withValues(alpha: 0.10),
+                      placeholder: Text(
+                        appt.lawyerName[0].toUpperCase(),
 
-                                  appt
-                                      .lawyerName[0]
-                                      .toUpperCase(),
+                        style: const TextStyle(
+                          color: AppTheme.primary,
 
-                                  style:
-                                      const TextStyle(
+                          fontWeight: FontWeight.bold,
 
-                                    color:
-                                        AppTheme
-                                            .primary,
-
-                                    fontWeight:
-                                        FontWeight
-                                            .bold,
-
-                                    fontSize: 22,
-                                  ),
-                                ),
-),
-
-                    const SizedBox(
-                      width: 16,
+                          fontSize: 22,
+                        ),
+                      ),
                     ),
 
+                    const SizedBox(width: 16),
+
                     Expanded(
-
                       child: Column(
-
-                        crossAxisAlignment:
-                            CrossAxisAlignment
-                                .start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
 
                         children: [
-
                           Text(
+                            appt.lawyerName,
 
-                            appt
-                                .lawyerName,
-
-                            style:
-                                const TextStyle(
-
+                            style: const TextStyle(
                               fontSize: 20,
 
-                              fontWeight:
-                                  FontWeight
-                                      .bold,
+                              fontWeight: FontWeight.bold,
 
-                              color:
-                                  Color(
-                                0xFF0F172A,
-                              ),
+                              color: Color(0xFF0F172A),
                             ),
                           ),
 
-                          const SizedBox(
-                            height: 6,
-                          ),
+                          const SizedBox(height: 6),
 
                           Text(
+                            formatDate(appt.appointmentDate),
 
-                            formatDate(
-                              appt.appointmentDate,
-                            ),
-
-                            style:
-                                TextStyle(
-
-                              color:
-                                  Colors
-                                      .grey
-                                      .shade600,
+                            style: TextStyle(
+                              color: Colors.grey.shade600,
 
                               fontSize: 14,
                             ),
@@ -378,52 +215,33 @@ placeholder: Text(
                   ],
                 ),
 
-                const SizedBox(
-                  height: 22,
-                ),
+                const SizedBox(height: 22),
 
                 // =====================
                 // STATUS
                 // =====================
-
                 Container(
-
-                  padding:
-                      const EdgeInsets.symmetric(
-
+                  padding: const EdgeInsets.symmetric(
                     horizontal: 18,
 
                     vertical: 10,
                   ),
 
-                  decoration:
-                      BoxDecoration(
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: 0.10),
 
-                    color:
-                        statusColor
-                            .withValues(alpha: 0.10,),
-
-                    borderRadius:
-                        BorderRadius.circular(
-                      30,
-                    ),
+                    borderRadius: BorderRadius.circular(30),
                   ),
 
                   child: Text(
-
-                    appt.status
-                        .toUpperCase(),
+                    appt.status.toUpperCase(),
 
                     style: TextStyle(
+                      color: statusColor,
 
-                      color:
-                          statusColor,
+                      fontWeight: FontWeight.bold,
 
-                      fontWeight:
-                          FontWeight.bold,
-
-                      letterSpacing:
-                          0.8,
+                      letterSpacing: 0.8,
                     ),
                   ),
                 ),
@@ -431,112 +249,62 @@ placeholder: Text(
                 // =====================
                 // CHAT BUTTON
                 // =====================
-
-                if (appt.status ==
-                    'approved') ...[
-
-                  const SizedBox(
-                    height: 18,
-                  ),
+                if (appt.status == 'approved') ...[
+                  const SizedBox(height: 18),
 
                   SizedBox(
+                    width: double.infinity,
 
-                    width:
-                        double.infinity,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: AppTheme.primary),
 
-                    child:
-                        OutlinedButton.icon(
-
-                      style:
-                          OutlinedButton.styleFrom(
-
-                        side:
-                            const BorderSide(
-
-                          color:
-                              AppTheme
-                                  .primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
                         ),
 
-                        shape:
-                            RoundedRectangleBorder(
-
-                          borderRadius:
-                              BorderRadius.circular(
-                            16,
-                          ),
-                        ),
-
-                        padding:
-                            const EdgeInsets.symmetric(
-                          vertical: 14,
-                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
 
                       onPressed: () {
-
                         Navigator.push(
-
                           context,
 
                           MaterialPageRoute(
-
-                            builder: (_) =>
-                                ChatScreen(
-
-                              lawyerId:
-                                  appt
-                                      .lawyerId,
-                            ),
+                            builder: (_) => ChatScreen(lawyerId: appt.lawyerId),
                           ),
                         );
                       },
 
                       icon: const Icon(
+                        Icons.chat_bubble_outline,
 
-                        Icons
-                            .chat_bubble_outline,
-
-                        color:
-                            AppTheme
-                                .primary,
+                        color: AppTheme.primary,
                       ),
 
                       label: const Text(
-
                         'Chat with Lawyer',
 
                         style: TextStyle(
+                          color: AppTheme.primary,
 
-                          color:
-                              AppTheme
-                                  .primary,
-
-                          fontWeight:
-                              FontWeight
-                                  .w600,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                   ),
 
-                  const SizedBox(
-                    height: 12,
-                  ),
+                  const SizedBox(height: 12),
 
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(
-                          color: AppTheme.primary,
-                        ),
+                        side: const BorderSide(color: AppTheme.primary),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 14,
-                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                       onPressed: () {
                         Navigator.push(
@@ -548,10 +316,7 @@ placeholder: Text(
                           ),
                         );
                       },
-                      icon: const Icon(
-                        Icons.notes,
-                        color: AppTheme.primary,
-                      ),
+                      icon: const Icon(Icons.notes, color: AppTheme.primary),
                       label: const Text(
                         "View Meeting Notes",
                         style: TextStyle(
@@ -572,186 +337,101 @@ placeholder: Text(
 
   @override
   void dispose() {
-
     tabController.dispose();
 
     super.dispose();
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-
+  Widget build(BuildContext context) {
     return Scaffold(
-
-      backgroundColor:
-          const Color(
-        0xFFF4F7FB,
-      ),
+      backgroundColor: const Color(0xFFF4F7FB),
 
       appBar: AppBar(
-
         elevation: 0,
 
-        scrolledUnderElevation:
-            0,
+        scrolledUnderElevation: 0,
 
-        backgroundColor:
-            const Color(
-          0xFFF4F7FB,
-        ),
+        backgroundColor: const Color(0xFFF4F7FB),
 
-        foregroundColor:
-            const Color(
-          0xFF1E3A8A,
-        ),
+        foregroundColor: const Color(0xFF1E3A8A),
 
         titleSpacing: 20,
 
         title: const Text(
-
           "Appointments",
 
           style: TextStyle(
-
             fontSize: 28,
 
-            fontWeight:
-                FontWeight.bold,
+            fontWeight: FontWeight.bold,
 
-            color:
-                Color(
-              0xFF1E3A8A,
-            ),
+            color: Color(0xFF1E3A8A),
           ),
         ),
 
         bottom: PreferredSize(
-
-          preferredSize:
-              const Size.fromHeight(
-            82,
-          ),
+          preferredSize: const Size.fromHeight(82),
 
           child: Padding(
-
-            padding:
-                const EdgeInsets.symmetric(
-
-              horizontal: 18,
-
-              vertical: 12,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
 
             child: Container(
-
               height: 56,
 
-              decoration:
-                  BoxDecoration(
-
+              decoration: BoxDecoration(
                 color: Colors.white,
 
-                borderRadius:
-                    BorderRadius.circular(
-                  22,
-                ),
+                borderRadius: BorderRadius.circular(22),
 
                 boxShadow: [
-
                   BoxShadow(
-
-                    color:
-                        Colors.black
-                            .withValues(alpha: 0.03,),
+                    color: Colors.black.withValues(alpha: 0.03),
 
                     blurRadius: 10,
 
-                    offset:
-                        const Offset(
-                      0,
-                      4,
-                    ),
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
 
               child: TabBar(
+                controller: tabController,
 
-                controller:
-                    tabController,
+                dividerColor: Colors.transparent,
 
-                dividerColor:
-                    Colors.transparent,
+                indicator: BoxDecoration(
+                  color: const Color(0xFF1E3A8A),
 
-                indicator:
-                    BoxDecoration(
-
-                  color:
-                      const Color(
-                    0xFF1E3A8A,
-                  ),
-
-                  borderRadius:
-                      BorderRadius.circular(
-                    16,
-                  ),
+                  borderRadius: BorderRadius.circular(16),
 
                   boxShadow: [
-
                     BoxShadow(
+                      color: const Color(0xFF1E3A8A).withValues(alpha: 0.16),
 
-                      color:
-                          const Color(
-                            0xFF1E3A8A,
-                          ).withValues(alpha: 0.16,),
+                      blurRadius: 12,
 
-                      blurRadius:
-                          12,
-
-                      offset:
-                          const Offset(
-                        0,
-                        4,
-                      ),
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
 
-                labelColor:
-                    Colors.white,
+                labelColor: Colors.white,
 
-                unselectedLabelColor:
-                    const Color(
-                  0xFF64748B,
-                ),
+                unselectedLabelColor: const Color(0xFF64748B),
 
-                labelStyle:
-                    const TextStyle(
-
-                  fontWeight:
-                      FontWeight.w600,
+                labelStyle: const TextStyle(
+                  fontWeight: FontWeight.w600,
 
                   fontSize: 14,
                 ),
 
                 tabs: const [
+                  Tab(text: "Pending"),
 
-                  Tab(
-                    text:
-                        "Pending",
-                  ),
+                  Tab(text: "Approved"),
 
-                  Tab(
-                    text:
-                        "Approved",
-                  ),
-
-                  Tab(
-                    text:
-                        "All",
-                  ),
+                  Tab(text: "All"),
                 ],
               ),
             ),
@@ -759,44 +439,21 @@ placeholder: Text(
         ),
       ),
 
-      body:
-          AsyncValueView<List<Appointment>>(
+      body: AsyncValueView<List<Appointment>>(
         value: ref.watch(clientAppointmentsProvider),
 
         onRetry: () => ref.invalidate(clientAppointmentsProvider),
 
         data: (list) {
-
           return TabBarView(
-
-            controller:
-                tabController,
+            controller: tabController,
 
             children: [
+              buildList(filterList(list, 'pending')),
 
-              buildList(
+              buildList(filterList(list, 'approved')),
 
-                filterList(
-                  list,
-                  'pending',
-                ),
-              ),
-
-              buildList(
-
-                filterList(
-                  list,
-                  'approved',
-                ),
-              ),
-
-              buildList(
-
-                filterList(
-                  list,
-                  'all',
-                ),
-              ),
+              buildList(filterList(list, 'all')),
             ],
           );
         },

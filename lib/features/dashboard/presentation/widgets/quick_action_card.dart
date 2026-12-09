@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-class QuickActionCard
-    extends StatelessWidget {
-
+class QuickActionCard extends StatelessWidget {
   final String title;
 
   final IconData icon;
@@ -12,7 +10,6 @@ class QuickActionCard
   final VoidCallback onTap;
 
   const QuickActionCard({
-
     super.key,
 
     required this.title,
@@ -25,98 +22,52 @@ class QuickActionCard
   });
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-
+  Widget build(BuildContext context) {
     return Expanded(
-
       child: GestureDetector(
-
         onTap: onTap,
 
         child: Container(
-
-          padding:
-              const EdgeInsets.all(
-            18,
-          ),
+          padding: const EdgeInsets.all(18),
 
           decoration: BoxDecoration(
-
             color: Colors.white,
 
-            borderRadius:
-                BorderRadius.circular(
-              22,
-            ),
+            borderRadius: BorderRadius.circular(22),
 
             boxShadow: [
-
               BoxShadow(
-
-                color:
-                    Colors.black
-                        .withValues(alpha: 0.04,),
+                color: Colors.black.withValues(alpha: 0.04),
 
                 blurRadius: 14,
 
-                offset:
-                    const Offset(
-                  0,
-                  6,
-                ),
+                offset: const Offset(0, 6),
               ),
             ],
           ),
 
           child: Column(
-
             children: [
-
               Container(
+                padding: const EdgeInsets.all(14),
 
-                padding:
-                    const EdgeInsets
-                        .all(
-                  14,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+
+                  borderRadius: BorderRadius.circular(18),
                 ),
 
-                decoration:
-                    BoxDecoration(
-
-                  color:
-                      color.withValues(alpha: 0.12,),
-
-                  borderRadius:
-                      BorderRadius.circular(
-                    18,
-                  ),
-                ),
-
-                child: Icon(
-                  icon,
-                  color: color,
-                ),
+                child: Icon(icon, color: color),
               ),
 
-              const SizedBox(
-                height: 14,
-              ),
+              const SizedBox(height: 14),
 
               Text(
-
                 title,
 
-                textAlign:
-                    TextAlign.center,
+                textAlign: TextAlign.center,
 
-                style:
-                    const TextStyle(
-
-                  fontWeight:
-                      FontWeight.w600,
-                ),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ],
           ),

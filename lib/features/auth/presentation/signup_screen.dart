@@ -92,8 +92,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   List<Court> get _courtsForCity {
     if (selectedProvince == null || selectedCourtCity == null) return [];
     return allCourts
-        .where((c) =>
-            c.province == selectedProvince && c.city == selectedCourtCity)
+        .where(
+          (c) => c.province == selectedProvince && c.city == selectedCourtCity,
+        )
         .toList();
   }
 
@@ -167,7 +168,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             // =========================
             // ROLE SELECTOR
             // =========================
-
             AuthRoleSelector(
               selectedRole: selectedRole,
               onChanged: (role) {
@@ -185,7 +185,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             // =========================
             // BASIC INFO SECTION
             // =========================
-
             _buildSection(
               title: 'Basic Information',
               subtitle: 'Your personal account information.',
@@ -246,14 +245,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             // =========================
             // LAWYER FLOW
             // =========================
-
             if (selectedRole == 'lawyer') ...[
               const SizedBox(height: 34),
 
               // =========================
               // PROFESSIONAL INFO
               // =========================
-
               _buildSection(
                 title: 'Professional Information',
                 subtitle: 'Public details clients will see on your profile.',
@@ -287,7 +284,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               // =========================
               // LEGAL EXPERTISE
               // =========================
-
               _buildSection(
                 title: 'Legal Expertise',
                 subtitle: 'Define your legal specialization and expertise.',
@@ -330,7 +326,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               // =========================
               // PRACTICING COURTS
               // =========================
-
               _buildSection(
                 title: 'Practicing Courts',
                 subtitle:
@@ -418,8 +413,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                             ? null
                             : () {
                                 setState(() {
-                                  if (!selectedCourts
-                                      .any((c) => c.id == courtToAdd!.id)) {
+                                  if (!selectedCourts.any(
+                                    (c) => c.id == courtToAdd!.id,
+                                  )) {
                                     selectedCourts.add(courtToAdd!);
                                   }
                                   courtToAdd = null;
@@ -442,9 +438,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                           runSpacing: 10,
                           children: selectedCourts.map((court) {
                             return Chip(
-                              label: Text(
-                                '${court.courtName} · ${court.city}',
-                              ),
+                              label: Text('${court.courtName} · ${court.city}'),
                               backgroundColor: const Color(0xFF0F172A),
                               labelStyle: const TextStyle(
                                 color: Color(0xFFCBD5E1),
@@ -453,8 +447,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                               deleteIconColor: Colors.white54,
                               onDeleted: () {
                                 setState(() {
-                                  selectedCourts
-                                      .removeWhere((c) => c.id == court.id);
+                                  selectedCourts.removeWhere(
+                                    (c) => c.id == court.id,
+                                  );
                                 });
                               },
                               shape: RoundedRectangleBorder(
@@ -477,7 +472,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               // =========================
               // VERIFICATION
               // =========================
-
               _buildSection(
                 title: 'Verification',
                 subtitle: 'Professional verification credentials.',
@@ -498,7 +492,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             // =========================
             // CTA
             // =========================
-
             AuthPrimaryButton(
               text: 'Create Account',
               isLoading: loading,
@@ -528,7 +521,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
                 final isLawyer = selectedRole == 'lawyer';
                 try {
-                  final outcome = await ref.read(authRepositoryProvider).signUp(
+                  final outcome = await ref
+                      .read(authRepositoryProvider)
+                      .signUp(
                         SignUpRequest(
                           name: nameController.text.trim(),
                           email: emailController.text.trim(),
@@ -557,7 +552,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                     ),
                   );
                   // When signed in, the router moves to the home page by itself.
-                  if (outcome == SignUpOutcome.confirmationRequired) _backToLogin();
+                  if (outcome == SignUpOutcome.confirmationRequired)
+                    _backToLogin();
                 } on AppException catch (e) {
                   if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -578,7 +574,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             // =========================
             // LOGIN REDIRECT
             // =========================
-
             Center(
               child: Wrap(
                 alignment: WrapAlignment.center,
@@ -593,9 +588,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   ),
                   TextButton(
                     onPressed: _backToLogin,
-                    style: TextButton.styleFrom(
-                      foregroundColor: Colors.white,
-                    ),
+                    style: TextButton.styleFrom(foregroundColor: Colors.white),
                     child: const Text(
                       'Login',
                       style: TextStyle(fontWeight: FontWeight.w700),
@@ -673,7 +666,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
     // Guard against a stale selection that's no longer in the list
     // (e.g. province changed after a city was already picked).
-    final T? safeValue = (value != null && items.contains(value)) ? value : null;
+    final T? safeValue = (value != null && items.contains(value))
+        ? value
+        : null;
 
     // Lives outside the builder so focus survives StatefulBuilder rebuilds
     // (it used to be re-declared as false on every build — dead code).
@@ -681,7 +676,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
     return StatefulBuilder(
       builder: (context, setState) {
-
         return Focus(
           onFocusChange: (focused) {
             setState(() {
@@ -771,8 +765,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                             size: 24,
                           ),
                         ),
-                        prefixIconConstraints:
-                            const BoxConstraints(minWidth: 60),
+                        prefixIconConstraints: const BoxConstraints(
+                          minWidth: 60,
+                        ),
                       ),
                       selectedItemBuilder: (context) {
                         return items.map((item) {

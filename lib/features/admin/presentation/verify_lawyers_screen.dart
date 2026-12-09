@@ -9,20 +9,15 @@ import 'package:lawlink/shared/widgets/async_value_view.dart';
 import 'package:lawlink/core/theme/app_theme.dart';
 import 'package:lawlink/shared/widgets/app_avatar.dart';
 
-class VerifyLawyersScreen
-    extends ConsumerStatefulWidget {
-  const VerifyLawyersScreen({
-    super.key,
-  });
+class VerifyLawyersScreen extends ConsumerStatefulWidget {
+  const VerifyLawyersScreen({super.key});
 
   @override
-  ConsumerState<VerifyLawyersScreen>
-      createState() =>
-          _VerifyLawyersScreenState();
+  ConsumerState<VerifyLawyersScreen> createState() =>
+      _VerifyLawyersScreenState();
 }
 
-class _VerifyLawyersScreenState
-    extends ConsumerState<VerifyLawyersScreen> {
+class _VerifyLawyersScreenState extends ConsumerState<VerifyLawyersScreen> {
   AdminRepository get _admin => ref.read(adminRepositoryProvider);
 
   /// Runs an admin action, refreshes the list, and reports failures.
@@ -33,7 +28,9 @@ class _VerifyLawyersScreenState
       if (mounted) Navigator.pop(context);
     } on AppException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
 
@@ -71,30 +68,22 @@ class _VerifyLawyersScreenState
   // REJECTION DIALOG
   // =========================
 
-  Future<void> showRejectDialog(
-    String lawyerId,
-  ) async {
-    final reasonController =
-        TextEditingController();
+  Future<void> showRejectDialog(String lawyerId) async {
+    final reasonController = TextEditingController();
 
     await showDialog(
       context: context,
       builder: (_) {
         return AlertDialog(
-          title: const Text(
-            "Reject Lawyer",
-          ),
+          title: const Text("Reject Lawyer"),
 
           content: TextField(
-            controller:
-                reasonController,
+            controller: reasonController,
 
             maxLines: 4,
 
-            decoration:
-                const InputDecoration(
-              hintText:
-                  "Enter rejection reason",
+            decoration: const InputDecoration(
+              hintText: "Enter rejection reason",
             ),
           ),
 
@@ -104,19 +93,16 @@ class _VerifyLawyersScreenState
                 Navigator.pop(context);
               },
 
-              child: const Text(
-                "Cancel",
-              ),
+              child: const Text("Cancel"),
             ),
 
             ElevatedButton(
               onPressed: () => _runAction(
-                () => _admin.rejectLawyer(lawyerId, reasonController.text.trim()),
+                () =>
+                    _admin.rejectLawyer(lawyerId, reasonController.text.trim()),
               ),
 
-              child: const Text(
-                "Reject",
-              ),
+              child: const Text("Reject"),
             ),
           ],
         );
@@ -128,11 +114,8 @@ class _VerifyLawyersScreenState
   // LAWYER DETAILS SHEET
   // =========================
 
-  void showLawyerDetails(
-    Lawyer lawyer,
-  ) {
-    final status =
-        lawyer.verificationStatus;
+  void showLawyerDetails(Lawyer lawyer) {
+    final status = lawyer.verificationStatus;
 
     showModalBottomSheet(
       context: context,
@@ -141,23 +124,17 @@ class _VerifyLawyersScreenState
 
       backgroundColor: Colors.white,
 
-      shape:
-          const RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.vertical(
-          top: Radius.circular(32),
-        ),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
       ),
 
       builder: (_) {
         return Padding(
-          padding:
-              const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
 
           child: SingleChildScrollView(
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
 
               children: [
                 Center(
@@ -165,82 +142,58 @@ class _VerifyLawyersScreenState
                     width: 60,
                     height: 6,
 
-                    decoration:
-                        BoxDecoration(
+                    decoration: BoxDecoration(
                       color: Colors.grey[300],
 
-                      borderRadius:
-                          BorderRadius
-                              .circular(20),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                   ),
                 ),
 
-                const SizedBox(
-                    height: 24),
+                const SizedBox(height: 24),
 
                 Row(
                   children: [
                     AppAvatar(
-imageUrl: lawyer.profileImage,
-radius: 38,
-backgroundColor: const Color(
-                        0xFFDBEAFE,
+                      imageUrl: lawyer.profileImage,
+                      radius: 38,
+                      backgroundColor: const Color(0xFFDBEAFE),
+                      placeholder: Text(
+                        (lawyer.name)[0].toUpperCase(),
+
+                        style: const TextStyle(
+                          fontSize: 28,
+
+                          fontWeight: FontWeight.bold,
+
+                          color: Color(0xFF1E3A8A),
+                        ),
                       ),
-placeholder: Text(
-                                  (lawyer.name)[0]
-                                      .toUpperCase(),
+                    ),
 
-                                  style:
-                                      const TextStyle(
-                                    fontSize: 28,
-
-                                    fontWeight:
-                                        FontWeight
-                                            .bold,
-
-                                    color: Color(
-                                      0xFF1E3A8A,
-                                    ),
-                                  ),
-                                ),
-),
-
-                    const SizedBox(
-                        width: 18),
+                    const SizedBox(width: 18),
 
                     Expanded(
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment
-                                .start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
 
                         children: [
                           Text(
                             lawyer.name,
 
-                            style:
-                                const TextStyle(
+                            style: const TextStyle(
                               fontSize: 24,
 
-                              fontWeight:
-                                  FontWeight
-                                      .bold,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
 
-                          const SizedBox(
-                              height: 6),
+                          const SizedBox(height: 6),
 
                           Text(
-                            lawyer.email ??
-                                '',
+                            lawyer.email ?? '',
 
-                            style:
-                                TextStyle(
-                              color: Colors
-                                  .grey[700],
-                            ),
+                            style: TextStyle(color: Colors.grey[700]),
                           ),
                         ],
                       ),
@@ -248,8 +201,7 @@ placeholder: Text(
                   ],
                 ),
 
-                const SizedBox(
-                    height: 28),
+                const SizedBox(height: 28),
 
                 buildInfoTile(
                   Icons.gavel_rounded,
@@ -263,11 +215,7 @@ placeholder: Text(
                   lawyer.subSpecialties,
                 ),
 
-                buildInfoTile(
-                  Icons.location_on,
-                  "City",
-                  lawyer.city,
-                ),
+                buildInfoTile(Icons.location_on, "City", lawyer.city),
 
                 buildInfoTile(
                   Icons.account_balance,
@@ -299,131 +247,84 @@ placeholder: Text(
                   status.toUpperCase(),
                 ),
 
-                if (status ==
-                        'rejected' &&
-                    lawyer.rejectionReason !=
-                        null) ...[
-                  const SizedBox(
-                      height: 18),
+                if (status == 'rejected' && lawyer.rejectionReason != null) ...[
+                  const SizedBox(height: 18),
 
                   Container(
                     width: double.infinity,
 
-                    padding:
-                        const EdgeInsets
-                            .all(18),
+                    padding: const EdgeInsets.all(18),
 
-                    decoration:
-                        BoxDecoration(
-                      color: Colors.red
-                          .withValues(alpha: 0.08),
+                    decoration: BoxDecoration(
+                      color: Colors.red.withValues(alpha: 0.08),
 
-                      borderRadius:
-                          BorderRadius
-                              .circular(
-                                  18),
+                      borderRadius: BorderRadius.circular(18),
                     ),
 
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment
-                              .start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
 
                       children: [
                         const Text(
                           "Rejection Reason",
 
                           style: TextStyle(
-                            fontWeight:
-                                FontWeight
-                                    .bold,
+                            fontWeight: FontWeight.bold,
 
                             color: Colors.red,
                           ),
                         ),
 
-                        const SizedBox(
-                            height: 8),
+                        const SizedBox(height: 8),
 
-                        Text(
-                          lawyer.rejectionReason!,
-                        ),
+                        Text(lawyer.rejectionReason!),
                       ],
                     ),
                   ),
                 ],
 
-                const SizedBox(
-                    height: 28),
+                const SizedBox(height: 28),
 
                 Row(
                   children: [
                     Expanded(
-                      child:
-                          ElevatedButton(
-                        style:
-                            ElevatedButton
-                                .styleFrom(
-                          backgroundColor:
-                              Colors.green,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
 
-                          padding:
-                              const EdgeInsets
-                                  .symmetric(
-                            vertical: 16,
-                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
 
-                        onPressed:
-                            () => _runAction(
-                          () => _admin.verifyLawyer(lawyer.id),
-                        ),
+                        onPressed: () =>
+                            _runAction(() => _admin.verifyLawyer(lawyer.id)),
 
-                        child: const Text(
-                          "Verify",
-                        ),
+                        child: const Text("Verify"),
                       ),
                     ),
 
-                    const SizedBox(
-                        width: 14),
+                    const SizedBox(width: 14),
 
                     Expanded(
-                      child:
-                          ElevatedButton(
-                        style:
-                            ElevatedButton
-                                .styleFrom(
-                          backgroundColor:
-                              Colors.red,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.red,
 
-                          padding:
-                              const EdgeInsets
-                                  .symmetric(
-                            vertical: 16,
-                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
 
-                        onPressed:
-                            () async {
-                          Navigator.pop(
-                              context);
+                        onPressed: () async {
+                          Navigator.pop(context);
 
-                          await showRejectDialog(
-                            lawyer.id,
-                          );
+                          await showRejectDialog(lawyer.id);
                         },
 
-                        child: const Text(
-                          "Reject",
-                        ),
+                        child: const Text("Reject"),
                       ),
                     ),
                   ],
                 ),
 
-                const SizedBox(
-                    height: 18),
+                const SizedBox(height: 18),
               ],
             ),
           ),
@@ -436,78 +337,52 @@ placeholder: Text(
   // INFO TILE
   // =========================
 
-  Widget buildInfoTile(
-    IconData icon,
-    String title,
-    String value,
-  ) {
+  Widget buildInfoTile(IconData icon, String title, String value) {
     return Container(
-      margin:
-          const EdgeInsets.only(
-        bottom: 14,
-      ),
+      margin: const EdgeInsets.only(bottom: 14),
 
-      padding:
-          const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
 
       decoration: BoxDecoration(
         color: Colors.grey.shade50,
 
-        borderRadius:
-            BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(18),
       ),
 
       child: Row(
         children: [
           Container(
-            padding:
-                const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(10),
 
             decoration: BoxDecoration(
-              color: AppTheme.primary
-                  .withValues(alpha: 0.1),
+              color: AppTheme.primary.withValues(alpha: 0.1),
 
-              borderRadius:
-                  BorderRadius.circular(
-                      14),
+              borderRadius: BorderRadius.circular(14),
             ),
 
-            child: Icon(
-              icon,
-              color: AppTheme.primary,
-            ),
+            child: Icon(icon, color: AppTheme.primary),
           ),
 
           const SizedBox(width: 14),
 
           Expanded(
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment
-                      .start,
+              crossAxisAlignment: CrossAxisAlignment.start,
 
               children: [
                 Text(
                   title,
 
-                  style: TextStyle(
-                    color:
-                        Colors.grey[600],
-
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: Colors.grey[600], fontSize: 13),
                 ),
 
-                const SizedBox(
-                    height: 4),
+                const SizedBox(height: 4),
 
                 Text(
                   value,
 
-                  style:
-                      const TextStyle(
-                    fontWeight:
-                        FontWeight.bold,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
 
                     fontSize: 15,
                   ),
@@ -523,87 +398,54 @@ placeholder: Text(
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor:
-          const Color(0xFFF4F7FB),
+      backgroundColor: const Color(0xFFF4F7FB),
 
-      appBar: AppBar(
-        title: const Text(
-          "Lawyer Verification",
-        ),
-      ),
+      appBar: AppBar(title: const Text("Lawyer Verification")),
 
-      body:
-          AsyncValueView<List<Lawyer>>(
+      body: AsyncValueView<List<Lawyer>>(
         value: ref.watch(adminLawyersProvider),
 
         onRetry: () => ref.invalidate(adminLawyersProvider),
 
         data: (list) {
           if (list.isEmpty) {
-            return const Center(
-              child: Text(
-                "No lawyers found",
-              ),
-            );
+            return const Center(child: Text("No lawyers found"));
           }
 
           return ListView.builder(
-            padding:
-                const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
 
             itemCount: list.length,
 
-            itemBuilder:
-                (context, index) {
-              final lawyer =
-                  list[index];
+            itemBuilder: (context, index) {
+              final lawyer = list[index];
 
-              final status =
-                  lawyer.verificationStatus;
+              final status = lawyer.verificationStatus;
 
-              final color =
-                  getStatusColor(
-                status,
-              );
+              final color = getStatusColor(status);
 
               return GestureDetector(
                 onTap: () {
-                  showLawyerDetails(
-                    lawyer,
-                  );
+                  showLawyerDetails(lawyer);
                 },
 
                 child: Container(
-                  margin:
-                      const EdgeInsets.only(
-                    bottom: 18,
-                  ),
+                  margin: const EdgeInsets.only(bottom: 18),
 
-                  padding:
-                      const EdgeInsets.all(
-                    18,
-                  ),
+                  padding: const EdgeInsets.all(18),
 
-                  decoration:
-                      BoxDecoration(
+                  decoration: BoxDecoration(
                     color: Colors.white,
 
-                    borderRadius:
-                        BorderRadius.circular(
-                            24),
+                    borderRadius: BorderRadius.circular(24),
 
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black
-                            .withValues(alpha: 0.04),
+                        color: Colors.black.withValues(alpha: 0.04),
 
                         blurRadius: 16,
 
-                        offset:
-                            const Offset(
-                          0,
-                          6,
-                        ),
+                        offset: const Offset(0, 6),
                       ),
                     ],
                   ),
@@ -611,109 +453,77 @@ placeholder: Text(
                   child: Row(
                     children: [
                       AppAvatar(
-imageUrl: lawyer.profileImage,
-radius: 30,
-backgroundColor: color.withValues(alpha: 0.12),
-placeholder: Text(
-                                    (lawyer.name)[0]
-                                        .toUpperCase(),
+                        imageUrl: lawyer.profileImage,
+                        radius: 30,
+                        backgroundColor: color.withValues(alpha: 0.12),
+                        placeholder: Text(
+                          (lawyer.name)[0].toUpperCase(),
 
-                                    style:
-                                        TextStyle(
-                                      color:
-                                          color,
+                          style: TextStyle(
+                            color: color,
 
-                                      fontWeight:
-                                          FontWeight
-                                              .bold,
+                            fontWeight: FontWeight.bold,
 
-                                      fontSize:
-                                          24,
-                                    ),
-                                  ),
-),
+                            fontSize: 24,
+                          ),
+                        ),
+                      ),
 
-                      const SizedBox(
-                          width: 16),
+                      const SizedBox(width: 16),
 
                       Expanded(
                         child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment
-                                  .start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
 
                           children: [
                             Text(
                               lawyer.name,
 
-                              style:
-                                  const TextStyle(
+                              style: const TextStyle(
                                 fontSize: 18,
 
-                                fontWeight:
-                                    FontWeight
-                                        .bold,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
 
-                            const SizedBox(
-                                height: 6),
+                            const SizedBox(height: 6),
 
                             Text(
                               lawyer.specialty,
 
-                              style:
-                                  const TextStyle(
-                                color:
-                                    Colors.grey,
-                              ),
+                              style: const TextStyle(color: Colors.grey),
                             ),
 
-                            const SizedBox(
-                                height: 6),
+                            const SizedBox(height: 6),
 
                             Text(
                               lawyer.courtType,
 
-                              style:
-                                  TextStyle(
-                                color: Colors
-                                        .grey[
-                                    700],
-                              ),
+                              style: TextStyle(color: Colors.grey[700]),
                             ),
                           ],
                         ),
                       ),
 
                       Container(
-                        padding:
-                            const EdgeInsets
-                                .symmetric(
+                        padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 8,
                         ),
 
-                        decoration:
-                            BoxDecoration(
-                          color: color
-                              .withValues(alpha: 0.12),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.12),
 
-                          borderRadius:
-                              BorderRadius.circular(
-                                  14),
+                          borderRadius: BorderRadius.circular(14),
                         ),
 
                         child: Text(
-                          status
-                              .toUpperCase(),
+                          status.toUpperCase(),
 
                           style: TextStyle(
                             color: color,
 
-                            fontWeight:
-                                FontWeight
-                                    .bold,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),

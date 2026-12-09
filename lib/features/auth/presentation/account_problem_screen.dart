@@ -33,7 +33,9 @@ class AccountProblemScreen extends ConsumerWidget {
                 Text(message, textAlign: TextAlign.center),
                 const SizedBox(height: 24),
                 FilledButton(
-                  onPressed: profile.isLoading ? null : () => ref.invalidate(currentProfileProvider),
+                  onPressed: profile.isLoading
+                      ? null
+                      : () => ref.invalidate(currentProfileProvider),
                   child: const Text('Try again'),
                 ),
                 TextButton(

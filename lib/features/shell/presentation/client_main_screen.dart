@@ -14,33 +14,19 @@ import 'package:lawlink/features/chat/presentation/chat_list_screen.dart';
 
 import 'package:lawlink/features/profile/presentation/profile_screen.dart';
 
-class ClientMainScreen
-    extends StatefulWidget {
-
+class ClientMainScreen extends StatefulWidget {
   final int initialIndex;
 
-  const ClientMainScreen({
-
-    super.key,
-
-    this.initialIndex = 0,
-  });
+  const ClientMainScreen({super.key, this.initialIndex = 0});
 
   @override
-  State<ClientMainScreen>
-      createState() =>
-          _ClientMainScreenState();
+  State<ClientMainScreen> createState() => _ClientMainScreenState();
 }
 
-class _ClientMainScreenState
-    extends State<
-        ClientMainScreen> {
-
+class _ClientMainScreenState extends State<ClientMainScreen> {
   late int currentIndex;
 
-  late final List<Widget>
-      screens = [
-
+  late final List<Widget> screens = [
     const HomeScreen(),
 
     const MyAppointmentsScreen(),
@@ -52,11 +38,9 @@ class _ClientMainScreenState
 
   @override
   void initState() {
-
     super.initState();
 
-    currentIndex =
-        widget.initialIndex;
+    currentIndex = widget.initialIndex;
   }
 
   @override
@@ -64,66 +48,37 @@ class _ClientMainScreenState
     super.didUpdateWidget(oldWidget);
     // The URL (/…/:tab) changed, e.g. via the drawer or browser back button.
     if (widget.initialIndex != oldWidget.initialIndex) {
-      currentIndex = widget.initialIndex; // build() always follows didUpdateWidget
+      currentIndex =
+          widget.initialIndex; // build() always follows didUpdateWidget
     }
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-
+  Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF4F7FB),
 
-      backgroundColor:
-          const Color(
-        0xFFF4F7FB,
-      ),
-
-      body: IndexedStack(
-
-        index: currentIndex,
-
-        children: screens,
-      ),
+      body: IndexedStack(index: currentIndex, children: screens),
 
       // =========================
       // BOTTOM NAV
       // =========================
-
-      bottomNavigationBar:
-          Padding(
-
-        padding:
-            const EdgeInsets.all(
-          12,
-        ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.all(12),
 
         child: ClipRRect(
-
-          borderRadius:
-              BorderRadius.circular(
-            24,
-          ),
+          borderRadius: BorderRadius.circular(24),
 
           child: NavigationBar(
-
             height: 72,
 
-            selectedIndex:
-                currentIndex,
+            selectedIndex: currentIndex,
 
-            backgroundColor:
-                Colors.white,
+            backgroundColor: Colors.white,
 
-            indicatorColor:
-                const Color(
-              0xFFDBEAFE,
-            ),
+            indicatorColor: const Color(0xFFDBEAFE),
 
-            labelBehavior:
-                NavigationDestinationLabelBehavior
-                    .alwaysShow,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
 
             onDestinationSelected: (index) {
               setState(() => currentIndex = index);
@@ -132,21 +87,14 @@ class _ClientMainScreenState
             },
 
             destinations: [
-
               // =====================
               // HOME
               // =====================
 
               const NavigationDestination(
+                icon: Icon(Icons.home_outlined),
 
-                icon: Icon(
-                  Icons.home_outlined,
-                ),
-
-                selectedIcon:
-                    Icon(
-                  Icons.home,
-                ),
+                selectedIcon: Icon(Icons.home),
 
                 label: "Home",
               ),
@@ -154,100 +102,59 @@ class _ClientMainScreenState
               // =====================
               // APPOINTMENTS
               // =====================
-
               const NavigationDestination(
+                icon: Icon(Icons.calendar_month_outlined),
 
-                icon: Icon(
-                  Icons.calendar_month_outlined,
-                ),
+                selectedIcon: Icon(Icons.calendar_month),
 
-                selectedIcon:
-                    Icon(
-                  Icons.calendar_month,
-                ),
-
-                label:
-                    "Appointments",
+                label: "Appointments",
               ),
 
               // =====================
               // CHATS
               // =====================
-
               NavigationDestination(
-
-                icon:
-                    Consumer(
-
+                icon: Consumer(
                   builder: (context, ref, _) {
-
                     final unread = ref.watch(unreadMessageCountProvider);
 
                     return Stack(
-
-                      clipBehavior:
-                          Clip.none,
+                      clipBehavior: Clip.none,
 
                       children: [
-
-                        const Icon(
-                          Icons.chat_bubble_outline,
-                        ),
+                        const Icon(Icons.chat_bubble_outline),
 
                         if (unread > 0)
-
                           Positioned(
-
                             right: -6,
 
                             top: -6,
 
-                            child:
-                                Container(
+                            child: Container(
+                              padding: const EdgeInsets.all(5),
 
-                              padding:
-                                  const EdgeInsets.all(
-                                5,
-                              ),
-
-                              constraints:
-                                  const BoxConstraints(
-
+                              constraints: const BoxConstraints(
                                 minWidth: 20,
 
                                 minHeight: 20,
                               ),
 
-                              decoration:
-                                  const BoxDecoration(
+                              decoration: const BoxDecoration(
+                                color: Colors.red,
 
-                                color:
-                                    Colors.red,
-
-                                shape:
-                                    BoxShape.circle,
+                                shape: BoxShape.circle,
                               ),
 
                               child: Center(
-
                                 child: Text(
+                                  unread > 99 ? '99+' : unread.toString(),
 
-                                  unread > 99
-                                      ? '99+'
-                                      : unread
-                                          .toString(),
+                                  style: const TextStyle(
+                                    color: Colors.white,
 
-                                  style:
-                                      const TextStyle(
+                                    fontSize: 10,
 
-                                    color:
-                                        Colors.white,
-
-                                    fontSize:
-                                        10,
-
-                                    fontWeight:
-                                        FontWeight.bold,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ),
@@ -258,78 +165,47 @@ class _ClientMainScreenState
                   },
                 ),
 
-                selectedIcon:
-                    Consumer(
-
+                selectedIcon: Consumer(
                   builder: (context, ref, _) {
-
                     final unread = ref.watch(unreadMessageCountProvider);
 
                     return Stack(
-
-                      clipBehavior:
-                          Clip.none,
+                      clipBehavior: Clip.none,
 
                       children: [
-
-                        const Icon(
-                          Icons.chat,
-                        ),
+                        const Icon(Icons.chat),
 
                         if (unread > 0)
-
                           Positioned(
-
                             right: -6,
 
                             top: -6,
 
-                            child:
-                                Container(
+                            child: Container(
+                              padding: const EdgeInsets.all(5),
 
-                              padding:
-                                  const EdgeInsets.all(
-                                5,
-                              ),
-
-                              constraints:
-                                  const BoxConstraints(
-
+                              constraints: const BoxConstraints(
                                 minWidth: 20,
 
                                 minHeight: 20,
                               ),
 
-                              decoration:
-                                  const BoxDecoration(
+                              decoration: const BoxDecoration(
+                                color: Colors.red,
 
-                                color:
-                                    Colors.red,
-
-                                shape:
-                                    BoxShape.circle,
+                                shape: BoxShape.circle,
                               ),
 
                               child: Center(
-
                                 child: Text(
+                                  unread > 99 ? '99+' : unread.toString(),
 
-                                  unread > 99
-                                      ? '99+'
-                                      : unread
-                                          .toString(),
+                                  style: const TextStyle(
+                                    color: Colors.white,
 
-                                  style:
-                                      const TextStyle(
+                                    fontSize: 10,
 
-                                    color:
-                                        Colors.white,
-
-                                    fontSize:
-                                        10,
-
-                                    fontWeight:
-                                        FontWeight.bold,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ),
@@ -346,17 +222,10 @@ class _ClientMainScreenState
               // =====================
               // PROFILE
               // =====================
-
               const NavigationDestination(
+                icon: Icon(Icons.person_outline),
 
-                icon: Icon(
-                  Icons.person_outline,
-                ),
-
-                selectedIcon:
-                    Icon(
-                  Icons.person,
-                ),
+                selectedIcon: Icon(Icons.person),
 
                 label: "Profile",
               ),

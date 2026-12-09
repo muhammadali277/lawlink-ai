@@ -7,10 +7,37 @@ export class HttpError extends Error {
   }
 }
 
-const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
-  .split(",")
-  .map((o) => o.trim())
-  .filter(Boolean);
+/**
+ * Turns one ALLOWED_ORIGINS entry into a matcher. Entries are exact origins
+ * (`https://lawlink.netlify.app`) or contain `*`, which matches one run of
+ * lowercase letters and digits with single hyphens (`42`, `pr-42`) — enough
+ * for Netlify deploy previews (`https://deploy-preview-*--lawlink.netlify.app`)
+ * but never a dot, slash, port or `--`, so `*` cannot reach another domain or
+ * another Netlify site.
+ */
+export function originMatcher(entry: string): (origin: string) => boolean {
+  if (!entry.includes("*")) return (origin) => origin === entry;
+  const escaped = entry.split("*").map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const pattern = new RegExp(`^${escaped.join("[a-z0-9]+(?:-[a-z0-9]+)*")}$`);
+  return (origin) => pattern.test(origin);
+}
+
+export function parseAllowedOrigins(value: string | undefined): Array<(origin: string) => boolean> {
+  return (value ?? "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean)
+    .map(originMatcher);
+}
+
+const allowedOrigins = parseAllowedOrigins(Deno.env.get("ALLOWED_ORIGINS"));
+
+export function isAllowedOrigin(
+  origin: string,
+  matchers: Array<(origin: string) => boolean> = allowedOrigins,
+): boolean {
+  return matchers.some((matches) => matches(origin));
+}
 
 /**
  * CORS headers with an explicit origin allow-list (ALLOWED_ORIGINS secret).
@@ -25,7 +52,7 @@ export function corsHeaders(req: Request): Record<string, string> {
     "Vary": "Origin",
   };
   const origin = req.headers.get("Origin");
-  if (origin && allowedOrigins.includes(origin)) {
+  if (origin && isAllowedOrigin(origin)) {
     headers["Access-Control-Allow-Origin"] = origin;
   }
   return headers;

@@ -13,8 +13,9 @@ class Env {
 
   static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 
-  static const String supabasePublishableKey =
-      String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  static const String supabasePublishableKey = String.fromEnvironment(
+    'SUPABASE_PUBLISHABLE_KEY',
+  );
 
   /// Web-push certificate public key (Firebase console → Project settings →
   /// Cloud Messaging → Web configuration). Only used on web.
@@ -22,7 +23,7 @@ class Env {
 
   /// Names of required values that were not provided at build time.
   static List<String> get missing => [
-        if (supabaseUrl.isEmpty) 'SUPABASE_URL',
-        if (supabasePublishableKey.isEmpty) 'SUPABASE_PUBLISHABLE_KEY',
-      ];
+    if (supabaseUrl.isEmpty) 'SUPABASE_URL',
+    if (supabasePublishableKey.isEmpty) 'SUPABASE_PUBLISHABLE_KEY',
+  ];
 }

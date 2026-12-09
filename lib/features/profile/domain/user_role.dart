@@ -5,8 +5,8 @@ enum UserRole {
   admin;
 
   static UserRole fromString(String? value) => switch (value) {
-        'lawyer' => UserRole.lawyer,
-        'admin' => UserRole.admin,
-        _ => UserRole.client,
-      };
+    'lawyer' => UserRole.lawyer,
+    'admin' => UserRole.admin,
+    _ => UserRole.client,
+  };
 }

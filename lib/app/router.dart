@@ -57,7 +57,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
 
       // ---- Lawyer (specific paths before the :tab catch-all) -----------------
-      GoRoute(path: AppRoutes.lawyerSlots, builder: (_, __) => const ManageSlotsScreen()),
+      GoRoute(
+        path: AppRoutes.lawyerSlots,
+        builder: (_, __) => const ManageSlotsScreen(),
+      ),
       GoRoute(
         path: AppRoutes.lawyerShell,
         redirect: (_, __) => AppRoutes.lawyer(LawyerTab.dashboard),
@@ -73,7 +76,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
 
       // ---- Admin ------------------------------------------------------------
-      GoRoute(path: AppRoutes.admin, builder: (_, __) => const AdminDashboard()),
+      GoRoute(
+        path: AppRoutes.admin,
+        builder: (_, __) => const AdminDashboard(),
+      ),
       GoRoute(
         path: AppRoutes.adminVerifyLawyers,
         builder: (_, __) => const VerifyLawyersScreen(),
@@ -113,12 +119,16 @@ String? _guard(Ref ref, GoRouterState state) {
   // 3. Profile failed to load or is missing → explain instead of spinning.
   final user = profile.value;
   if (profile.hasError || user == null) {
-    return location == AppRoutes.accountProblem ? null : AppRoutes.accountProblem;
+    return location == AppRoutes.accountProblem
+        ? null
+        : AppRoutes.accountProblem;
   }
 
   // 4. Signed in and ready → leave auth/transitional pages, enforce role.
   final home = AppRoutes.homeFor(user.role);
-  if (isPublic || location == AppRoutes.splash || location == AppRoutes.accountProblem) {
+  if (isPublic ||
+      location == AppRoutes.splash ||
+      location == AppRoutes.accountProblem) {
     return home;
   }
   if (!AppRoutes.isAllowed(location, user.role)) return home;

@@ -28,7 +28,7 @@ Pick the identifiers **before** creating Firebase apps. They are hard to change 
 ---
 
 ## 3. Supabase
-## Osmanbey@27 sb_publishable__1835JG18g65py8DP_1ZCA_YR0WHDh6 https://jepvgzfxgxjrhttnbaws.supabase.co
+
 1. Create a new project at https://supabase.com/dashboard. Choose the region closest to your users.
 2. **Project Settings → API Keys.** Copy the **Project URL** and the **Publishable key** (or legacy `anon` key). Never copy the secret / service-role key into the app.
 3. Link the CLI:
@@ -57,7 +57,7 @@ Pick the identifiers **before** creating Firebase apps. They are hard to change 
 
 ---
 
-## 5. Firebase (push notifications) linklaw-72a38 BGU-KLDnbKRQYHn_fR4jrs_mWOuhAxiy9YYkNIgDcJQhL9YV_KyQVHDMqiaWrR8Z-Jhxus-ABopOPPV513SQW98
+## 5. Firebase (push notifications)
 
 1. Create a new Firebase project (Google Analytics is optional).
 2. Register the apps and regenerate the config files (this overwrites `lib/firebase_options.dart`, `android/app/google-services.json` and `firebase.json`):
@@ -93,7 +93,7 @@ flutter run -d chrome --web-port 3000 --dart-define-from-file=env/dev.json   # w
 ## 7. Netlify (web hosting)
 
 1. New site → *Import from Git* → choose the GitHub repo. The build settings come from `netlify.toml`.
-2. Site settings → Environment variables: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `FCM_VAPID_KEY`. Optionally pin `FLUTTER_VERSION` (e.g. `3.38.3`).
+2. Site settings → Environment variables: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `FCM_VAPID_KEY`, and `FLUTTER_VERSION` (e.g. `3.38.3`). Use the same Flutter version as `ci.yml`, and include the *Deploy Previews* context (see [`docs/CI.md`](CI.md)).
 3. After the first deploy, add the site URL to:
    - Supabase Auth → Site URL / redirect URLs
    - the `ALLOWED_ORIGINS` and `APP_URL` function secrets
@@ -126,4 +126,10 @@ Add the keystore's SHA-1/SHA-256 fingerprints (`keytool -list -v -keystore …`)
 
 - Enable **Secret scanning** and **Push protection** (Settings → Code security).
 - Enable **Dependabot alerts**.
-- Protect `main`: require PRs, and require CI to pass once Phase 5 adds it.
+- Protect `main` with a ruleset that requires PRs and the four CI checks. See [`docs/CI.md`](CI.md) for the exact steps.
+
+---
+
+## 10. CI/CD
+
+CI runs on every PR and push to `main`: format, analyze, tests and coverage, database migrations with pgTAP, edge-function checks, and a web build. Branch protection and Netlify deploy previews are set up as described in [`docs/CI.md`](CI.md).

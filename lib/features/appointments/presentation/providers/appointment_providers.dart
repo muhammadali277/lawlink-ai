@@ -10,14 +10,18 @@ import 'package:lawlink/features/auth/presentation/providers/session_providers.d
 final clientAppointmentsProvider = StreamProvider<List<Appointment>>((ref) {
   final userId = ref.watch(currentUserIdProvider);
   if (userId == null) return Stream.value(const []);
-  return ref.watch(appointmentRepositoryProvider).watchClientAppointments(userId);
+  return ref
+      .watch(appointmentRepositoryProvider)
+      .watchClientAppointments(userId);
 });
 
 /// Signed-in lawyer's appointments (realtime, most recently created first).
 final lawyerAppointmentsProvider = StreamProvider<List<Appointment>>((ref) {
   final userId = ref.watch(currentUserIdProvider);
   if (userId == null) return Stream.value(const []);
-  return ref.watch(appointmentRepositoryProvider).watchLawyerAppointments(userId);
+  return ref
+      .watch(appointmentRepositoryProvider)
+      .watchLawyerAppointments(userId);
 });
 
 /// Signed-in lawyer's slots, annotated with who booked them.
@@ -30,13 +34,15 @@ final mySlotsProvider = StreamProvider<List<LawyerSlot>>((ref) {
 /// Status counts of the signed-in lawyer's appointments. Computed once per
 /// data change instead of on every rebuild of every widget that shows them.
 final lawyerAppointmentCountsProvider = Provider<AppointmentCounts>((ref) {
-  final list = ref.watch(lawyerAppointmentsProvider).value ?? const <Appointment>[];
+  final list =
+      ref.watch(lawyerAppointmentsProvider).value ?? const <Appointment>[];
   return AppointmentCounts.of(list);
 });
 
 /// The lawyer's approved appointments happening today (dashboard agenda).
 final todayApprovedAppointmentsProvider = Provider<List<Appointment>>((ref) {
-  final list = ref.watch(lawyerAppointmentsProvider).value ?? const <Appointment>[];
+  final list =
+      ref.watch(lawyerAppointmentsProvider).value ?? const <Appointment>[];
   final today = DateTime.now();
   return [
     for (final a in list)
