@@ -27,7 +27,7 @@ concurrency:
 
 env:
   FLUTTER_CHANNEL: stable
-  FLUTTER_VERSION: ""
+  FLUTTER_VERSION: "3.50.1"
 
 jobs:
   flutter:
@@ -44,7 +44,7 @@ jobs:
           cache: true
 
       - name: Flutter version
-        run: flutter 3.50.1
+        run: flutter
 
       - name: Install dependencies (must match pubspec.lock)
         run: flutter pub get --enforce-lockfile
