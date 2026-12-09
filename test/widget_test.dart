@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:lawlink/config/env.dart';
+import 'package:lawlink/core/config/env.dart';
 
 // Real widget/integration tests arrive in Phase 5. This placeholder replaces
 // the default counter test (which did not match this app and always failed).
