@@ -7,6 +7,7 @@ import 'package:lawlink/features/admin/presentation/providers/admin_providers.da
 import 'package:lawlink/features/lawyers/domain/lawyer.dart';
 import 'package:lawlink/shared/widgets/async_value_view.dart';
 import 'package:lawlink/core/theme/app_theme.dart';
+import 'package:lawlink/shared/widgets/app_avatar.dart';
 
 class VerifyLawyersScreen
     extends ConsumerStatefulWidget {
@@ -180,26 +181,13 @@ class _VerifyLawyersScreenState
 
                 Row(
                   children: [
-                    CircleAvatar(
-                      radius: 38,
-
-                      backgroundColor:
-                          const Color(
+                    AppAvatar(
+imageUrl: lawyer.profileImage,
+radius: 38,
+backgroundColor: const Color(
                         0xFFDBEAFE,
                       ),
-
-                      backgroundImage:
-                          lawyer.profileImage !=
-                                  null
-                              ? NetworkImage(
-                                  lawyer.profileImage!,
-                                )
-                              : null,
-
-                      child:
-                          lawyer.profileImage ==
-                                  null
-                              ? Text(
+placeholder: Text(
                                   (lawyer.name)[0]
                                       .toUpperCase(),
 
@@ -215,9 +203,8 @@ class _VerifyLawyersScreenState
                                       0xFF1E3A8A,
                                     ),
                                   ),
-                                )
-                              : null,
-                    ),
+                                ),
+),
 
                     const SizedBox(
                         width: 18),
@@ -623,24 +610,11 @@ class _VerifyLawyersScreenState
 
                   child: Row(
                     children: [
-                      CircleAvatar(
-                        radius: 30,
-
-                        backgroundColor:
-                            color.withValues(alpha: 0.12),
-
-                        backgroundImage:
-                            lawyer.profileImage !=
-                                    null
-                                ? NetworkImage(
-                                  lawyer.profileImage!,
-                                  )
-                                : null,
-
-                        child:
-                            lawyer.profileImage ==
-                                    null
-                                ? Text(
+                      AppAvatar(
+imageUrl: lawyer.profileImage,
+radius: 30,
+backgroundColor: color.withValues(alpha: 0.12),
+placeholder: Text(
                                     (lawyer.name)[0]
                                         .toUpperCase(),
 
@@ -656,9 +630,8 @@ class _VerifyLawyersScreenState
                                       fontSize:
                                           24,
                                     ),
-                                  )
-                                : null,
-                      ),
+                                  ),
+),
 
                       const SizedBox(
                           width: 16),

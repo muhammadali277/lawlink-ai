@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:lawlink/core/errors/app_exception.dart';
 import 'package:lawlink/core/logging/app_logger.dart';
+import 'package:lawlink/core/supabase/realtime_changes.dart';
 import 'package:lawlink/core/supabase/supabase_providers.dart';
 import 'package:lawlink/features/chat/domain/chat_message.dart';
 import 'package:lawlink/features/chat/domain/conversation_summary.dart';
@@ -18,6 +19,9 @@ final chatRepositoryProvider = Provider<ChatRepository>(
 );
 
 const _log = AppLogger('ChatRepository');
+
+/// Messages per page in a chat thread.
+const int kMessagePageSize = 30;
 
 /// 1:1 client ↔ lawyer messaging.
 class ChatRepository {
@@ -63,11 +67,13 @@ class ChatRepository {
         return rows.map(ConversationSummary.fromMap).toList();
       });
 
-  /// Live chat list. Re-queries the view (debounced) whenever a conversation
-  /// changes or a message addressed to [myId] arrives / is marked seen.
+  /// Live chat list. Re-queries the view (debounced) when a conversation
+  /// changes or a message addressed to [myId] is inserted / marked seen.
+  /// Uses change-only realtime channels, so no table snapshots are
+  /// downloaded on each event.
   Stream<List<ConversationSummary>> watchConversationSummaries(String myId) {
     late final StreamController<List<ConversationSummary>> controller;
-    final subscriptions = <StreamSubscription<dynamic>>[];
+    RealtimeChannel? channel;
     Timer? debounce;
 
     Future<void> refresh() async {
@@ -79,34 +85,41 @@ class ChatRepository {
       }
     }
 
-    void scheduleRefresh([Object? _]) {
+    void scheduleRefresh(PostgresChangePayload _) {
       debounce?.cancel();
       debounce = Timer(const Duration(milliseconds: 150), refresh);
     }
 
-    void onError(Object e, StackTrace st) {
-      if (!controller.isClosed) controller.addError(AppException.from(e, st), st);
-    }
-
     controller = StreamController<List<ConversationSummary>>(
       onListen: () {
-        subscriptions
-          ..add(_client
-              .from('conversations')
-              .stream(primaryKey: ['id'])
-              .listen(scheduleRefresh, onError: onError))
-          ..add(_client
-              .from('messages')
-              .stream(primaryKey: ['id'])
-              .eq('receiver_id', myId)
-              .listen(scheduleRefresh, onError: onError));
+        refresh(); // initial load
+        channel = _client
+            .channel('conversation-summaries:$myId:${DateTime.now().microsecondsSinceEpoch}')
+            .onPostgresChanges(
+              event: PostgresChangeEvent.all,
+              schema: 'public',
+              table: 'conversations',
+              callback: scheduleRefresh,
+            )
+            .onPostgresChanges(
+              event: PostgresChangeEvent.all,
+              schema: 'public',
+              table: 'messages',
+              filter: PostgresChangeFilter(
+                type: PostgresChangeFilterType.eq,
+                column: 'receiver_id',
+                value: myId,
+              ),
+              callback: scheduleRefresh,
+            )
+            .subscribe();
       },
       onCancel: () async {
         debounce?.cancel();
-        for (final s in subscriptions) {
-          await s.cancel();
-        }
-        subscriptions.clear();
+        final c = channel;
+        channel = null;
+        if (c != null) await _client.removeChannel(c);
+        await controller.close();
       },
     );
     return controller.stream;
@@ -116,22 +129,31 @@ class ChatRepository {
   // Messages
   // ---------------------------------------------------------------------------
 
-  /// Realtime messages of a conversation, oldest first.
-  Stream<List<ChatMessage>> watchMessages(String conversationId) => _client
-      .from('messages')
-      .stream(primaryKey: ['id'])
-      .eq('conversation_id', conversationId)
-      .order('created_at', ascending: true)
-      .map((rows) => rows.map(ChatMessage.fromMap).toList())
-      .handleError((Object e, StackTrace st) => throw AppException.from(e, st));
+  /// One page of messages, returned oldest → newest for display. Pass the
+  /// `createdAt` of the oldest message already loaded as [before] to get the
+  /// page before it (keyset pagination).
+  Future<List<ChatMessage>> fetchMessagesPage(
+    String conversationId, {
+    DateTime? before,
+    int limit = kMessagePageSize,
+  }) =>
+      _guard(() async {
+        var query = _client.from('messages').select().eq('conversation_id', conversationId);
+        if (before != null) {
+          query = query.lt('created_at', before.toUtc().toIso8601String());
+        }
+        final rows = await query.order('created_at', ascending: false).limit(limit);
+        return rows.map(ChatMessage.fromMap).toList().reversed.toList();
+      });
 
-  /// Total unread messages addressed to [myId] (badge on the Chats tab).
-  Stream<int> watchUnreadCount(String myId) => _client
-      .from('messages')
-      .stream(primaryKey: ['id'])
-      .eq('receiver_id', myId)
-      .map((rows) => rows.where((m) => m['is_seen'] == false).length)
-      .handleError((Object e, StackTrace st) => throw AppException.from(e, st));
+  /// New / updated messages of a conversation as they happen.
+  Stream<RowChange<ChatMessage>> watchMessageChanges(String conversationId) => watchRowChanges(
+        _client,
+        table: 'messages',
+        column: 'conversation_id',
+        value: conversationId,
+        fromMap: ChatMessage.fromMap,
+      );
 
   /// Sends a message. The conversation preview is updated by a DB trigger and
   /// the push notification is sent server-side.

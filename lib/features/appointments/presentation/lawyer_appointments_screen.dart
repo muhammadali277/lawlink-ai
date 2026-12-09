@@ -54,6 +54,8 @@ class _LawyerAppointmentsScreenState
     BuildContext context,
   ) {
 
+    final counts = ref.watch(lawyerAppointmentCountsProvider);
+
     return DashboardScaffold(
 
       title: 'Appointments',
@@ -77,32 +79,9 @@ class _LawyerAppointmentsScreenState
           // OVERVIEW COUNTS
           // =====================
 
-          final totalPending =
-              appointments
-                  .where(
-                    (e) =>
-                        e.status ==
-                        AppointmentStatus.pending,
-                  )
-                  .length;
-
-          final totalApproved =
-              appointments
-                  .where(
-                    (e) =>
-                        e.status ==
-                        AppointmentStatus.approved,
-                  )
-                  .length;
-
-          final totalRejected =
-              appointments
-                  .where(
-                    (e) =>
-                        e.status ==
-                        AppointmentStatus.rejected,
-                  )
-                  .length;
+          final totalPending = counts.pending;
+          final totalApproved = counts.approved;
+          final totalRejected = counts.rejected;
 
           // =====================
           // FILTERS

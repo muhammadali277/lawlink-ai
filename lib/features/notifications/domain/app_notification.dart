@@ -1,3 +1,5 @@
+import 'package:lawlink/core/utils/json_parsing.dart';
+
 class AppNotification {
 
   final String id;
@@ -51,10 +53,7 @@ class AppNotification {
       relatedId:
           map['related_id'],
 
-      createdAt:
-          DateTime.parse(
-        map['created_at'],
-      ),
+      createdAt: parseDateTimeOr(map['created_at']),
     );
   }
 }

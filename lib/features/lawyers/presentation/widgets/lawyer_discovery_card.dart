@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:lawlink/features/lawyers/domain/lawyer.dart';
+import 'package:lawlink/shared/widgets/app_avatar.dart';
 
 class LawyerDiscoveryCard
     extends StatelessWidget {
@@ -84,26 +85,12 @@ class LawyerDiscoveryCard
 
               children: [
 
-                CircleAvatar(
-
-                  radius: 34,
-
-                  backgroundColor:
-                      Colors.grey
+                AppAvatar(
+imageUrl: lawyer.profileImage,
+radius: 34,
+backgroundColor: Colors.grey
                           .shade200,
-
-                  backgroundImage:
-                      lawyer.profileImage !=
-                              null
-                          ? NetworkImage(
-                              lawyer.profileImage!,
-                            )
-                          : null,
-
-                  child:
-                      lawyer.profileImage ==
-                              null
-                          ? Text(
+placeholder: Text(
 
                               lawyer.name[0]
                                   .toUpperCase(),
@@ -122,9 +109,8 @@ class LawyerDiscoveryCard
                                   0xFF1E3A8A,
                                 ),
                               ),
-                            )
-                          : null,
-                ),
+                            ),
+),
 
                 if (lawyer
                         .verificationStatus ==

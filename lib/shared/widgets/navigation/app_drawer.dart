@@ -26,7 +26,8 @@ class AppDrawer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(currentProfileProvider).value;
+    // Rebuild only when the profile itself changes, not on loading flags.
+    final profile = ref.watch(currentProfileProvider.select((p) => p.value));
     final data = profile?.toMap();
 
         final name =

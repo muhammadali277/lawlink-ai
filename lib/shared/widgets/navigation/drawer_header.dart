@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lawlink/shared/widgets/app_avatar.dart';
 
 class DrawerHeaderWidget extends StatelessWidget {
   final String name;
@@ -52,24 +53,11 @@ class DrawerHeaderWidget extends StatelessWidget {
 
         children: [
 
-          CircleAvatar(
-
-            radius: 34,
-
-            backgroundColor:
-                Colors.white.withValues(alpha: 0.18),
-
-            backgroundImage:
-                profileImage != null &&
-                        profileImage!.isNotEmpty
-                    ? NetworkImage(profileImage!)
-                    : null,
-
-            child:
-                profileImage == null ||
-                        profileImage!.isEmpty
-
-                    ? Text(
+          AppAvatar(
+imageUrl: profileImage,
+radius: 34,
+backgroundColor: Colors.white.withValues(alpha: 0.18),
+placeholder: Text(
 
                         name.isNotEmpty
                             ? name[0].toUpperCase()
@@ -84,10 +72,8 @@ class DrawerHeaderWidget extends StatelessWidget {
                           fontWeight:
                               FontWeight.bold,
                         ),
-                      )
-
-                    : null,
-          ),
+                      ),
+),
 
           const SizedBox(
             height: 18,

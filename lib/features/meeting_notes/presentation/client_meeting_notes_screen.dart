@@ -8,6 +8,7 @@ import 'package:lawlink/features/appointments/domain/appointment.dart';
 import 'package:lawlink/features/meeting_notes/data/meeting_notes_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lawlink/core/logging/app_logger.dart';
+import 'package:lawlink/shared/widgets/app_avatar.dart';
 
 const _log = AppLogger('ClientMeetingNotesScreen');
 
@@ -67,18 +68,11 @@ class _ClientMeetingNotesScreenState
   }) {
     return Row(
       children: [
-        CircleAvatar(
-          radius: 26,
-          backgroundColor: const Color(0xFFEFF4FF),
-          backgroundImage:
-              imageUrl != null &&
-                      imageUrl.isNotEmpty
-                  ? NetworkImage(imageUrl)
-                  : null,
-          child:
-              imageUrl == null ||
-                      imageUrl.isEmpty
-                  ? Text(
+        AppAvatar(
+imageUrl: imageUrl,
+radius: 26,
+backgroundColor: const Color(0xFFEFF4FF),
+placeholder: Text(
                       name.isNotEmpty
                           ? name[0].toUpperCase()
                           : "?",
@@ -86,9 +80,8 @@ class _ClientMeetingNotesScreenState
                         color: Color(0xFF1E3A8A),
                         fontWeight: FontWeight.bold,
                       ),
-                    )
-                  : null,
-        ),
+                    ),
+),
 
         const SizedBox(width: 14),
 

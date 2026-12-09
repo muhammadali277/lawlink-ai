@@ -21,7 +21,7 @@ class NotificationBadgeIcon
     WidgetRef ref,
   ) {
 
-    final unreadCount = ref.watch(unreadNotificationCountProvider);
+    final unreadCount = ref.watch(unreadNotificationCountProvider).value ?? 0;
 
     return Builder(
 

@@ -9,7 +9,10 @@ import 'package:lawlink/features/chat/data/chat_repository.dart';
 import 'package:lawlink/features/chat/domain/chat_message.dart';
 import 'package:lawlink/features/chat/presentation/providers/chat_providers.dart';
 import 'package:lawlink/features/profile/data/profile_repository.dart';
+import 'package:lawlink/core/pagination/paginated.dart';
+import 'package:lawlink/shared/widgets/app_avatar.dart';
 import 'package:lawlink/shared/widgets/async_value_view.dart';
+import 'package:lawlink/shared/widgets/pagination.dart';
 
 const _log = AppLogger('ChatScreen');
 
@@ -111,6 +114,24 @@ class _ChatScreenState
     }
   }
 
+  /// Prepends the previous page while keeping the visible messages in place
+  /// (content added above would otherwise push them down).
+  Future<void> _loadOlderMessages() async {
+    final id = conversationId;
+    if (id == null) return;
+    final extentBefore =
+        scrollController.hasClients ? scrollController.position.maxScrollExtent : 0.0;
+
+    await ref.read(conversationMessagesProvider(id).notifier).loadOlder();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !scrollController.hasClients) return;
+      final position = scrollController.position;
+      final added = position.maxScrollExtent - extentBefore;
+      if (added > 0) position.jumpTo(position.pixels + added);
+    });
+  }
+
   /// Marks incoming messages as seen after the frame (never during build).
   void _markSeenIfNeeded(List<ChatMessage> messages) {
     final incoming = messages.where((m) => m.receiverId == myId);
@@ -177,7 +198,10 @@ class _ChatScreenState
   // FORMAT TIME
   // =========================
 
-  String formatTime(DateTime time) => DateFormat('hh:mm a').format(time);
+  // Created once, not per message per rebuild.
+  static final _timeFormat = DateFormat('hh:mm a');
+
+  String formatTime(DateTime time) => _timeFormat.format(time);
 
   @override
   void dispose() {
@@ -247,30 +271,13 @@ class _ChatScreenState
                   'chat_${widget.lawyerId}',
 
               child:
-                  CircleAvatar(
-
-                radius: 24,
-
-                backgroundColor:
-                    const Color(
+                  AppAvatar(
+imageUrl: otherUserImage,
+radius: 24,
+backgroundColor: const Color(
                   0xFFDBEAFE,
                 ),
-
-                backgroundImage:
-                    otherUserImage !=
-                            null
-
-                        ? NetworkImage(
-                            otherUserImage!,
-                          )
-
-                        : null,
-
-                child:
-                    otherUserImage ==
-                            null
-
-                        ? const Icon(
+placeholder: const Icon(
 
                             Icons.person,
 
@@ -278,10 +285,8 @@ class _ChatScreenState
                                 Color(
                               0xFF1E3A8A,
                             ),
-                          )
-
-                        : null,
-              ),
+                          ),
+),
             ),
 
             const SizedBox(
@@ -332,11 +337,16 @@ class _ChatScreenState
           Expanded(
 
             child:
-                AsyncValueView<List<ChatMessage>>(
+                AsyncValueView<Paginated<ChatMessage>>(
 
               value: ref.watch(conversationMessagesProvider(conversationId!)),
 
-              data: (messages) {
+              data: (page) {
+
+                final messages = page.items;
+
+                // Row 0 is "load earlier messages" while older pages exist.
+                final headerRows = page.hasMore || page.loadMoreError != null ? 1 : 0;
 
                 _markSeenIfNeeded(messages);
 
@@ -381,7 +391,7 @@ class _ChatScreenState
                   ),
 
                   itemCount:
-                      messages.length,
+                      messages.length + headerRows,
 
                   itemBuilder:
                       (
@@ -389,8 +399,15 @@ class _ChatScreenState
                     index,
                   ) {
 
+                    if (index < headerRows) {
+                      return _LoadEarlierMessages(
+                        page: page,
+                        onPressed: _loadOlderMessages,
+                      );
+                    }
+
                     final msg =
-                        messages[index];
+                        messages[index - headerRows];
 
                     final isMe = msg.senderId == myId;
 
@@ -796,6 +813,28 @@ class _ChatScreenState
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Header row of a chat thread: loads the previous page of messages.
+class _LoadEarlierMessages extends StatelessWidget {
+  const _LoadEarlierMessages({required this.page, required this.onPressed});
+
+  final Paginated<ChatMessage> page;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    if (page.isLoadingMore || page.loadMoreError != null) {
+      return PaginationStatus(page: page, onRetry: onPressed);
+    }
+    return Center(
+      child: TextButton.icon(
+        onPressed: onPressed,
+        icon: const Icon(Icons.history),
+        label: const Text('Load earlier messages'),
       ),
     );
   }

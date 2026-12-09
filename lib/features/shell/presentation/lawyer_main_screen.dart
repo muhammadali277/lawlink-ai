@@ -163,7 +163,7 @@ class _LawyerMainScreenState
 
                   builder: (context, ref, _) {
 
-                    final unread = ref.watch(unreadMessageCountProvider).value ?? 0;
+                    final unread = ref.watch(unreadMessageCountProvider);
 
                     return Stack(
 
@@ -245,7 +245,7 @@ class _LawyerMainScreenState
 
                   builder: (context, ref, _) {
 
-                    final unread = ref.watch(unreadMessageCountProvider).value ?? 0;
+                    final unread = ref.watch(unreadMessageCountProvider);
 
                     return Stack(
 

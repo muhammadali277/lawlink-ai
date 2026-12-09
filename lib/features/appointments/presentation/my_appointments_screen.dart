@@ -9,6 +9,7 @@ import 'package:lawlink/shared/widgets/async_value_view.dart';
 import 'package:lawlink/core/theme/app_theme.dart';
 import 'package:lawlink/features/chat/presentation/chat_screen.dart';
 import 'package:lawlink/features/meeting_notes/presentation/client_meeting_notes_screen.dart';
+import 'package:lawlink/shared/widgets/app_avatar.dart';
 
 class MyAppointmentsScreen
     extends ConsumerStatefulWidget {
@@ -286,37 +287,14 @@ class _MyAppointmentsScreenState
 
                   children: [
 
-                    CircleAvatar(
-
-                      radius: 32,
-
-                      backgroundColor:
-                          AppTheme
+                    AppAvatar(
+imageUrl: appt
+                                      .lawyerImage,
+radius: 32,
+backgroundColor: AppTheme
                               .primary
                               .withValues(alpha: 0.10,),
-
-                      backgroundImage:
-                          appt.lawyerImage !=
-                                      null &&
-                                  appt
-                                      .lawyerImage!
-                                      .isNotEmpty
-
-                              ? NetworkImage(
-                                  appt
-                                      .lawyerImage!,
-                                )
-
-                              : null,
-
-                      child:
-                          appt.lawyerImage ==
-                                      null ||
-                                  appt
-                                      .lawyerImage!
-                                      .isEmpty
-
-                              ? Text(
+placeholder: Text(
 
                                   appt
                                       .lawyerName[0]
@@ -335,10 +313,8 @@ class _MyAppointmentsScreenState
 
                                     fontSize: 22,
                                   ),
-                                )
-
-                              : null,
-                    ),
+                                ),
+),
 
                     const SizedBox(
                       width: 16,

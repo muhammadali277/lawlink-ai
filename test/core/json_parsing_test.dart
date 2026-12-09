@@ -26,4 +26,11 @@ void main() {
     expect(parseDateTimeOr('nope', fallback: fallback), fallback);
     expect(parseDateTimeOr('2026-01-02T03:04:05Z').toUtc(), DateTime.utc(2026, 1, 2, 3, 4, 5));
   });
+
+  test('parseDateTimeOr returns local time for the same instant (any device timezone)', () {
+    final parsed = parseDateTimeOr('2026-12-01T12:10:00Z');
+    expect(parsed.isUtc, isFalse);
+    expect(parsed.isAtSameMomentAs(DateTime.utc(2026, 12, 1, 12, 10)), isTrue);
+    expect(parsed.toUtc(), DateTime.utc(2026, 12, 1, 12, 10));
+  });
 }

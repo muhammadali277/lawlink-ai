@@ -181,7 +181,7 @@ class _ClientMainScreenState
 
                   builder: (context, ref, _) {
 
-                    final unread = ref.watch(unreadMessageCountProvider).value ?? 0;
+                    final unread = ref.watch(unreadMessageCountProvider);
 
                     return Stack(
 
@@ -263,7 +263,7 @@ class _ClientMainScreenState
 
                   builder: (context, ref, _) {
 
-                    final unread = ref.watch(unreadMessageCountProvider).value ?? 0;
+                    final unread = ref.watch(unreadMessageCountProvider);
 
                     return Stack(
 

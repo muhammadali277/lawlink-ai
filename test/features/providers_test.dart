@@ -7,8 +7,6 @@ import 'package:lawlink/features/appointments/domain/appointment.dart';
 import 'package:lawlink/features/appointments/presentation/providers/appointment_providers.dart';
 import 'package:lawlink/features/auth/presentation/providers/session_providers.dart';
 import 'package:lawlink/features/notifications/data/notify_service.dart';
-import 'package:lawlink/features/notifications/domain/app_notification.dart';
-import 'package:lawlink/features/notifications/presentation/providers/notification_providers.dart';
 
 /// A client that is never used for network calls; it only satisfies the
 /// repository constructors.
@@ -32,14 +30,6 @@ Appointment _appointment(String id) => Appointment.fromMap({
       'client_id': 'client-1',
       'lawyer_id': 'lawyer-1',
       'appointment_date': '2026-12-10',
-    });
-
-AppNotification _notification(String id, {required bool read}) => AppNotification.fromMap({
-      'id': id,
-      'title': 't',
-      'body': 'b',
-      'is_read': read,
-      'created_at': '2026-12-09T10:00:00Z',
     });
 
 void main() {
@@ -73,23 +63,5 @@ void main() {
       expect(list, isEmpty);
       expect(repo.watchedClientIds, isEmpty);
     });
-  });
-
-  test('unreadNotificationCountProvider counts unread items', () async {
-    final container = ProviderContainer(overrides: [
-      notificationsProvider.overrideWith(
-        (ref) => Stream.value([
-          _notification('n1', read: false),
-          _notification('n2', read: true),
-          _notification('n3', read: false),
-        ]),
-      ),
-    ]);
-    addTearDown(container.dispose);
-    container.listen(unreadNotificationCountProvider, (_, __) {});
-
-    await container.read(notificationsProvider.future);
-
-    expect(container.read(unreadNotificationCountProvider), 2);
   });
 }

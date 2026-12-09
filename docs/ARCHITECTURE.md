@@ -61,15 +61,38 @@ Detail screens that take objects (lawyer profile, chat thread, meeting notes) ar
 | auth | `AuthRepository` | `authStateChangesProvider`, `currentUserIdProvider`, `currentProfileProvider` | `SignUpRequest` |
 | profile | `ProfileRepository` (profile, avatar upload) | — | `UserProfile`, `UserRole` |
 | appointments | `AppointmentRepository` (book/approve/cancel via RPC), `SlotRepository` | `clientAppointmentsProvider`, `lawyerAppointmentsProvider`, `mySlotsProvider` | `Appointment`, `LawyerSlot` |
-| chat | `ChatRepository` | `conversationSummariesProvider` (one query via the `conversation_summaries` view), `unreadMessageCountProvider`, `conversationMessagesProvider(id)` | `ConversationSummary`, `ChatMessage` |
-| lawyers | `LawyerRepository` (directory, profile, courts) | `verifiedLawyersProvider`, `currentLawyerProvider`, `courtsProvider` | `Lawyer`, `Court` |
-| notifications | `NotificationRepository`, `NotifyService`, `PushNotificationService` | `notificationsProvider`, `unreadNotificationCountProvider` | `AppNotification` |
+| chat | `ChatRepository` | `conversationSummariesProvider` (one query via the `conversation_summaries` view), `unreadMessageCountProvider` (derived), `conversationMessagesProvider(id)` (paginated) | `ConversationSummary`, `ChatMessage` |
+| lawyers | `LawyerRepository` (directory, profile, courts) | `lawyerFiltersProvider`, `lawyerDirectoryProvider` (paginated), `currentLawyerProvider`, `courtsProvider` | `Lawyer`, `Court` |
+| notifications | `NotificationRepository`, `NotifyService`, `PushNotificationService` | `notificationsProvider` (paginated), `unreadNotificationCountProvider` (server count) | `AppNotification` |
 | meeting_notes | `MeetingNotesRepository` | — | `MeetingNote` |
 | admin | `AdminRepository` | `adminLawyersProvider` | uses `Lawyer` |
 
 Screens render providers with `AsyncValueView`, which gives consistent loading, error and retry states. They call repositories only from event handlers (taps, submits), never in `initState` or `build`.
 
-## Migration status (Phase 2)
+## Performance, pagination and caching (Phase 3)
+
+**Pagination.** Lists load in pages and hold a `Paginated<T>` (`lib/core/pagination/paginated.dart`): `items`, `hasMore`, `isLoadingMore`, `loadMoreError`. Notifiers expose `loadMore()` / `loadOlder()` and `refresh()`. A second `loadMore` while one is running is ignored.
+
+| List | Strategy | Page size | UI |
+|---|---|---|---|
+| Notifications | keyset on `created_at` (`.lt(created_at)`) | 20 | pull to refresh + infinite scroll |
+| Chat messages | keyset on `created_at`, newest page first | 30 | "Load earlier messages" header, scroll position kept |
+| Lawyer directory | offset (`.range`), ordered by `name, id`; filters and search run on the server | 20 | pull to refresh + infinite scroll, 350 ms search debounce |
+
+**Realtime.** Paginated lists no longer use `.stream()`, which re-downloads the whole result set on every change. `watchRowChanges` (`lib/core/supabase/realtime_changes.dart`) opens a change-only channel; notifiers merge inserts, updates and deletes into the loaded pages with `mergeById`, so duplicates from the overlap between fetch and subscription are dropped. The channel is removed when the provider is disposed. The chat list listens to `conversations` and to incoming `messages` on one channel and refetches the summary view, debounced by 150 ms.
+
+**Counts.** The notification badge comes from a `count(exact)` head query, refreshed when the loaded notifications change, so it stays correct beyond the first page. The chat badge is summed from the chat list's `unread_count` — no extra subscription.
+
+**Derived providers.** Values that screens used to compute in `build()` are providers: `lawyerAppointmentCountsProvider`, `todayApprovedAppointmentsProvider`, `unreadMessageCountProvider`. Widgets that need one field use `select` (e.g. the drawer) so they rebuild only when that field changes.
+
+**Images.** All avatars go through `AppAvatar`, and other network images through `AppNetworkImage` (`lib/shared/widgets/app_avatar.dart`). Both use `cached_network_image` (disk cache on mobile, browser cache on web), decode at display size (`memCacheWidth/Height`), and show initials or a fallback while loading and on error. A missing or blank URL makes no request.
+
+**Rules added.**
+- No `addPostFrameCallback` or provider writes in `build()`; one-time reactions use `ref.listenManual` in `initState`.
+- `DateFormat` instances are `static final`, not created per row.
+- Search input is debounced before it reaches a provider.
+
+## Migration status
 
 | Area | State |
 |---|---|
@@ -79,4 +102,7 @@ Screens render providers with `AsyncValueView`, which gives consistent loading, 
 | No `Supabase.instance` / `.from()` in `presentation/` or `shared/` | ✅ |
 | Chat list in one query (`conversation_summaries`), no polling | ✅ |
 | Logger, AppException, `withOpacity` → `withValues` | ✅ |
+| Pagination (notifications, chat, lawyers), change-only realtime | ✅ Phase 3 |
+| Image caching (`AppAvatar`, `AppNetworkImage`) | ✅ Phase 3 |
+| Derived providers, no work in `build()` | ✅ Phase 3 |
 | URL routes for detail screens (`/lawyers/:id`, `/chats/:id`, …) | ⏳ Phase 4 |

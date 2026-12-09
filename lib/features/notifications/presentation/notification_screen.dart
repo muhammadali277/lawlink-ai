@@ -6,7 +6,9 @@ import 'package:lawlink/features/auth/presentation/providers/session_providers.d
 import 'package:lawlink/features/notifications/data/notification_repository.dart';
 import 'package:lawlink/features/notifications/domain/app_notification.dart';
 import 'package:lawlink/features/notifications/presentation/providers/notification_providers.dart';
+import 'package:lawlink/core/pagination/paginated.dart';
 import 'package:lawlink/shared/widgets/async_value_view.dart';
+import 'package:lawlink/shared/widgets/pagination.dart';
 
 class NotificationScreen
     extends ConsumerStatefulWidget {
@@ -31,14 +33,34 @@ class _NotificationScreenState
   // MARK ALL AS READ
   // =========================
 
+  bool _markingAllRead = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // React to data changes outside build(): mark everything read once when
+    // the screen opens, and again only if new unread items arrive.
+    ref.listenManual<AsyncValue<Paginated<AppNotification>>>(
+      notificationsProvider,
+      (_, next) {
+        final items = next.value?.items;
+        if (items != null) markAllAsRead(items);
+      },
+      fireImmediately: true,
+    );
+  }
+
   /// One request for all unread notifications (was one per notification).
   Future<void> markAllAsRead(List<AppNotification> notifications) async {
     final userId = ref.read(currentUserIdProvider);
-    if (userId == null || notifications.every((n) => n.isRead)) return;
+    if (_markingAllRead || userId == null || notifications.every((n) => n.isRead)) return;
+    _markingAllRead = true;
     try {
       await _repo.markAllAsRead(userId);
     } catch (_) {
       // Best-effort: the badge simply stays until the next attempt.
+    } finally {
+      _markingAllRead = false;
     }
   }
 
@@ -412,21 +434,16 @@ class _NotificationScreenState
       ),
     ),
 
-      body: AsyncValueView<List<AppNotification>>(
+      body: AsyncValueView<Paginated<AppNotification>>(
 
         value: ref.watch(notificationsProvider),
 
         onRetry: () => ref.invalidate(notificationsProvider),
 
-        data: (notifications) {
+        data: (page) {
 
-          WidgetsBinding.instance
-              .addPostFrameCallback((_) {
-
-            markAllAsRead(
-              notifications,
-            );
-          });
+          final notifications = page.items;
+          final notifier = ref.read(notificationsProvider.notifier);
 
           // =====================
           // EMPTY
@@ -498,23 +515,40 @@ class _NotificationScreenState
           // LIST
           // =====================
 
-          return ListView.builder(
+          return RefreshIndicator(
+
+            onRefresh: notifier.refresh,
+
+            child: LoadMoreScrollListener(
+
+              onLoadMore: notifier.loadMore,
+
+              child: ListView.builder(
+
+            physics: const AlwaysScrollableScrollPhysics(),
 
             padding:
                 const EdgeInsets.all(
               18,
             ),
 
+            // +1 row for the "loading more / retry" footer.
             itemCount:
-                notifications.length,
+                notifications.length + 1,
 
             itemBuilder:
                 (context, index) {
+
+              if (index == notifications.length) {
+                return PaginationStatus(page: page, onRetry: notifier.loadMore);
+              }
 
               return buildCard(
                 notifications[index],
               );
             },
+          ),
+            ),
           );
         },
       ),

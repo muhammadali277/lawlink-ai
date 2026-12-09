@@ -21,6 +21,7 @@ import 'package:lawlink/features/appointments/presentation/lawyer_appointments_s
 import 'package:lawlink/features/notifications/presentation/widgets/notification_badge_icon.dart';
 
 import 'package:lawlink/shared/widgets/navigation/app_drawer.dart';
+import 'package:lawlink/shared/widgets/app_avatar.dart';
 
 class LawyerDashboard extends ConsumerStatefulWidget {
   const LawyerDashboard({super.key});
@@ -314,26 +315,12 @@ class _LawyerDashboardState
                       );
                     },
 
-                    child: CircleAvatar(
-
-                      radius: 24,
-
-                      backgroundColor:
-                          Colors.white
+                    child: AppAvatar(
+imageUrl: profileImage,
+radius: 24,
+backgroundColor: Colors.white
                               .withValues(alpha: 0.18,),
-
-                      backgroundImage:
-                          profileImage !=
-                                  null
-                              ? NetworkImage(
-                                  profileImage,
-                                )
-                              : null,
-
-                      child:
-                          profileImage ==
-                                  null
-                              ? Text(
+placeholder: Text(
 
                                   lawyerName[0]
                                       .toUpperCase(),
@@ -347,9 +334,8 @@ class _LawyerDashboardState
                                     fontWeight:
                                         FontWeight.bold,
                                   ),
-                                )
-                              : null,
-                    ),
+                                ),
+),
                   ),
                 ],
               ),
@@ -617,6 +603,8 @@ class _LawyerDashboardState
 
     final lawyerAsync = ref.watch(currentLawyerProvider);
     final appointmentsAsync = ref.watch(lawyerAppointmentsProvider);
+    final counts = ref.watch(lawyerAppointmentCountsProvider);
+    final todayAppointments = ref.watch(todayApprovedAppointmentsProvider);
 
     return Scaffold(
 
@@ -653,23 +641,9 @@ class _LawyerDashboardState
 
               data: (list) {
 
-                final pendingCount =
-                    list
-                        .where(
-                          (e) =>
-                              e.status ==
-                              AppointmentStatus.pending,
-                        )
-                        .length;
+                final pendingCount = counts.pending;
 
-                final approvedCount =
-                    list
-                        .where(
-                          (e) =>
-                              e.status ==
-                              AppointmentStatus.approved,
-                        )
-                        .length;
+                final approvedCount = counts.approved;
 
                 return SingleChildScrollView(
 
@@ -853,32 +827,7 @@ class _LawyerDashboardState
 
                                   child: Text(
 
-                                    '${list.where((e) {
-
-                                      try {
-
-                                        final appointmentDate =
-                                            DateTime.parse(
-                                          e.appointmentDate,
-                                        ).toLocal();
-
-                                        final today =
-                                            DateTime.now();
-
-                                        return appointmentDate.year ==
-                                                    today.year &&
-                                                appointmentDate.month ==
-                                                    today.month &&
-                                                appointmentDate.day ==
-                                                    today.day &&
-                                                e.status ==
-                              AppointmentStatus.approved;
-
-                                      } catch (e) {
-
-                                        return false;
-                                      }
-                                    }).length} Today',
+                                    '${todayAppointments.length} Today',
 
                                     style:
                                         const TextStyle(
@@ -903,33 +852,7 @@ class _LawyerDashboardState
                             Builder(
                               builder: (context) {
 
-                                final todayAppointments =
-                                    list.where((e) {
-
-                                  try {
-
-                                    final appointmentDate =
-                                        DateTime.parse(
-                                      e.appointmentDate,
-                                    ).toLocal();
-
-                                    final today =
-                                        DateTime.now();
-
-                                    return appointmentDate.year ==
-                                                today.year &&
-                                            appointmentDate.month ==
-                                                today.month &&
-                                            appointmentDate.day ==
-                                                today.day &&
-                                            e.status ==
-                              AppointmentStatus.approved;
-
-                                  } catch (e) {
-
-                                    return false;
-                                  }
-                                }).toList();
+                                // Computed once per data change by todayApprovedAppointmentsProvider.
 
                                 if (todayAppointments
                                     .isEmpty) {
@@ -1124,36 +1047,13 @@ class _LawyerDashboardState
 
                                           children: [
 
-                                            CircleAvatar(
-
-                                              radius: 30,
-
-                                              backgroundColor:
-                                                  const Color(
+                                            AppAvatar(
+imageUrl: clientImage,
+radius: 30,
+backgroundColor: const Color(
                                                 0xFFDBEAFE,
                                               ),
-
-                                              backgroundImage:
-                                                  clientImage !=
-                                                              null &&
-                                                          clientImage
-                                                              .toString()
-                                                              .isNotEmpty
-
-                                                      ? NetworkImage(
-                                                          clientImage,
-                                                        )
-
-                                                      : null,
-
-                                              child:
-                                                  clientImage ==
-                                                              null ||
-                                                          clientImage
-                                                              .toString()
-                                                              .isEmpty
-
-                                                      ? Text(
+placeholder: Text(
 
                                                           clientName[0]
                                                               .toUpperCase(),
@@ -1171,10 +1071,8 @@ class _LawyerDashboardState
 
                                                             fontSize: 22,
                                                           ),
-                                                        )
-
-                                                      : null,
-                                            ),
+                                                        ),
+),
 
                                             const SizedBox(
                                               width: 16,

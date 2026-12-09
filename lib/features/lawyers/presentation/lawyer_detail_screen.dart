@@ -6,6 +6,7 @@ import 'package:lawlink/core/errors/app_exception.dart';
 import 'package:lawlink/features/appointments/data/appointment_repository.dart';
 import 'package:lawlink/features/appointments/domain/lawyer_slot.dart';
 import 'package:lawlink/features/lawyers/domain/lawyer.dart';
+import 'package:lawlink/shared/widgets/app_avatar.dart';
 import 'package:lawlink/features/chat/presentation/chat_screen.dart';
 
 class LawyerDetailScreen
@@ -298,29 +299,12 @@ class _LawyerDetailScreenState
 
                       child: ClipOval(
 
-                        child:
-                            lawyer.profileImage !=
-                                    null
-                                ? Image.network(
-
-                                    lawyer.profileImage!,
-
-                                    fit: BoxFit.cover,
-
-                                    errorBuilder:
-                                        (
-                                      context,
-                                      error,
-                                      stackTrace,
-                                    ) {
-                                      return buildFallbackAvatar(
-                                        lawyer.name,
-                                      );
-                                    },
-                                  )
-                                : buildFallbackAvatar(
-                                    lawyer.name,
-                                  ),
+                        child: AppNetworkImage(
+                          imageUrl: lawyer.profileImage,
+                          width: 118,
+                          height: 118,
+                          fallback: buildFallbackAvatar(lawyer.name),
+                        ),
                       ),
                     ),
 

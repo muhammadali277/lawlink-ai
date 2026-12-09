@@ -4,6 +4,7 @@ import 'package:lawlink/features/appointments/domain/appointment.dart';
 import 'package:lawlink/features/appointments/presentation/widgets/appointment_status_chip.dart';
 import 'package:lawlink/features/appointments/presentation/widgets/appointment_info_row.dart';
 import 'package:lawlink/features/meeting_notes/presentation/meeting_notes_screen.dart';
+import 'package:lawlink/shared/widgets/app_avatar.dart';
 
 class LawyerAppointmentCard
     extends StatelessWidget {
@@ -122,31 +123,16 @@ class LawyerAppointmentCard
             Row(
               children: [
 
-                CircleAvatar(
-
-                  radius: 28,
-
-                  backgroundColor:
-                      Colors.grey
+                AppAvatar(
+imageUrl: clientImage,
+radius: 28,
+backgroundColor: Colors.grey
                           .shade200,
-
-                  backgroundImage:
-                      clientImage !=
-                              null
-                          ? NetworkImage(
-                              clientImage,
-                            )
-                          : null,
-
-                  child:
-                      clientImage ==
-                              null
-                          ? Text(
+placeholder: Text(
                               (appointment.clientName)[0]
                                   .toUpperCase(),
-                            )
-                          : null,
-                ),
+                            ),
+),
 
                 const SizedBox(
                   width: 14,

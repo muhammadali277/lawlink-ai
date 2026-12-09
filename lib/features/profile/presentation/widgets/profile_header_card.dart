@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lawlink/shared/widgets/app_avatar.dart';
 
 class ProfileHeaderCard
     extends StatelessWidget {
@@ -88,27 +89,11 @@ class ProfileHeaderCard
 
             children: [
 
-              CircleAvatar(
-
-                radius: 58,
-
-                backgroundColor:
-                    Colors.white,
-
-                backgroundImage:
-                    imageUrl != null &&
-                            imageUrl!
-                                .isNotEmpty
-                        ? NetworkImage(
-                            imageUrl!,
-                          )
-                        : null,
-
-                child:
-                    imageUrl == null ||
-                            imageUrl!
-                                .isEmpty
-                        ? const Icon(
+              AppAvatar(
+imageUrl: imageUrl,
+radius: 58,
+backgroundColor: Colors.white,
+placeholder: const Icon(
 
                             Icons.person,
 
@@ -117,9 +102,8 @@ class ProfileHeaderCard
                             color: Color(
                               0xFF1E3A8A,
                             ),
-                          )
-                        : null,
-              ),
+                          ),
+),
 
                 if (role.toLowerCase() ==
                 'lawyer')

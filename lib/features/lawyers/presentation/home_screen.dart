@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lawlink/features/lawyers/presentation/providers/lawyer_providers.dart';
+import 'package:lawlink/core/pagination/paginated.dart';
 import 'package:lawlink/shared/widgets/async_value_view.dart';
+import 'package:lawlink/shared/widgets/pagination.dart';
 
 import 'package:lawlink/features/lawyers/domain/lawyer.dart';
 
@@ -38,12 +42,22 @@ class _HomeScreenState
       searchController =
       TextEditingController();
 
-  String selectedCity = 'All';
+  Timer? _searchDebounce;
 
-  String selectedSpecialty =
-      'All';
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    searchController.dispose();
+    super.dispose();
+  }
 
-  String searchQuery = '';
+  /// Server-side search, debounced so typing doesn't fire a query per key.
+  void _onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 350), () {
+      if (mounted) ref.read(lawyerFiltersProvider.notifier).setQuery(value);
+    });
+  }
 
   final cities = [
 
@@ -73,6 +87,10 @@ class _HomeScreenState
   Widget build(
     BuildContext context,
   ) {
+
+    final filters = ref.watch(lawyerFiltersProvider);
+    final directory = ref.watch(lawyerDirectoryProvider);
+    final directoryNotifier = ref.read(lawyerDirectoryProvider.notifier);
 
     return Scaffold(
 
@@ -355,16 +373,7 @@ class _HomeScreenState
                       controller:
                           searchController,
 
-                      onChanged:
-                          (value) {
-
-                        setState(() {
-
-                          searchQuery =
-                              value
-                                  .toLowerCase();
-                        });
-                      },
+                      onChanged: _onSearchChanged,
 
                       decoration:
                           const InputDecoration(
@@ -398,60 +407,32 @@ class _HomeScreenState
             Expanded(
 
               child:
-                  AsyncValueView<List<Lawyer>>(
+                  AsyncValueView<Paginated<Lawyer>>(
 
-                value: ref.watch(verifiedLawyersProvider),
+                value: directory,
 
-                onRetry: () => ref.invalidate(verifiedLawyersProvider),
+                // Keep the list (and the filter chips) on screen while a
+                // filter change reloads; a thin progress bar shows instead.
+                skipLoadingOnReload: true,
 
-                data: (list) {
+                onRetry: () => ref.invalidate(lawyerDirectoryProvider),
 
-                  final filtered =
-                      list.where(
-                    (
-                      lawyer,
-                    ) {
+                data: (page) {
 
-                      final cityMatch =
-                          selectedCity ==
-                                  'All' ||
+                  final filtered = page.items;
 
-                              lawyer.city ==
-                                  selectedCity;
+                  return RefreshIndicator(
 
-                      final specMatch =
-                          selectedSpecialty ==
-                                  'All' ||
+                    onRefresh: directoryNotifier.refresh,
 
-                              lawyer.specialty ==
-                                  selectedSpecialty;
+                    child: LoadMoreScrollListener(
 
-                      final searchMatch =
-                          lawyer.name
-                                  .toLowerCase()
-                                  .contains(
-                                    searchQuery,
-                                  ) ||
+                      onLoadMore: directoryNotifier.loadMore,
 
-                              lawyer.specialty
-                                  .toLowerCase()
-                                  .contains(
-                                    searchQuery,
-                                  ) ||
+                      child: SingleChildScrollView(
 
-                              lawyer.city
-                                  .toLowerCase()
-                                  .contains(
-                                    searchQuery,
-                                  );
+                    physics: const AlwaysScrollableScrollPhysics(),
 
-                      return cityMatch &&
-                          specMatch &&
-                          searchMatch;
-                    },
-                  ).toList();
-
-                  return SingleChildScrollView(
 
                     padding:
                         const EdgeInsets.all(
@@ -490,19 +471,9 @@ class _HomeScreenState
                                   label:
                                       city,
 
-                                  isSelected:
-                                      selectedCity ==
-                                          city,
+                                  isSelected: (filters.city ?? 'All') == city,
 
-                                  onTap:
-                                      () {
-
-                                    setState(() {
-
-                                      selectedCity =
-                                          city;
-                                    });
-                                  },
+                                  onTap: () => ref.read(lawyerFiltersProvider.notifier).setCity(city),
                                 );
                               },
                             ).toList(),
@@ -537,19 +508,9 @@ class _HomeScreenState
                                   label:
                                       specialty,
 
-                                  isSelected:
-                                      selectedSpecialty ==
-                                          specialty,
+                                  isSelected: (filters.specialty ?? 'All') == specialty,
 
-                                  onTap:
-                                      () {
-
-                                    setState(() {
-
-                                      selectedSpecialty =
-                                          specialty;
-                                    });
-                                  },
+                                  onTap: () => ref.read(lawyerFiltersProvider.notifier).setSpecialty(specialty),
                                 );
                               },
                             ).toList(),
@@ -560,13 +521,19 @@ class _HomeScreenState
                           height: 30,
                         ),
 
+                        if (directory.isLoading)
+                          const Padding(
+                            padding: EdgeInsets.only(bottom: 12),
+                            child: LinearProgressIndicator(minHeight: 2),
+                          ),
+
                         ClientSectionHeader(
 
                           title:
                               'Verified Lawyers',
 
                           subtitle:
-                              '${filtered.length} legal experts available',
+                              '${filtered.length}${page.hasMore ? '+' : ''} legal experts available',
                         ),
 
                         const SizedBox(
@@ -682,10 +649,17 @@ class _HomeScreenState
                             ).toList(),
                           ),
 
+                        PaginationStatus(
+                          page: page,
+                          onRetry: directoryNotifier.loadMore,
+                        ),
+
                         const SizedBox(
                           height: 40,
                         ),
                       ],
+                    ),
+                  ),
                     ),
                   );
                 },

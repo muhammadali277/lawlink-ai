@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:lawlink/core/errors/app_exception.dart';
+import 'package:lawlink/core/pagination/paginated.dart';
 import 'package:lawlink/core/supabase/supabase_providers.dart';
 import 'package:lawlink/features/lawyers/domain/court.dart';
 import 'package:lawlink/features/lawyers/domain/lawyer.dart';
+import 'package:lawlink/features/lawyers/domain/lawyer_filters.dart';
 
 final lawyerRepositoryProvider = Provider<LawyerRepository>(
   (ref) => LawyerRepository(ref.watch(supabaseClientProvider)),
@@ -16,13 +18,28 @@ class LawyerRepository {
 
   final SupabaseClient _client;
 
-  /// Directory shown to clients (RLS also restricts clients to verified).
-  Future<List<Lawyer>> fetchVerifiedLawyers() => _guard(() async {
-        final rows = await _client
+  /// One page of the directory shown to clients, filtered server-side.
+  /// Ordered by name then id so offsets are stable between pages.
+  Future<List<Lawyer>> fetchVerifiedLawyersPage({
+    int offset = 0,
+    int limit = kPageSize,
+    LawyerFilters filters = const LawyerFilters(),
+  }) =>
+      _guard(() async {
+        var query = _client
             .from('lawyers')
             .select()
-            .eq('verification_status', VerificationStatus.verified)
-            .order('name');
+            .eq('verification_status', VerificationStatus.verified);
+        if (filters.city != null) query = query.eq('city', filters.city!);
+        if (filters.specialty != null) query = query.eq('specialty', filters.specialty!);
+        final term = filters.searchTerm;
+        if (term != null) {
+          query = query.or('name.ilike.%$term%,specialty.ilike.%$term%,city.ilike.%$term%');
+        }
+        final rows = await query
+            .order('name', ascending: true)
+            .order('id', ascending: true)
+            .range(offset, offset + limit - 1);
         return rows.map(Lawyer.fromMap).toList();
       });
 

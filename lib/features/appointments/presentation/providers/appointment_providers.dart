@@ -26,3 +26,65 @@ final mySlotsProvider = StreamProvider<List<LawyerSlot>>((ref) {
   if (userId == null) return Stream.value(const []);
   return ref.watch(slotRepositoryProvider).watchSlots(userId);
 });
+
+/// Status counts of the signed-in lawyer's appointments. Computed once per
+/// data change instead of on every rebuild of every widget that shows them.
+final lawyerAppointmentCountsProvider = Provider<AppointmentCounts>((ref) {
+  final list = ref.watch(lawyerAppointmentsProvider).value ?? const <Appointment>[];
+  return AppointmentCounts.of(list);
+});
+
+/// The lawyer's approved appointments happening today (dashboard agenda).
+final todayApprovedAppointmentsProvider = Provider<List<Appointment>>((ref) {
+  final list = ref.watch(lawyerAppointmentsProvider).value ?? const <Appointment>[];
+  final today = DateTime.now();
+  return [
+    for (final a in list)
+      if (a.isApproved && a.isOn(today)) a,
+  ];
+});
+
+class AppointmentCounts {
+  const AppointmentCounts({
+    this.total = 0,
+    this.pending = 0,
+    this.approved = 0,
+    this.rejected = 0,
+  });
+
+  factory AppointmentCounts.of(List<Appointment> list) {
+    var pending = 0, approved = 0, rejected = 0;
+    for (final a in list) {
+      switch (a.status) {
+        case AppointmentStatus.pending:
+          pending++;
+        case AppointmentStatus.approved:
+          approved++;
+        case AppointmentStatus.rejected:
+          rejected++;
+      }
+    }
+    return AppointmentCounts(
+      total: list.length,
+      pending: pending,
+      approved: approved,
+      rejected: rejected,
+    );
+  }
+
+  final int total;
+  final int pending;
+  final int approved;
+  final int rejected;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AppointmentCounts &&
+      other.total == total &&
+      other.pending == pending &&
+      other.approved == approved &&
+      other.rejected == rejected;
+
+  @override
+  int get hashCode => Object.hash(total, pending, approved, rejected);
+}

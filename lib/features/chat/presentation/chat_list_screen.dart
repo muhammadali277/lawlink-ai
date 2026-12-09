@@ -8,6 +8,7 @@ import 'package:lawlink/features/chat/domain/conversation_summary.dart';
 import 'package:lawlink/features/chat/presentation/chat_screen.dart';
 import 'package:lawlink/features/chat/presentation/providers/chat_providers.dart';
 import 'package:lawlink/shared/widgets/async_value_view.dart';
+import 'package:lawlink/shared/widgets/app_avatar.dart';
 
 class ChatListScreen
     extends ConsumerStatefulWidget {
@@ -29,7 +30,10 @@ class _ChatListScreenState
   // The list is realtime (conversation_summaries provider), so the old
   // 2-second polling timer that re-created the stream is gone.
 
-  String formatTime(DateTime time) => DateFormat('hh:mm a').format(time);
+  // Created once, not per message per rebuild.
+  static final _timeFormat = DateFormat('hh:mm a');
+
+  String formatTime(DateTime time) => _timeFormat.format(time);
 
   @override
   Widget build(
@@ -342,30 +346,13 @@ class _ChatListScreenState
                               'chat_$otherUserId',
 
                           child:
-                              CircleAvatar(
-
-                            radius: 32,
-
-                            backgroundColor:
-                                const Color(
+                              AppAvatar(
+imageUrl: imageUrl,
+radius: 32,
+backgroundColor: const Color(
                               0xFFDBEAFE,
                             ),
-
-                            backgroundImage:
-                                imageUrl !=
-                                        null
-
-                                    ? NetworkImage(
-                                        imageUrl,
-                                      )
-
-                                    : null,
-
-                            child:
-                                imageUrl ==
-                                        null
-
-                                    ? Text(
+placeholder: Text(
 
                                         name[0]
                                             .toUpperCase(),
@@ -381,10 +368,8 @@ class _ChatListScreenState
 
                                           fontSize: 22,
                                         ),
-                                      )
-
-                                    : null,
-                          ),
+                                      ),
+),
                         ),
 
                         const SizedBox(

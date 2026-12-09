@@ -10,16 +10,22 @@ class AsyncValueView<T> extends StatelessWidget {
     required this.value,
     required this.data,
     this.onRetry,
+    this.skipLoadingOnReload = false,
     super.key,
   });
 
   final AsyncValue<T> value;
+
+  /// Keep showing the previous data while a dependency change reloads the
+  /// provider (e.g. filters), instead of flashing a full-screen spinner.
+  final bool skipLoadingOnReload;
   final Widget Function(T data) data;
   final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     return value.when(
+      skipLoadingOnReload: skipLoadingOnReload,
       data: data,
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => ErrorView(
