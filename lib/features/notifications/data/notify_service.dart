@@ -1,7 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'package:lawlink/core/supabase/supabase_providers.dart';
 import 'package:lawlink/core/logging/app_logger.dart';
 
 const _log = AppLogger('NotifyService');
+
+final notifyServiceProvider = Provider<NotifyService>(
+  (ref) => NotifyService(ref.watch(supabaseClientProvider)),
+);
 
 
 /// Thin client for the `notify` Edge Function.
@@ -14,8 +21,7 @@ const _log = AppLogger('NotifyService');
 /// Every call is best-effort: a notification failure must never make a
 /// booking or a chat message look like it failed.
 class NotifyService {
-  NotifyService({SupabaseClient? client})
-      : _client = client ?? Supabase.instance.client;
+  NotifyService(this._client);
 
   final SupabaseClient _client;
 

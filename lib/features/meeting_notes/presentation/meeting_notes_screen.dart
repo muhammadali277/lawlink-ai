@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:lawlink/features/meeting_notes/domain/meeting_note_model.dart';
-import 'package:lawlink/features/meeting_notes/data/meeting_notes_service.dart';
+import 'package:lawlink/features/meeting_notes/domain/meeting_note.dart';
+import 'package:lawlink/core/errors/app_exception.dart';
+import 'package:lawlink/features/appointments/data/appointment_repository.dart';
+import 'package:lawlink/features/appointments/domain/appointment.dart';
+import 'package:lawlink/features/meeting_notes/data/meeting_notes_repository.dart';
 import 'package:intl/intl.dart';
 import 'package:lawlink/core/logging/app_logger.dart';
 
 const _log = AppLogger('MeetingNotesScreen');
 
-class MeetingNotesScreen extends StatefulWidget {
+class MeetingNotesScreen extends ConsumerStatefulWidget {
   final String appointmentId;
 
   const MeetingNotesScreen({
@@ -17,23 +20,19 @@ class MeetingNotesScreen extends StatefulWidget {
   });
 
   @override
-  State<MeetingNotesScreen> createState() => _MeetingNotesScreenState();
+  ConsumerState<MeetingNotesScreen> createState() => _MeetingNotesScreenState();
 }
 
-class _MeetingNotesScreenState extends State<MeetingNotesScreen> {
+class _MeetingNotesScreenState extends ConsumerState<MeetingNotesScreen> {
   final caseSummaryController = TextEditingController();
   final discussionController = TextEditingController();
   final documentsController = TextEditingController();
   final privateNotesController = TextEditingController();
 
-  final MeetingNotesService meetingNotesService = MeetingNotesService();
-
-  final supabase = Supabase.instance.client;
-
   bool isLoading = true;
   bool isSaving = false;
 
-  Map<String, dynamic>? appointmentData;
+  Appointment? appointmentData;
 
   DateTime? nextHearing;
 
@@ -46,16 +45,14 @@ class _MeetingNotesScreenState extends State<MeetingNotesScreen> {
     Future<void> loadMeetingNotes() async {
       try {
         // Load appointment details
-        appointmentData = await supabase
-            .from('appointments')
-            .select()
-            .eq('id', widget.appointmentId)
-            .single();
+        appointmentData = await ref
+            .read(appointmentRepositoryProvider)
+            .fetchAppointment(widget.appointmentId);
 
         // Load meeting note
-        final note = await meetingNotesService.getMeetingNote(
-          widget.appointmentId,
-        );
+        final note = await ref
+            .read(meetingNotesRepositoryProvider)
+            .fetchNote(widget.appointmentId);
 
         if (note != null) {
           caseSummaryController.text = note.caseSummary ?? '';
@@ -64,7 +61,7 @@ class _MeetingNotesScreenState extends State<MeetingNotesScreen> {
           privateNotesController.text = note.privateNotes ?? '';
           nextHearing = note.nextHearing;
         }
-      } catch (e) {
+      } on AppException catch (e) {
         _log.warning('Load meeting data error', e);
       }
 
@@ -338,16 +335,16 @@ class _MeetingNotesScreenState extends State<MeetingNotesScreen> {
 
                     buildPersonTile(
                       title: "Client",
-                      name: appointmentData?['client_name'] ?? '',
-                      imageUrl: appointmentData?['client_profile_image'],
+                      name: appointmentData?.clientName ?? '',
+                      imageUrl: appointmentData?.clientProfileImage,
                     ),
 
                     const SizedBox(height: 14),
 
                     buildPersonTile(
                       title: "Lawyer",
-                      name: appointmentData?['lawyer_name'] ?? '',
-                      imageUrl: appointmentData?['lawyer_image'],
+                      name: appointmentData?.lawyerName ?? '',
+                      imageUrl: appointmentData?.lawyerImage,
                     ),
 
                     const SizedBox(height: 14),
@@ -355,10 +352,10 @@ class _MeetingNotesScreenState extends State<MeetingNotesScreen> {
                     buildInfoTile(
                       Icons.calendar_today,
                       "Date",
-                      appointmentData?['appointment_date'] != null
+                      appointmentData?.appointmentDate != null
                           ? DateFormat('dd MMM yyyy').format(
                               DateTime.parse(
-                                appointmentData!['appointment_date'],
+                                appointmentData!.appointmentDate,
                               ),
                             )
                           : '',
@@ -369,7 +366,7 @@ class _MeetingNotesScreenState extends State<MeetingNotesScreen> {
                     buildInfoTile(
                       Icons.access_time,
                       "Time",
-                      appointmentData?['slot_time'] ?? '',
+                      appointmentData?.slotTime ?? '',
                     ),
                   ],
                 ),
@@ -518,28 +515,14 @@ class _MeetingNotesScreenState extends State<MeetingNotesScreen> {
                   onPressed: isSaving
                       ? null
                       : () async {
-                    final user =
-                        supabase.auth.currentUser;
-
-                    if (user == null) return;
+                    final appointment = appointmentData;
+                    if (appointment == null) return;
 
                     setState(() {
                       isSaving = true;
                     });
 
                     try {
-                      final appointment =
-                          await supabase
-                              .from(
-                                  'appointments')
-                              .select()
-                              .eq(
-                                'id',
-                                widget
-                                    .appointmentId,
-                              )
-                              .single();
-
                       final note =
                           MeetingNote(
                         id: '',
@@ -547,10 +530,9 @@ class _MeetingNotesScreenState extends State<MeetingNotesScreen> {
                             widget
                                 .appointmentId,
                         lawyerId:
-                            user.id,
+                            appointment.lawyerId,
                         clientId:
-                            appointment[
-                                'client_id'],
+                            appointment.clientId,
                         caseSummary:
                             caseSummaryController
                                 .text
@@ -571,9 +553,9 @@ class _MeetingNotesScreenState extends State<MeetingNotesScreen> {
                                 .trim(),
                       );
 
-                      await meetingNotesService
-                          .saveMeetingNote(
-                              note);
+                      await ref
+                          .read(meetingNotesRepositoryProvider)
+                          .saveNote(note);
 
                       if (!mounted) return;
 
@@ -588,6 +570,11 @@ class _MeetingNotesScreenState extends State<MeetingNotesScreen> {
                             "Meeting notes saved successfully!",
                           ),
                         ),
+                      );
+                    } on AppException catch (e) {
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(e.message)),
                       );
                     } finally {
                       if (mounted) {

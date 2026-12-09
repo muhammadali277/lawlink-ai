@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:lawlink/features/lawyers/domain/lawyer_model.dart';
+import 'package:lawlink/features/lawyers/domain/lawyer.dart';
 
 class LawyerDiscoveryCard
     extends StatelessWidget {

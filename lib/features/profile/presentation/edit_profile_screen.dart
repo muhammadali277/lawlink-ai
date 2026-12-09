@@ -1,27 +1,28 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'package:lawlink/features/profile/data/profile_service.dart';
+import 'package:lawlink/core/errors/app_exception.dart';
+import 'package:lawlink/features/auth/presentation/providers/session_providers.dart';
+import 'package:lawlink/features/profile/data/profile_repository.dart';
 
 class EditProfileScreen
-    extends StatefulWidget {
+    extends ConsumerStatefulWidget {
   const EditProfileScreen({
     super.key,
   });
 
   @override
-  State<EditProfileScreen>
+  ConsumerState<EditProfileScreen>
       createState() =>
           _EditProfileScreenState();
 }
 
 class _EditProfileScreenState
-    extends State<EditProfileScreen> {
-  final ProfileService service =
-      ProfileService();
+    extends ConsumerState<EditProfileScreen> {
+  ProfileRepository get _profiles => ref.read(profileRepositoryProvider);
 
   final nameController =
       TextEditingController();
@@ -44,44 +45,34 @@ class _EditProfileScreenState
   Uint8List? imageBytes;
 
   @override
+  void dispose() {
+    nameController.dispose();
+    phoneController.dispose();
+    addressController.dispose();
+    bioController.dispose();
+    super.dispose();
+  }
+
+  @override
   void initState() {
     super.initState();
 
     loadProfile();
   }
 
+  /// Pre-fills the form from the already-loaded current profile (no extra
+  /// request; the router guarantees it is loaded on this screen).
   Future<void> loadProfile() async {
-    final user =
-        Supabase.instance.client.auth
-            .currentUser;
+    final profile = ref.read(currentProfileProvider).value;
+    if (profile == null) return;
 
-    if (user == null) return;
+    nameController.text = profile.name;
+    phoneController.text = profile.phone ?? '';
+    addressController.text = profile.address ?? '';
+    bioController.text = profile.bio ?? '';
+    imageUrl = profile.profileImage;
 
-    final data =
-        await Supabase.instance.client
-            .from('profiles')
-            .select()
-            .eq('id', user.id)
-            .single();
-
-    nameController.text =
-        data['name'] ?? '';
-
-    phoneController.text =
-        data['phone'] ?? '';
-
-    addressController.text =
-        data['address'] ?? '';
-
-    bioController.text =
-        data['bio'] ?? '';
-
-    imageUrl =
-        data['profile_image'];
-
-    if (mounted) {
-      setState(() {});
-    }
+    if (mounted) setState(() {});
   }
 
   // =========================
@@ -89,8 +80,10 @@ class _EditProfileScreenState
   // =========================
 
   Future<void> pickImage() async {
-    final image =
-        await service.pickImage();
+    final image = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 70,
+    );
 
     if (image != null) {
       final bytes =
@@ -108,52 +101,36 @@ class _EditProfileScreenState
   // =========================
 
   Future<void> saveProfile() async {
-    setState(() {
-      loading = true;
-    });
+    final userId = ref.read(currentUserIdProvider);
+    if (userId == null) return;
 
-    String? uploadedImage =
-        imageUrl;
+    setState(() => loading = true);
 
-    // UPLOAD NEW IMAGE
-    if (selectedImage != null) {
-      uploadedImage =
-          await service
-              .uploadProfileImage(
-        selectedImage!,
-      );
-    }
+    try {
+      var uploadedImage = imageUrl;
+      if (selectedImage != null) {
+        uploadedImage = await _profiles.uploadAvatar(userId: userId, file: selectedImage!);
+      }
 
-    // UPDATE PROFILE
-    await service.updateProfile(
-      name:
-          nameController.text.trim(),
-      phone:
-          phoneController.text.trim(),
-      address:
-          addressController.text
-              .trim(),
-      bio:
-          bioController.text.trim(),
-      profileImage:
-          uploadedImage,
-    );
-
-    if (mounted) {
-      setState(() {
-        loading = false;
-      });
-
-      ScaffoldMessenger.of(context)
-          .showSnackBar(
-        const SnackBar(
-          content: Text(
-            "Profile Updated Successfully",
-          ),
-        ),
+      await _profiles.updateProfile(
+        userId: userId,
+        name: nameController.text.trim(),
+        phone: phoneController.text.trim(),
+        address: addressController.text.trim(),
+        bio: bioController.text.trim(),
+        profileImage: uploadedImage,
       );
 
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profile Updated Successfully')),
+      );
       Navigator.pop(context, true);
+    } on AppException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) setState(() => loading = false);
     }
   }
 

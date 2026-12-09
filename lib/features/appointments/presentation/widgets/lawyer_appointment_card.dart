@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'package:lawlink/features/appointments/domain/appointment.dart';
 import 'package:lawlink/features/appointments/presentation/widgets/appointment_status_chip.dart';
 import 'package:lawlink/features/appointments/presentation/widgets/appointment_info_row.dart';
 import 'package:lawlink/features/meeting_notes/presentation/meeting_notes_screen.dart';
@@ -6,8 +8,7 @@ import 'package:lawlink/features/meeting_notes/presentation/meeting_notes_screen
 class LawyerAppointmentCard
     extends StatelessWidget {
 
-  final Map<String, dynamic>
-      appointment;
+  final Appointment appointment;
 
   final VoidCallback?
       onAccept;
@@ -32,24 +33,16 @@ class LawyerAppointmentCard
   ) {
 
     final clientImage =
-        appointment[
-            'client_profile_image'];
+        appointment.clientProfileImage;
 
     final status =
-        appointment['status'];
+        appointment.status;
 
     final hasNotes =
-        appointment['notes'] !=
-                null &&
-            appointment['notes']
-                .toString()
-                .trim()
-                .isNotEmpty;
+        appointment.hasNotes;
 
     final meetingType =
-        appointment[
-                'meeting_type'] ??
-            'online';
+        appointment.meetingType;
 
     return GestureDetector(
 
@@ -149,8 +142,7 @@ class LawyerAppointmentCard
                       clientImage ==
                               null
                           ? Text(
-                              (appointment['client_name'] ??
-                                      'C')[0]
+                              (appointment.clientName)[0]
                                   .toUpperCase(),
                             )
                           : null,
@@ -172,9 +164,7 @@ class LawyerAppointmentCard
 
                       Text(
 
-                        appointment[
-                                'client_name'] ??
-                            'Client',
+                        appointment.clientName,
 
                         style:
                             const TextStyle(
@@ -193,9 +183,7 @@ class LawyerAppointmentCard
 
                       Text(
 
-                        appointment[
-                                'client_email'] ??
-                            '',
+                        meetingType == 'office' ? 'In-office meeting' : 'Online meeting',
 
                         style: TextStyle(
                           color:
@@ -227,10 +215,7 @@ class LawyerAppointmentCard
                   Icons.calendar_today,
 
               value:
-                  appointment[
-                          'appointment_date']
-                      .toString()
-                      .split('T')[0],
+                  appointment.appointmentDate,
             ),
 
             const SizedBox(
@@ -243,9 +228,7 @@ class LawyerAppointmentCard
                   Icons.access_time,
 
               value:
-                  appointment[
-                          'slot_time'] ??
-                      '',
+                  appointment.slotTime,
             ),
 
             const SizedBox(
@@ -488,12 +471,7 @@ class LawyerAppointmentCard
   ) {
 
     final hasNotes =
-        appointment['notes'] !=
-                null &&
-            appointment['notes']
-                .toString()
-                .trim()
-                .isNotEmpty;
+        appointment.hasNotes;
 
     return Container(
 
@@ -585,9 +563,7 @@ class LawyerAppointmentCard
                   Icons.person,
 
               value:
-                  appointment[
-                          'client_name'] ??
-                      '',
+                  appointment.clientName,
             ),
 
             const SizedBox(
@@ -600,9 +576,7 @@ class LawyerAppointmentCard
                   Icons.email,
 
               value:
-                  appointment[
-                          'client_email'] ??
-                      '',
+                  appointment.meetingType == 'office' ? 'In-office meeting' : 'Online meeting',
             ),
 
             const SizedBox(
@@ -615,10 +589,7 @@ class LawyerAppointmentCard
                   Icons.calendar_today,
 
               value:
-                  appointment[
-                          'appointment_date']
-                      .toString()
-                      .split('T')[0],
+                  appointment.appointmentDate,
             ),
 
             const SizedBox(
@@ -631,9 +602,7 @@ class LawyerAppointmentCard
                   Icons.access_time,
 
               value:
-                  appointment[
-                          'slot_time'] ??
-                      '',
+                  appointment.slotTime,
             ),
 
             if (hasNotes) ...[
@@ -685,7 +654,7 @@ class LawyerAppointmentCard
 
                 child: Text(
 
-                  appointment['notes'],
+                  appointment.notes,
 
                   style:
                       const TextStyle(
@@ -700,7 +669,7 @@ class LawyerAppointmentCard
 
             const SizedBox(height: 30),
 
-            if (appointment['status'] == 'approved') ...[
+            if (appointment.status == 'approved') ...[
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
@@ -721,7 +690,7 @@ class LawyerAppointmentCard
                       context,
                       MaterialPageRoute(
                         builder: (_) => MeetingNotesScreen(
-                          appointmentId: appointment['id'],
+                          appointmentId: appointment.id,
                         ),
                       ),
                     );

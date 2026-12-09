@@ -8,8 +8,8 @@ import 'package:lawlink/app/routes.dart';
 import 'package:lawlink/core/errors/app_exception.dart';
 import 'package:lawlink/features/auth/data/auth_repository.dart';
 import 'package:lawlink/features/auth/domain/sign_up_request.dart';
-import 'package:lawlink/features/lawyers/data/courts_service.dart';
-import 'package:lawlink/features/lawyers/domain/court_model.dart';
+import 'package:lawlink/features/lawyers/data/lawyer_repository.dart';
+import 'package:lawlink/features/lawyers/domain/court.dart';
 
 import 'package:lawlink/features/auth/presentation/widgets/auth_header.dart';
 import 'package:lawlink/features/auth/presentation/widgets/auth_layout.dart';
@@ -42,8 +42,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   // SERVICES
   // =========================
 
-  final CourtsService courtsService = CourtsService();
-
   // =========================
   // FORM
   // =========================
@@ -65,14 +63,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   // PRACTICING COURTS
   // =========================
 
-  List<CourtModel> allCourts = [];
+  List<Court> allCourts = [];
   bool loadingCourts = false;
   String? courtsLoadError;
 
   String? selectedProvince;
   String? selectedCourtCity;
-  CourtModel? courtToAdd;
-  List<CourtModel> selectedCourts = [];
+  Court? courtToAdd;
+  List<Court> selectedCourts = [];
 
   List<String> get _provinces {
     final set = allCourts.map((c) => c.province).toSet().toList();
@@ -91,7 +89,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     return set;
   }
 
-  List<CourtModel> get _courtsForCity {
+  List<Court> get _courtsForCity {
     if (selectedProvince == null || selectedCourtCity == null) return [];
     return allCourts
         .where((c) =>
@@ -108,7 +106,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     });
 
     try {
-      final courts = await courtsService.fetchAllCourts();
+      final courts = await ref.read(lawyerRepositoryProvider).fetchAllCourts();
       if (!mounted) return;
       setState(() {
         allCourts = courts;
@@ -370,7 +368,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                             },
                     ),
                     const SizedBox(height: 22),
-                    _buildDropdown<CourtModel>(
+                    _buildDropdown<Court>(
                       title: 'Court',
                       value: courtToAdd,
                       items: _courtsForCity,
@@ -659,7 +657,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
   // =========================
   // PREMIUM DROPDOWN (generic — used for province/city/specialty
-  // as well as the CourtModel dropdown)
+  // as well as the Court dropdown)
   // =========================
 
   Widget _buildDropdown<T>({

@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
-import 'package:lawlink/features/lawyers/domain/lawyer_model.dart';
-import 'package:lawlink/features/appointments/data/appointment_service.dart';
+
+import 'package:lawlink/core/errors/app_exception.dart';
+import 'package:lawlink/features/appointments/data/appointment_repository.dart';
+import 'package:lawlink/features/appointments/domain/lawyer_slot.dart';
+import 'package:lawlink/features/lawyers/domain/lawyer.dart';
 import 'package:lawlink/features/chat/presentation/chat_screen.dart';
 
 class LawyerDetailScreen
-    extends StatefulWidget {
+    extends ConsumerStatefulWidget {
 
   final Lawyer lawyer;
 
@@ -17,23 +21,21 @@ class LawyerDetailScreen
   });
 
   @override
-  State<LawyerDetailScreen>
+  ConsumerState<LawyerDetailScreen>
       createState() =>
           _LawyerDetailScreenState();
 }
 
 class _LawyerDetailScreenState
-    extends State<
+    extends ConsumerState<
         LawyerDetailScreen> {
 
-  final AppointmentService
-      appointmentService =
-      AppointmentService();
+  AppointmentRepository get _appointments =>
+      ref.read(appointmentRepositoryProvider);
 
   DateTime? selectedDate;
 
-  List<Map<String, dynamic>>
-      availableSlots = [];
+  List<LawyerSlot> availableSlots = [];
 
   bool isLoadingSlots = false;
 
@@ -64,22 +66,29 @@ class _LawyerDetailScreenState
     loadAvailability();
   }
 
+  @override
+  void dispose() {
+    notesController.dispose();
+    super.dispose();
+  }
+
+  void _showError(AppException e) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+  }
+
   // =========================
   // LOAD AVAILABILITY
   // =========================
 
   Future<void> loadAvailability() async {
 
-    final result =
-        await appointmentService
-            .getLawyerAvailabilityDates(
-      widget.lawyer.id,
-    );
-
-    setState(() {
-
-      availabilityDates = result;
-    });
+    try {
+      final result = await _appointments.fetchAvailability(widget.lawyer.id);
+      if (mounted) setState(() => availabilityDates = result);
+    } on AppException catch (e) {
+      _showError(e);
+    }
   }
 
   @override
@@ -834,25 +843,17 @@ class _LawyerDetailScreenState
                                     null;
                               });
 
-                              final slots =
-                                  await appointmentService
-                                      .getAvailableSlots(
-
-                                lawyerId:
-                                    lawyer.id,
-
-                                selectedDate:
-                                    selectedDay,
-                              );
-
-                              setState(() {
-
-                                availableSlots =
-                                    slots;
-
-                                isLoadingSlots =
-                                    false;
-                              });
+                              try {
+                                final slots = await _appointments.fetchAvailableSlots(
+                                  lawyerId: lawyer.id,
+                                  date: selectedDay,
+                                );
+                                if (mounted) setState(() => availableSlots = slots);
+                              } on AppException catch (e) {
+                                _showError(e);
+                              } finally {
+                                if (mounted) setState(() => isLoadingSlots = false);
+                              }
                             },
 
                             calendarBuilders:
@@ -1100,8 +1101,7 @@ class _LawyerDetailScreenState
 
                           final isSelected =
                               selectedSlotId ==
-                                  slot['id']
-                                      .toString();
+                                  slot.id;
 
                           return GestureDetector(
 
@@ -1110,12 +1110,10 @@ class _LawyerDetailScreenState
                               setState(() {
 
                                 selectedSlotId =
-                                    slot['id']
-                                        .toString();
+                                    slot.id;
 
                                 selectedSlotTime =
-                                    slot['slot_time']
-                                        .toString();
+                                    slot.slotTime;
                               });
                             },
 
@@ -1190,7 +1188,7 @@ class _LawyerDetailScreenState
 
                               child: Text(
 
-                                slot['slot_time'],
+                                slot.slotTime,
 
                                 style: TextStyle(
 
@@ -1641,31 +1639,10 @@ class _LawyerDetailScreenState
 
                                                           try {
 
-                                                            await appointmentService
-                                                                .bookSlotAppointment(
-
-                                                              lawyerId:
-                                                                  lawyer.id,
-
-                                                              lawyerName:
-                                                                  lawyer.name,
-
-                                                              slotId:
-                                                                  selectedSlotId!,
-
-                                                              slotTime:
-                                                                  selectedSlotTime!,
-
-                                                              date:
-                                                                  selectedDate!,
-
-                                                              meetingType:
-                                                                  selectedMeetingType,
-
-                                                              notes:
-                                                                  notesController
-                                                                      .text
-                                                                      .trim(),
+                                                            await _appointments.book(
+                                                              slotId: selectedSlotId!,
+                                                              meetingType: selectedMeetingType,
+                                                              notes: notesController.text.trim(),
                                                             );
 
                                                             if (context.mounted) {

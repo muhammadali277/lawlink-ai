@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-
-import 'package:lawlink/features/chat/data/chat_service.dart';
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+
+import 'package:lawlink/core/errors/app_exception.dart';
 import 'package:lawlink/core/logging/app_logger.dart';
+import 'package:lawlink/features/auth/presentation/providers/session_providers.dart';
+import 'package:lawlink/features/chat/data/chat_repository.dart';
+import 'package:lawlink/features/chat/domain/chat_message.dart';
+import 'package:lawlink/features/chat/presentation/providers/chat_providers.dart';
+import 'package:lawlink/features/profile/data/profile_repository.dart';
+import 'package:lawlink/shared/widgets/async_value_view.dart';
 
 const _log = AppLogger('ChatScreen');
 
-class ChatScreen extends StatefulWidget {
+class ChatScreen extends ConsumerStatefulWidget {
 
   final String lawyerId;
 
@@ -20,15 +25,14 @@ class ChatScreen extends StatefulWidget {
   });
 
   @override
-  State<ChatScreen> createState() =>
+  ConsumerState<ChatScreen> createState() =>
       _ChatScreenState();
 }
 
 class _ChatScreenState
-    extends State<ChatScreen> {
+    extends ConsumerState<ChatScreen> {
 
-  final ChatService service =
-      ChatService();
+  ChatRepository get _chat => ref.read(chatRepositoryProvider);
 
   final TextEditingController controller =
       TextEditingController();
@@ -38,8 +42,15 @@ class _ChatScreenState
 
   String? conversationId;
 
-  final user =
-      Supabase.instance.client.auth.currentUser;
+  /// The other participant's user id (named lawyerId for historical reasons:
+  /// for a lawyer it is the client's id).
+  String get otherUserId => widget.lawyerId;
+
+  String get myId => ref.read(currentUserIdProvider) ?? '';
+
+  /// Id of the newest incoming message already marked as seen, so we only
+  /// call the server when something new arrived.
+  String? _lastMarkedMessageId;
 
   // =========================
   // OTHER USER INFO
@@ -66,90 +77,14 @@ class _ChatScreenState
   // =========================
 
   Future<void> loadOtherUserInfo() async {
-
     try {
-
-      final userId = user!.id;
-
-      final existingLawyer =
-          await Supabase.instance.client
-
-              .from('lawyers')
-
-              .select('id')
-
-              .eq('id', userId)
-
-              .maybeSingle();
-
-      final isLawyer =
-          existingLawyer != null;
-
-      final otherUserId =
-          widget.lawyerId;
-
-      if (isLawyer) {
-
-        final client =
-            await Supabase.instance.client
-
-                .from('profiles')
-
-                .select(
-                  'name, profile_image',
-                )
-
-                .eq(
-                  'id',
-                  otherUserId,
-                )
-
-                .single();
-
-        otherUserName =
-            (client['name'] ??
-                    'Client')
-                .toString();
-
-        otherUserImage =
-            client['profile_image']
-                ?.toString();
-
-      } else {
-
-        final lawyer =
-            await Supabase.instance.client
-
-                .from('lawyers')
-
-                .select(
-                  'name, profile_image',
-                )
-
-                .eq(
-                  'id',
-                  otherUserId,
-                )
-
-                .single();
-
-        otherUserName =
-            (lawyer['name'] ??
-                    'Lawyer')
-                .toString();
-
-        otherUserImage =
-            lawyer['profile_image']
-                ?.toString();
-      }
-
-      if (mounted) {
-
-        setState(() {});
-      }
-
-    } catch (e) {
-
+      final other = await ref.read(profileRepositoryProvider).fetchProfile(otherUserId);
+      if (!mounted || other == null) return;
+      setState(() {
+        otherUserName = other.name;
+        otherUserImage = other.profileImage;
+      });
+    } on AppException catch (e) {
       _log.warning('Load user info error', e);
     }
   }
@@ -159,63 +94,34 @@ class _ChatScreenState
   // =========================
 
   Future<void> initChat() async {
-
     try {
+      // The router only shows this screen once the profile is loaded.
+      final isLawyer = ref.read(currentProfileProvider).value?.isLawyer ?? false;
 
-      final userId = user!.id;
-
-      String clientId;
-
-      String lawyerId;
-
-      final existingLawyer =
-          await Supabase.instance.client
-
-              .from('lawyers')
-
-              .select('id')
-
-              .eq('id', userId)
-
-              .maybeSingle();
-
-      final isLawyer =
-          existingLawyer != null;
-
-      if (isLawyer) {
-
-        lawyerId = userId;
-
-        clientId =
-            widget.lawyerId;
-
-      } else {
-
-        clientId = userId;
-
-        lawyerId =
-            widget.lawyerId;
-      }
-
-      final id =
-          await service
-              .getOrCreateConversation(
-        clientId,
-        lawyerId,
+      final id = await _chat.getOrCreateConversation(
+        clientId: isLawyer ? otherUserId : myId,
+        lawyerId: isLawyer ? myId : otherUserId,
       );
 
-      if (mounted) {
-
-        setState(() {
-
-          conversationId = id;
-        });
-      }
-
-    } catch (e) {
-
+      if (mounted) setState(() => conversationId = id);
+    } on AppException catch (e) {
       _log.warning('Init chat error', e);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
     }
+  }
+
+  /// Marks incoming messages as seen after the frame (never during build).
+  void _markSeenIfNeeded(List<ChatMessage> messages) {
+    final incoming = messages.where((m) => m.receiverId == myId);
+    if (incoming.isEmpty) return;
+    final newest = incoming.last;
+    if (newest.id == _lastMarkedMessageId || !incoming.any((m) => !m.isSeen)) return;
+    _lastMarkedMessageId = newest.id;
+    final id = conversationId!;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _chat.markConversationSeen(conversationId: id, myId: myId);
+    });
   }
 
   // =========================
@@ -271,30 +177,7 @@ class _ChatScreenState
   // FORMAT TIME
   // =========================
 
-      String formatTime(
-      String? time,
-    ) {
-
-      if (time == null) {
-        return "";
-      }
-
-      try {
-
-        final dt =
-            DateTime.parse(
-              '${time}Z',
-            ).toLocal();
-
-        return DateFormat(
-          'hh:mm a',
-        ).format(dt);
-
-      } catch (e) {
-
-        return "";
-      }
-    }
+  String formatTime(DateTime time) => DateFormat('hh:mm a').format(time);
 
   @override
   void dispose() {
@@ -449,60 +332,13 @@ class _ChatScreenState
           Expanded(
 
             child:
-                StreamBuilder<
-                    List<
-                        Map<String,
-                            dynamic>>>(
+                AsyncValueView<List<ChatMessage>>(
 
-              stream:
-                  service
-                      .streamMessages(
-                conversationId!,
-              ),
+              value: ref.watch(conversationMessagesProvider(conversationId!)),
 
-              builder:
-                  (
-                context,
-                snapshot,
-              ) {
+              data: (messages) {
 
-                if (snapshot
-                    .hasError) {
-
-                  return const Center(
-
-                    child: Text(
-                      'Connection lost',
-                    ),
-                  );
-                }
-
-                if (!snapshot
-                    .hasData) {
-
-                  return const Center(
-
-                    child:
-                        CircularProgressIndicator(),
-                  );
-                }
-
-                final messages =
-                    snapshot.data!;
-
-                // =========================
-                // MARK AS SEEN
-                // =========================
-
-                service
-                    .markMessagesAsSeen(
-
-                  conversationId:
-                      conversationId!,
-
-                  currentUserId:
-                      user!.id,
-                );
+                _markSeenIfNeeded(messages);
 
                 // =========================
                 // INITIAL SCROLL
@@ -556,28 +392,13 @@ class _ChatScreenState
                     final msg =
                         messages[index];
 
-                    final senderId =
-                        (msg['sender_id'] ??
-                                '')
-                            .toString();
+                    final isMe = msg.senderId == myId;
 
-                    final isMe =
-                        senderId ==
-                            user?.id;
+                    final text = msg.content;
 
-                    final text =
-                        (msg['content'] ??
-                                '')
-                            .toString();
+                    final time = formatTime(msg.createdAt);
 
-                    final time =
-                        formatTime(
-                      msg['created_at'],
-                    );
-
-                    final isSeen =
-                        msg['is_seen'] ==
-                            true;
+                    final isSeen = msg.isSeen;
 
                     return Align(
 
@@ -914,25 +735,18 @@ class _ChatScreenState
 
                       try {
 
-                        await service
-                            .sendMessage(
-
-                          conversationId:
-                              conversationId!,
-
-                          senderId:
-                              user!.id,
-
-                          receiverId:
-                              widget
-                                  .lawyerId,
-
+                        await _chat.sendMessage(
+                          conversationId: conversationId!,
+                          senderId: myId,
+                          receiverId: otherUserId,
                           text: message,
                         );
 
                         scrollToBottom();
 
                       } catch (e) {
+
+                        if (!mounted) return;
 
                         ScaffoldMessenger.of(
                                 context)

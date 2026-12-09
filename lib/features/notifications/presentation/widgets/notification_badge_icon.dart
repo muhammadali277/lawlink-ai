@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:lawlink/features/notifications/data/app_notification_service.dart';
+import 'package:lawlink/features/notifications/presentation/providers/notification_providers.dart';
 
 class NotificationBadgeIcon
-    extends StatelessWidget {
+    extends ConsumerWidget {
 
   final VoidCallback onTap;
 
@@ -17,19 +18,16 @@ class NotificationBadgeIcon
   @override
   Widget build(
     BuildContext context,
+    WidgetRef ref,
   ) {
 
-    return StreamBuilder<int>(
+    final unreadCount = ref.watch(unreadNotificationCountProvider);
 
-      stream:
-          AppNotificationService()
-              .unreadCount(),
+    return Builder(
 
       builder:
-          (context, snapshot) {
+          (context) {
 
-        final unreadCount =
-            snapshot.data ?? 0;
 
         return Stack(
 

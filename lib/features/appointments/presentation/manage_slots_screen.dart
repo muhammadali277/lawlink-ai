@@ -1,29 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:lawlink/features/appointments/data/appointment_service.dart';
+import 'package:lawlink/core/errors/app_exception.dart';
+import 'package:lawlink/core/utils/json_parsing.dart';
+import 'package:lawlink/features/appointments/data/slot_repository.dart';
+import 'package:lawlink/features/appointments/presentation/providers/appointment_providers.dart';
+import 'package:lawlink/features/auth/presentation/providers/session_providers.dart';
 
 import 'package:lawlink/features/appointments/presentation/widgets/slot_time_chip.dart';
 import 'package:lawlink/features/appointments/presentation/widgets/created_slot_tile.dart';
 import 'package:lawlink/features/appointments/presentation/widgets/slot_section_title.dart';
 
-class ManageSlotsScreen extends StatefulWidget {
+class ManageSlotsScreen extends ConsumerStatefulWidget {
   const ManageSlotsScreen({
     super.key,
   });
 
   @override
-  State<ManageSlotsScreen> createState() =>
+  ConsumerState<ManageSlotsScreen> createState() =>
       _ManageSlotsScreenState();
 }
 
 class _ManageSlotsScreenState
-    extends State<ManageSlotsScreen> {
-  final AppointmentService service =
-      AppointmentService();
-
-  final user =
-      Supabase.instance.client.auth.currentUser;
+    extends ConsumerState<ManageSlotsScreen> {
+  SlotRepository get _slots => ref.read(slotRepositoryProvider);
 
   DateTime startDate =
       DateTime.now();
@@ -161,73 +161,12 @@ class _ManageSlotsScreenState
   }
 
   // =========================
-  // CHECK EXISTING SLOTS
-  // =========================
-
-  Future<Set<String>> getExistingSlotKeys({
-    required DateTime start,
-    required DateTime end,
-  }) async {
-    final rangeStart = DateTime(
-      start.year,
-      start.month,
-      start.day,
-    );
-
-    final rangeEnd = DateTime(
-      end.year,
-      end.month,
-      end.day,
-    ).add(
-      const Duration(days: 1),
-    );
-
-    final data = await Supabase
-        .instance.client
-        .from('lawyer_slots')
-        .select(
-          'slot_date, slot_time',
-        )
-        .eq(
-          'lawyer_id',
-          user!.id,
-        )
-        .gte(
-          'slot_date',
-          rangeStart.toIso8601String(),
-        )
-        .lt(
-          'slot_date',
-          rangeEnd.toIso8601String(),
-        );
-
-    final existingKeys = <String>{};
-
-    for (final slot in data) {
-      final date = DateTime.parse(
-        slot['slot_date'],
-      );
-
-      final dateKey =
-          "${date.year}-${date.month}-${date.day}";
-
-      final timeKey =
-          slot['slot_time'].toString();
-
-      existingKeys.add(
-        "$dateKey-$timeKey",
-      );
-    }
-
-    return existingKeys;
-  }
-
-  // =========================
   // CREATE BULK SLOTS
   // =========================
 
   Future<void> createSlots() async {
-    if (user == null) {
+    final lawyerId = ref.read(currentUserIdProvider);
+    if (lawyerId == null) {
       return;
     }
 
@@ -278,36 +217,28 @@ class _ManageSlotsScreenState
         creatingSlots = true;
       });
 
-      final existingSlotKeys =
-          await getExistingSlotKeys(
+      final existingSlotKeys = await _slots.existingSlotKeys(
+        lawyerId: lawyerId,
         start: startDate,
         end: endDate,
       );
 
-      int createdCount = 0;
+      // Skip slots that already exist, then create the rest in ONE request.
+      final toCreate = <({DateTime date, String time})>[];
       int skippedCount = 0;
 
       for (final date in selectedDates) {
-        final dateKey =
-            "${date.year}-${date.month}-${date.day}";
-
         for (final slot in selectedSlots) {
-          final key = "$dateKey-$slot";
-
-          if (existingSlotKeys.contains(key)) {
+          if (existingSlotKeys.contains(SlotRepository.slotKey(toDateKey(date), slot))) {
             skippedCount++;
-            continue;
+          } else {
+            toCreate.add((date: date, time: slot));
           }
-
-          await service.createSlot(
-            lawyerId: user!.id,
-            date: date,
-            time: slot,
-          );
-
-          createdCount++;
         }
       }
+
+      final createdCount = await _slots.createSlots(lawyerId: lawyerId, slots: toCreate);
+      skippedCount += toCreate.length - createdCount;
 
       if (mounted) {
         setState(() {
@@ -324,7 +255,7 @@ class _ManageSlotsScreenState
           ),
         );
       }
-    } catch (e) {
+    } on AppException catch (e) {
       if (mounted) {
         setState(() {
           creatingSlots = false;
@@ -333,32 +264,11 @@ class _ManageSlotsScreenState
         ScaffoldMessenger.of(context)
             .showSnackBar(
           SnackBar(
-            content: Text('$e'),
+            content: Text(e.message),
           ),
         );
       }
     }
-  }
-
-  // =========================
-  // STREAM SLOTS
-  // =========================
-
-  Stream<List<Map<String, dynamic>>>
-      streamSlots() {
-    return Supabase
-        .instance.client
-        .from('lawyer_slots')
-        .stream(
-          primaryKey: ['id'],
-        )
-        .eq(
-          'lawyer_id',
-          user!.id,
-        )
-        .order(
-          'slot_date',
-        );
   }
 
   // =========================
@@ -369,33 +279,15 @@ class _ManageSlotsScreenState
     String slotId,
   ) async {
     try {
-      await Supabase
-          .instance.client
-          .from('lawyer_slots')
-          .delete()
-          .eq(
-            'id',
-            slotId,
-          );
-
-      setState(() {});
-
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Slot deleted',
-            ),
-          ),
-        );
-      }
-    } catch (e) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(
-        SnackBar(
-          content: Text('$e'),
-        ),
+      await _slots.deleteSlot(slotId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Slot deleted')),
+      );
+    } on AppException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
       );
     }
   }
@@ -528,6 +420,8 @@ class _ManageSlotsScreenState
   Widget build(
     BuildContext context,
   ) {
+    final createdSlots = ref.watch(mySlotsProvider).value ?? const [];
+
     return Scaffold(
       backgroundColor:
           const Color(0xFFF4F7FB),
@@ -543,12 +437,8 @@ class _ManageSlotsScreenState
         elevation: 0,
       ),
 
-      body: StreamBuilder<
-          List<Map<String, dynamic>>>(
-        stream: streamSlots(),
-        builder: (context, snapshot) {
-          final createdSlots =
-              snapshot.data ?? [];
+      body: Builder(
+        builder: (context) {
 
           return SingleChildScrollView(
             padding:
@@ -808,76 +698,15 @@ class _ManageSlotsScreenState
                     children:
                         createdSlots.map(
                       (slot) {
-                        final slotDate =
-                            DateTime.parse(
-                          slot['slot_date'],
-                        );
-
-                        final isExpired =
-                            slotDate.isBefore(
-                          DateTime(
-                            DateTime.now()
-                                .year,
-                            DateTime.now()
-                                .month,
-                            DateTime.now()
-                                .day,
-                          ),
-                        );
-
-                        return FutureBuilder(
-                          future: Supabase
-                              .instance.client
-                              .from(
-                                'appointments',
-                              )
-                              .select(
-                                'client_name',
-                              )
-                              .eq(
-                                'slot_id',
-                                slot['id'],
-                              )
-                              // Only the live booking; older rejected or
-                              // cancelled ones would make maybeSingle() throw.
-                              .inFilter(
-                                'status',
-                                ['pending', 'approved'],
-                              )
-                              .maybeSingle(),
-                          builder: (
-                            context,
-                            appointmentSnapshot,
-                          ) {
-                            String? clientName;
-
-                            if (appointmentSnapshot
-                                .hasData) {
-                              clientName =
-                                  appointmentSnapshot
-                                          .data?[
-                                      'client_name'];
-                            }
-
-                            return CreatedSlotTile(
-                              date:
-                                  slot['slot_date'],
-                              time:
-                                  slot['slot_time'],
-                              isBooked:
-                                  slot['is_booked'] ??
-                                      false,
-                              isExpired:
-                                  isExpired,
-                              clientName:
-                                  clientName,
-                              onDelete: () {
-                                deleteSlot(
-                                  slot['id'],
-                                );
-                              },
-                            );
-                          },
+                        // The booked client's name comes with the slot
+                        // (no per-slot query any more).
+                        return CreatedSlotTile(
+                          date: slot.slotDate,
+                          time: slot.slotTime,
+                          isBooked: slot.isBooked,
+                          isExpired: slot.isExpired,
+                          clientName: slot.bookedClientName,
+                          onDelete: () => deleteSlot(slot.id),
                         );
                       },
                     ).toList(),

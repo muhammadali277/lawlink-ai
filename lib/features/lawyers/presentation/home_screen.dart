@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:lawlink/features/lawyers/domain/lawyer_model.dart';
-import 'package:lawlink/features/lawyers/data/lawyer_service.dart';
+import 'package:lawlink/features/lawyers/presentation/providers/lawyer_providers.dart';
+import 'package:lawlink/shared/widgets/async_value_view.dart';
+
+import 'package:lawlink/features/lawyers/domain/lawyer.dart';
 
 import 'package:lawlink/features/lawyers/presentation/widgets/lawyer_discovery_card.dart';
 import 'package:lawlink/features/lawyers/presentation/widgets/client_filter_chip.dart';
@@ -16,29 +19,24 @@ import 'package:lawlink/features/notifications/presentation/notification_screen.
 import 'package:lawlink/features/lawyers/presentation/lawyer_detail_screen.dart';
 
 class HomeScreen
-    extends StatefulWidget {
+    extends ConsumerStatefulWidget {
 
   const HomeScreen({
     super.key,
   });
 
   @override
-  State<HomeScreen>
+  ConsumerState<HomeScreen>
       createState() =>
           _HomeScreenState();
 }
 
 class _HomeScreenState
-    extends State<HomeScreen> {
-
-  final LawyerService lawyerService =
-      LawyerService();
+    extends ConsumerState<HomeScreen> {
 
   final TextEditingController
       searchController =
       TextEditingController();
-
-  late Future<List<Lawyer>> lawyers;
 
   String selectedCity = 'All';
 
@@ -70,15 +68,6 @@ class _HomeScreenState
 
     'Civil Law',
   ];
-
-  @override
-  void initState() {
-
-    super.initState();
-
-    lawyers =
-        lawyerService.getLawyers();
-  }
 
   @override
   Widget build(
@@ -409,29 +398,13 @@ class _HomeScreenState
             Expanded(
 
               child:
-                  FutureBuilder<
-                      List<Lawyer>>(
+                  AsyncValueView<List<Lawyer>>(
 
-                future: lawyers,
+                value: ref.watch(verifiedLawyersProvider),
 
-                builder:
-                    (
-                  context,
-                  snapshot,
-                ) {
+                onRetry: () => ref.invalidate(verifiedLawyersProvider),
 
-                  if (!snapshot
-                      .hasData) {
-
-                    return const Center(
-
-                      child:
-                          CircularProgressIndicator(),
-                    );
-                  }
-
-                  final list =
-                      snapshot.data!;
+                data: (list) {
 
                   final filtered =
                       list.where(

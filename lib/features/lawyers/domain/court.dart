@@ -1,4 +1,4 @@
-class CourtModel {
+class Court {
   final String id;
   final String province;
   final String city;
@@ -6,7 +6,7 @@ class CourtModel {
   final String courtName;
   final String courtType;
 
-  const CourtModel({
+  const Court({
     required this.id,
     required this.province,
     required this.city,
@@ -15,8 +15,8 @@ class CourtModel {
     required this.courtType,
   });
 
-  factory CourtModel.fromMap(Map<String, dynamic> map) {
-    return CourtModel(
+  factory Court.fromMap(Map<String, dynamic> map) {
+    return Court(
       id: map['id'] as String,
       province: map['province'] as String,
       city: map['city'] as String,
@@ -30,7 +30,7 @@ class CourtModel {
   // if the same court ever ends up loaded from two different queries.
   @override
   bool operator ==(Object other) =>
-      identical(this, other) || (other is CourtModel && other.id == id);
+      identical(this, other) || (other is Court && other.id == id);
 
   @override
   int get hashCode => id.hashCode;

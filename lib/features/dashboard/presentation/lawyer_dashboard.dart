@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:lawlink/features/appointments/data/appointment_service.dart';
+import 'package:lawlink/features/appointments/domain/appointment.dart';
+import 'package:lawlink/features/appointments/presentation/providers/appointment_providers.dart';
+import 'package:lawlink/features/lawyers/domain/lawyer.dart';
+import 'package:lawlink/features/lawyers/presentation/providers/lawyer_providers.dart';
+import 'package:lawlink/shared/widgets/async_value_view.dart';
 
 import 'package:lawlink/features/chat/presentation/chat_screen.dart';
 import 'package:lawlink/features/profile/presentation/profile_screen.dart';
@@ -18,19 +22,16 @@ import 'package:lawlink/features/notifications/presentation/widgets/notification
 
 import 'package:lawlink/shared/widgets/navigation/app_drawer.dart';
 
-class LawyerDashboard extends StatefulWidget {
+class LawyerDashboard extends ConsumerStatefulWidget {
   const LawyerDashboard({super.key});
 
   @override
-  State<LawyerDashboard> createState() =>
+  ConsumerState<LawyerDashboard> createState() =>
       _LawyerDashboardState();
 }
 
 class _LawyerDashboardState
-    extends State<LawyerDashboard> {
-
-  final AppointmentService service =
-      AppointmentService();
+    extends ConsumerState<LawyerDashboard> {
 
   // =========================
   // GREETING
@@ -58,17 +59,17 @@ class _LawyerDashboardState
 
   Widget buildPremiumHeader({
     required BuildContext context,
-    required Map<String, dynamic>? lawyerData,
+    required Lawyer? lawyer,
     required int totalAppointments,
     required int pendingCount,
     required int approvedCount,
   }) {
 
     final profileImage =
-        lawyerData?['profile_image'];
+        lawyer?.profileImage;
 
     final lawyerName =
-        lawyerData?['name'] ??
+        lawyer?.name ??
             'Advocate';
 
     return Container(
@@ -614,20 +615,8 @@ class _LawyerDashboardState
   @override
   Widget build(BuildContext context) {
 
-    final user =
-        Supabase.instance.client
-            .auth.currentUser;
-
-    if (user == null) {
-
-      return const Scaffold(
-
-        body: Center(
-          child:
-              Text("User not logged in"),
-        ),
-      );
-    }
+    final lawyerAsync = ref.watch(currentLawyerProvider);
+    final appointmentsAsync = ref.watch(lawyerAppointmentsProvider);
 
     return Scaffold(
 
@@ -641,85 +630,35 @@ class _LawyerDashboardState
 
       body: SafeArea(
 
-        child: FutureBuilder<
-            Map<String, dynamic>?>(
+        child: AsyncValueView<Lawyer?>(
 
-          future:
-              Supabase.instance.client
-                  .from('lawyers')
-                  .select()
-                  .eq('id', user.id)
-                  .maybeSingle(),
+          value: lawyerAsync,
 
-          builder:
-              (context, lawyerSnapshot) {
+          onRetry: () => ref.invalidate(currentLawyerProvider),
 
-            if (!lawyerSnapshot
-                .hasData) {
-
-              return const Center(
-                child:
-                    CircularProgressIndicator(),
-              );
-            }
-
-            final lawyerData =
-                lawyerSnapshot.data;
+          data: (lawyer) {
 
             final verificationStatus =
-                lawyerData?[
-                        'verification_status'] ??
-                    'pending';
+                lawyer?.verificationStatus ??
+                    VerificationStatus.pending;
 
             final rejectionReason =
-                lawyerData?[
-                    'rejection_reason'];
+                lawyer?.rejectionReason;
 
-            return StreamBuilder<
-                List<
-                    Map<String,
-                        dynamic>>>(
+            return AsyncValueView<List<Appointment>>(
 
-              key: ValueKey(user.id),
+              value: appointmentsAsync,
 
-              stream:
-                  service
-                      .streamLawyerAppointments(
-                user.id,
-              ),
+              onRetry: () => ref.invalidate(lawyerAppointmentsProvider),
 
-              builder:
-                  (context, snapshot) {
-
-                if (!snapshot
-                    .hasData) {
-
-                  return const Center(
-                    child:
-                        CircularProgressIndicator(),
-                  );
-                }
-
-                final list =
-                    snapshot.data!;
-
-                list.sort((a, b) {
-
-                  return DateTime.parse(
-                    b['created_at'],
-                  ).toLocal().compareTo(
-                    DateTime.parse(
-                      a['created_at'],
-                    ).toLocal(),
-                  );
-                });
+              data: (list) {
 
                 final pendingCount =
                     list
                         .where(
                           (e) =>
-                              e['status'] ==
-                              'pending',
+                              e.status ==
+                              AppointmentStatus.pending,
                         )
                         .length;
 
@@ -727,8 +666,8 @@ class _LawyerDashboardState
                     list
                         .where(
                           (e) =>
-                              e['status'] ==
-                              'approved',
+                              e.status ==
+                              AppointmentStatus.approved,
                         )
                         .length;
 
@@ -742,8 +681,8 @@ class _LawyerDashboardState
 
                         context: context,
 
-                        lawyerData:
-                            lawyerData,
+                        lawyer:
+                            lawyer,
 
                         totalAppointments:
                             list.length,
@@ -920,7 +859,7 @@ class _LawyerDashboardState
 
                                         final appointmentDate =
                                             DateTime.parse(
-                                          e['appointment_date'],
+                                          e.appointmentDate,
                                         ).toLocal();
 
                                         final today =
@@ -932,8 +871,8 @@ class _LawyerDashboardState
                                                     today.month &&
                                                 appointmentDate.day ==
                                                     today.day &&
-                                                e['status'] ==
-                                                    'approved';
+                                                e.status ==
+                              AppointmentStatus.approved;
 
                                       } catch (e) {
 
@@ -971,7 +910,7 @@ class _LawyerDashboardState
 
                                     final appointmentDate =
                                         DateTime.parse(
-                                      e['appointment_date'],
+                                      e.appointmentDate,
                                     ).toLocal();
 
                                     final today =
@@ -983,8 +922,8 @@ class _LawyerDashboardState
                                                 today.month &&
                                             appointmentDate.day ==
                                                 today.day &&
-                                            e['status'] ==
-                                                'approved';
+                                            e.status ==
+                              AppointmentStatus.approved;
 
                                   } catch (e) {
 
@@ -1127,20 +1066,16 @@ class _LawyerDashboardState
                                     (appt) {
 
                                       final clientName =
-                                          appt['client_name'] ??
-                                              'Client';
+                                          appt.clientName;
 
                                       final meetingType =
-                                          appt['meeting_type'] ??
-                                              'online';
+                                          appt.meetingType;
 
                                       final slotTime =
-                                          appt['slot_time'] ??
-                                              '';
+                                          appt.slotTime;
 
                                       final clientImage =
-                                          appt[
-                                              'client_profile_image'];
+                                          appt.clientProfileImage;
 
                                       return Container(
 
@@ -1385,8 +1320,7 @@ class _LawyerDashboardState
                                                         ChatScreen(
 
                                                       lawyerId:
-                                                          appt[
-                                                              'client_id'],
+                                                          appt.clientId,
                                                     ),
                                                   ),
                                                 );

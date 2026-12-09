@@ -1,52 +1,44 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import 'package:lawlink/features/notifications/domain/notification_model.dart';
-
-import 'package:lawlink/features/notifications/data/app_notification_service.dart';
+import 'package:lawlink/features/auth/presentation/providers/session_providers.dart';
+import 'package:lawlink/features/notifications/data/notification_repository.dart';
+import 'package:lawlink/features/notifications/domain/app_notification.dart';
+import 'package:lawlink/features/notifications/presentation/providers/notification_providers.dart';
+import 'package:lawlink/shared/widgets/async_value_view.dart';
 
 class NotificationScreen
-    extends StatefulWidget {
+    extends ConsumerStatefulWidget {
 
   const NotificationScreen({
     super.key,
   });
 
   @override
-  State<NotificationScreen>
+  ConsumerState<NotificationScreen>
       createState() =>
           _NotificationScreenState();
 }
 
 class _NotificationScreenState
-    extends State<
+    extends ConsumerState<
         NotificationScreen> {
 
-  final AppNotificationService
-      notificationService =
-      AppNotificationService();
+  NotificationRepository get _repo => ref.read(notificationRepositoryProvider);
 
   // =========================
   // MARK ALL AS READ
   // =========================
 
-  Future<void>
-      markAllAsRead(
-    List<AppNotification>
-        notifications,
-  ) async {
-
-    for (final notification
-        in notifications) {
-
-      if (!notification
-          .isRead) {
-
-        await notificationService
-            .markAsRead(
-          notification.id,
-        );
-      }
+  /// One request for all unread notifications (was one per notification).
+  Future<void> markAllAsRead(List<AppNotification> notifications) async {
+    final userId = ref.read(currentUserIdProvider);
+    if (userId == null || notifications.every((n) => n.isRead)) return;
+    try {
+      await _repo.markAllAsRead(userId);
+    } catch (_) {
+      // Best-effort: the badge simply stays until the next attempt.
     }
   }
 
@@ -151,10 +143,7 @@ class _NotificationScreenState
 
         if (!notification.isRead) {
 
-          await notificationService
-              .markAsRead(
-            notification.id,
-          );
+          await _repo.markAsRead(notification.id);
         }
       },
 
@@ -423,27 +412,13 @@ class _NotificationScreenState
       ),
     ),
 
-      body: StreamBuilder<
-          List<AppNotification>>(
-        stream:
-            notificationService
-                .streamNotifications(),
+      body: AsyncValueView<List<AppNotification>>(
 
-        builder: (
-          context,
-          snapshot,
-        ) {
+        value: ref.watch(notificationsProvider),
 
-          if (!snapshot.hasData) {
+        onRetry: () => ref.invalidate(notificationsProvider),
 
-            return const Center(
-              child:
-                  CircularProgressIndicator(),
-            );
-          }
-
-          final notifications =
-              snapshot.data!;
+        data: (notifications) {
 
           WidgetsBinding.instance
               .addPostFrameCallback((_) {

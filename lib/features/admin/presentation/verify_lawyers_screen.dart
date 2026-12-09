@@ -1,36 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:lawlink/features/admin/data/admin_service.dart';
+import 'package:lawlink/core/errors/app_exception.dart';
+import 'package:lawlink/features/admin/data/admin_repository.dart';
+import 'package:lawlink/features/admin/presentation/providers/admin_providers.dart';
+import 'package:lawlink/features/lawyers/domain/lawyer.dart';
+import 'package:lawlink/shared/widgets/async_value_view.dart';
 import 'package:lawlink/core/theme/app_theme.dart';
 
 class VerifyLawyersScreen
-    extends StatefulWidget {
+    extends ConsumerStatefulWidget {
   const VerifyLawyersScreen({
     super.key,
   });
 
   @override
-  State<VerifyLawyersScreen>
+  ConsumerState<VerifyLawyersScreen>
       createState() =>
           _VerifyLawyersScreenState();
 }
 
 class _VerifyLawyersScreenState
-    extends State<VerifyLawyersScreen> {
-  final AdminService service =
-      AdminService();
+    extends ConsumerState<VerifyLawyersScreen> {
+  AdminRepository get _admin => ref.read(adminRepositoryProvider);
 
-  late Future<List<Map<String, dynamic>>>
-      lawyers;
-
-  @override
-  void initState() {
-    super.initState();
-    loadLawyers();
-  }
-
-  void loadLawyers() {
-    lawyers = service.getLawyers();
+  /// Runs an admin action, refreshes the list, and reports failures.
+  Future<void> _runAction(Future<void> Function() action) async {
+    try {
+      await action();
+      ref.invalidate(adminLawyersProvider);
+      if (mounted) Navigator.pop(context);
+    } on AppException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    }
   }
 
   // =========================
@@ -106,22 +109,9 @@ class _VerifyLawyersScreenState
             ),
 
             ElevatedButton(
-              onPressed: () async {
-                await service
-                    .rejectLawyer(
-                  lawyerId,
-                  reasonController.text
-                      .trim(),
-                );
-
-                if (mounted) {
-                  Navigator.pop(context);
-
-                  setState(() {
-                    loadLawyers();
-                  });
-                }
-              },
+              onPressed: () => _runAction(
+                () => _admin.rejectLawyer(lawyerId, reasonController.text.trim()),
+              ),
 
               child: const Text(
                 "Reject",
@@ -138,11 +128,10 @@ class _VerifyLawyersScreenState
   // =========================
 
   void showLawyerDetails(
-    Map<String, dynamic> lawyer,
+    Lawyer lawyer,
   ) {
     final status =
-        lawyer['verification_status'] ??
-            'pending';
+        lawyer.verificationStatus;
 
     showModalBottomSheet(
       context: context,
@@ -200,20 +189,18 @@ class _VerifyLawyersScreenState
                       ),
 
                       backgroundImage:
-                          lawyer['profile_image'] !=
+                          lawyer.profileImage !=
                                   null
                               ? NetworkImage(
-                                  lawyer[
-                                      'profile_image'],
+                                  lawyer.profileImage!,
                                 )
                               : null,
 
                       child:
-                          lawyer['profile_image'] ==
+                          lawyer.profileImage ==
                                   null
                               ? Text(
-                                  (lawyer['name'] ??
-                                          'L')[0]
+                                  (lawyer.name)[0]
                                       .toUpperCase(),
 
                                   style:
@@ -243,8 +230,7 @@ class _VerifyLawyersScreenState
 
                         children: [
                           Text(
-                            lawyer['name'] ??
-                                '',
+                            lawyer.name,
 
                             style:
                                 const TextStyle(
@@ -260,7 +246,7 @@ class _VerifyLawyersScreenState
                               height: 6),
 
                           Text(
-                            lawyer['email'] ??
+                            lawyer.email ??
                                 '',
 
                             style:
@@ -281,49 +267,43 @@ class _VerifyLawyersScreenState
                 buildInfoTile(
                   Icons.gavel_rounded,
                   "Main Specialty",
-                  lawyer['specialty'] ??
-                      '',
+                  lawyer.specialty,
                 ),
 
                 buildInfoTile(
                   Icons.list_alt_rounded,
                   "Sub Specialties",
-                  lawyer[
-                          'sub_specialties'] ??
-                      '',
+                  lawyer.subSpecialties,
                 ),
 
                 buildInfoTile(
                   Icons.location_on,
                   "City",
-                  lawyer['city'] ?? '',
+                  lawyer.city,
                 ),
 
                 buildInfoTile(
                   Icons.account_balance,
                   "Court Type",
-                  lawyer['court_type'] ??
-                      '',
+                  lawyer.courtType,
                 ),
 
                 buildInfoTile(
                   Icons.badge,
                   "License Number",
-                  lawyer[
-                          'license_number'] ??
-                      '',
+                  lawyer.licenseNumber,
                 ),
 
                 buildInfoTile(
                   Icons.work_history,
                   "Experience",
-                  "${lawyer['experience_years'] ?? 0} Years",
+                  "${lawyer.experienceYears} Years",
                 ),
 
                 buildInfoTile(
                   Icons.payments_rounded,
                   "Consultation Fee",
-                  "PKR ${lawyer['fee'] ?? 0}",
+                  "PKR ${lawyer.fee}",
                 ),
 
                 buildInfoTile(
@@ -334,8 +314,7 @@ class _VerifyLawyersScreenState
 
                 if (status ==
                         'rejected' &&
-                    lawyer[
-                            'rejection_reason'] !=
+                    lawyer.rejectionReason !=
                         null) ...[
                   const SizedBox(
                       height: 18),
@@ -380,8 +359,7 @@ class _VerifyLawyersScreenState
                             height: 8),
 
                         Text(
-                          lawyer[
-                              'rejection_reason'],
+                          lawyer.rejectionReason!,
                         ),
                       ],
                     ),
@@ -410,21 +388,9 @@ class _VerifyLawyersScreenState
                         ),
 
                         onPressed:
-                            () async {
-                          await service
-                              .verifyLawyer(
-                            lawyer['id'],
-                          );
-
-                          if (mounted) {
-                            Navigator.pop(
-                                context);
-
-                            setState(() {
-                              loadLawyers();
-                            });
-                          }
-                        },
+                            () => _runAction(
+                          () => _admin.verifyLawyer(lawyer.id),
+                        ),
 
                         child: const Text(
                           "Verify",
@@ -457,7 +423,7 @@ class _VerifyLawyersScreenState
                               context);
 
                           await showRejectDialog(
-                            lawyer['id'],
+                            lawyer.id,
                           );
                         },
 
@@ -580,23 +546,12 @@ class _VerifyLawyersScreenState
       ),
 
       body:
-          FutureBuilder<
-              List<
-                  Map<String, dynamic>>>(
-        future: lawyers,
+          AsyncValueView<List<Lawyer>>(
+        value: ref.watch(adminLawyersProvider),
 
-        builder:
-            (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const Center(
-              child:
-                  CircularProgressIndicator(),
-            );
-          }
+        onRetry: () => ref.invalidate(adminLawyersProvider),
 
-          final list =
-              snapshot.data!;
-
+        data: (list) {
           if (list.isEmpty) {
             return const Center(
               child: Text(
@@ -617,9 +572,7 @@ class _VerifyLawyersScreenState
                   list[index];
 
               final status =
-                  lawyer[
-                          'verification_status'] ??
-                      'pending';
+                  lawyer.verificationStatus;
 
               final color =
                   getStatusColor(
@@ -677,20 +630,18 @@ class _VerifyLawyersScreenState
                             color.withValues(alpha: 0.12),
 
                         backgroundImage:
-                            lawyer['profile_image'] !=
+                            lawyer.profileImage !=
                                     null
                                 ? NetworkImage(
-                                    lawyer[
-                                        'profile_image'],
+                                  lawyer.profileImage!,
                                   )
                                 : null,
 
                         child:
-                            lawyer['profile_image'] ==
+                            lawyer.profileImage ==
                                     null
                                 ? Text(
-                                    (lawyer['name'] ??
-                                            'L')[0]
+                                    (lawyer.name)[0]
                                         .toUpperCase(),
 
                                     style:
@@ -720,8 +671,7 @@ class _VerifyLawyersScreenState
 
                           children: [
                             Text(
-                              lawyer['name'] ??
-                                  '',
+                              lawyer.name,
 
                               style:
                                   const TextStyle(
@@ -737,9 +687,7 @@ class _VerifyLawyersScreenState
                                 height: 6),
 
                             Text(
-                              lawyer[
-                                      'specialty'] ??
-                                  '',
+                              lawyer.specialty,
 
                               style:
                                   const TextStyle(
@@ -752,9 +700,7 @@ class _VerifyLawyersScreenState
                                 height: 6),
 
                             Text(
-                              lawyer[
-                                      'court_type'] ??
-                                  '',
+                              lawyer.courtType,
 
                               style:
                                   TextStyle(

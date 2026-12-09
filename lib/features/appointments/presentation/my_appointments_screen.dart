@@ -1,35 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import 'package:lawlink/features/appointments/domain/appointment_model.dart';
-import 'package:lawlink/features/appointments/data/appointment_service.dart';
+import 'package:lawlink/features/appointments/domain/appointment.dart';
+import 'package:lawlink/features/appointments/presentation/providers/appointment_providers.dart';
+import 'package:lawlink/shared/widgets/async_value_view.dart';
 
 import 'package:lawlink/core/theme/app_theme.dart';
 import 'package:lawlink/features/chat/presentation/chat_screen.dart';
 import 'package:lawlink/features/meeting_notes/presentation/client_meeting_notes_screen.dart';
 
 class MyAppointmentsScreen
-    extends StatefulWidget {
+    extends ConsumerStatefulWidget {
 
   const MyAppointmentsScreen({
     super.key,
   });
 
   @override
-  State<MyAppointmentsScreen>
+  ConsumerState<MyAppointmentsScreen>
       createState() =>
           _MyAppointmentsScreenState();
 }
 
 class _MyAppointmentsScreenState
-    extends State<
+    extends ConsumerState<
         MyAppointmentsScreen>
     with
         SingleTickerProviderStateMixin {
-
-  final AppointmentService
-      service =
-      AppointmentService();
 
   late TabController
       tabController;
@@ -384,7 +382,7 @@ class _MyAppointmentsScreenState
                           Text(
 
                             formatDate(
-                              appt.date,
+                              appt.appointmentDate,
                             ),
 
                             style:
@@ -786,30 +784,12 @@ class _MyAppointmentsScreenState
       ),
 
       body:
-          StreamBuilder<
-              List<Appointment>>(
-        stream:
-            service
-                .streamUserAppointments(),
+          AsyncValueView<List<Appointment>>(
+        value: ref.watch(clientAppointmentsProvider),
 
-        builder:
-            (
-          context,
-          snapshot,
-        ) {
+        onRetry: () => ref.invalidate(clientAppointmentsProvider),
 
-          if (!snapshot
-              .hasData) {
-
-            return const Center(
-
-              child:
-                  CircularProgressIndicator(),
-            );
-          }
-
-          final list =
-              snapshot.data!;
+        data: (list) {
 
           return TabBarView(
 

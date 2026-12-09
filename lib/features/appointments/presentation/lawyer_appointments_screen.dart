@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:lawlink/features/appointments/data/appointment_service.dart';
+import 'package:lawlink/core/errors/app_exception.dart';
+import 'package:lawlink/features/appointments/data/appointment_repository.dart';
+import 'package:lawlink/features/appointments/domain/appointment.dart';
+import 'package:lawlink/features/appointments/presentation/providers/appointment_providers.dart';
+import 'package:lawlink/shared/widgets/async_value_view.dart';
 
 import 'package:lawlink/shared/widgets/section_title.dart';
 import 'package:lawlink/shared/widgets/empty_state.dart';
@@ -12,46 +16,43 @@ import 'package:lawlink/features/appointments/presentation/widgets/appointment_o
 import 'package:lawlink/shared/widgets/dashboard_scaffold.dart';
 
 class LawyerAppointmentsScreen
-    extends StatefulWidget {
+    extends ConsumerStatefulWidget {
 
   const LawyerAppointmentsScreen({
     super.key,
   });
 
   @override
-  State<LawyerAppointmentsScreen>
+  ConsumerState<LawyerAppointmentsScreen>
       createState() =>
           _LawyerAppointmentsScreenState();
 }
 
 class _LawyerAppointmentsScreenState
-    extends State<
+    extends ConsumerState<
         LawyerAppointmentsScreen> {
 
-  final AppointmentService service =
-      AppointmentService();
-
   String selectedFilter = 'all';
+
+  /// Approve/reject via the repository; shows server messages such as
+  /// "Cannot change an appointment from approved to approved."
+  Future<void> _setStatus(Appointment appt, String status) async {
+    try {
+      await ref
+          .read(appointmentRepositoryProvider)
+          .setStatus(appointmentId: appt.id, status: status);
+    } on AppException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
+    }
+  }
 
   @override
   Widget build(
     BuildContext context,
   ) {
-
-    final user =
-        Supabase.instance.client
-            .auth.currentUser;
-
-    if (user == null) {
-
-      return const Scaffold(
-
-        body: Center(
-          child:
-              Text('User not logged in'),
-        ),
-      );
-    }
 
     return DashboardScaffold(
 
@@ -61,39 +62,16 @@ class _LawyerAppointmentsScreenState
 
       role: 'lawyer',
 
-      child: StreamBuilder<
-          List<Map<String, dynamic>>>(
+      child: AsyncValueView<List<Appointment>>(
 
-        stream:
-            service.streamLawyerAppointments(
-          user.id,
-        ),
+        value: ref.watch(lawyerAppointmentsProvider),
 
-        builder:
-            (context, snapshot) {
+        onRetry: () => ref.invalidate(lawyerAppointmentsProvider),
 
-          if (!snapshot.hasData) {
+        data: (allAppointments) {
 
-            return const Center(
-              child:
-                  CircularProgressIndicator(),
-            );
-          }
-
-          List<Map<String, dynamic>>
-              appointments =
-              snapshot.data!;
-
-          appointments.sort((a, b) {
-
-            return DateTime.parse(
-              b['created_at'],
-            ).toLocal().compareTo(
-              DateTime.parse(
-                a['created_at'],
-              ).toLocal(),
-            );
-          });
+          // Already sorted newest-first by the repository.
+          var appointments = allAppointments;
 
           // =====================
           // OVERVIEW COUNTS
@@ -103,8 +81,8 @@ class _LawyerAppointmentsScreenState
               appointments
                   .where(
                     (e) =>
-                        e['status'] ==
-                        'pending',
+                        e.status ==
+                        AppointmentStatus.pending,
                   )
                   .length;
 
@@ -112,8 +90,8 @@ class _LawyerAppointmentsScreenState
               appointments
                   .where(
                     (e) =>
-                        e['status'] ==
-                        'approved',
+                        e.status ==
+                        AppointmentStatus.approved,
                   )
                   .length;
 
@@ -121,8 +99,8 @@ class _LawyerAppointmentsScreenState
               appointments
                   .where(
                     (e) =>
-                        e['status'] ==
-                        'rejected',
+                        e.status ==
+                        AppointmentStatus.rejected,
                   )
                   .length;
 
@@ -137,7 +115,7 @@ class _LawyerAppointmentsScreenState
                 appointments
                     .where(
                       (e) =>
-                          e['status'] ==
+                          e.status ==
                           selectedFilter,
                     )
                     .toList();
@@ -309,30 +287,14 @@ class _LawyerAppointmentsScreenState
                           onAccept:
                               () async {
 
-                            await service
-                                .updateAppointmentStatus(
-
-                              appt['id'],
-
-                              appt['slot_id'],
-
-                              'approved',
-                            );
+                            await _setStatus(appt, AppointmentStatus.approved);
 
                           },
 
                           onReject:
                               () async {
 
-                            await service
-                                .updateAppointmentStatus(
-
-                              appt['id'],
-
-                              appt['slot_id'],
-
-                              'rejected',
-                            );
+                            await _setStatus(appt, AppointmentStatus.rejected);
 
                           },
                         );

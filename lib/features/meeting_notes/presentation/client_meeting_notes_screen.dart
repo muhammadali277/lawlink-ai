@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import 'package:lawlink/features/meeting_notes/domain/meeting_note_model.dart';
-import 'package:lawlink/features/meeting_notes/data/meeting_notes_service.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:lawlink/features/meeting_notes/domain/meeting_note.dart';
+import 'package:lawlink/core/errors/app_exception.dart';
+import 'package:lawlink/features/appointments/data/appointment_repository.dart';
+import 'package:lawlink/features/appointments/domain/appointment.dart';
+import 'package:lawlink/features/meeting_notes/data/meeting_notes_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lawlink/core/logging/app_logger.dart';
 
 const _log = AppLogger('ClientMeetingNotesScreen');
 
-class ClientMeetingNotesScreen extends StatefulWidget {
+class ClientMeetingNotesScreen extends ConsumerStatefulWidget {
   final String appointmentId;
 
   const ClientMeetingNotesScreen({
@@ -17,17 +20,14 @@ class ClientMeetingNotesScreen extends StatefulWidget {
   });
 
   @override
-  State<ClientMeetingNotesScreen> createState() =>
+  ConsumerState<ClientMeetingNotesScreen> createState() =>
       _ClientMeetingNotesScreenState();
 }
 
 class _ClientMeetingNotesScreenState
-    extends State<ClientMeetingNotesScreen> {
-  final MeetingNotesService service = MeetingNotesService();
+    extends ConsumerState<ClientMeetingNotesScreen> {
 
-  final supabase = Supabase.instance.client;
-
-  Map<String, dynamic>? appointmentData;
+  Appointment? appointmentData;
   
   bool isLoading = true;
 
@@ -41,17 +41,15 @@ class _ClientMeetingNotesScreenState
 
     Future<void> loadNote() async {
     try {
-        appointmentData = await supabase
-            .from('appointments')
-            .select()
-            .eq('id', widget.appointmentId)
-            .single();
+        appointmentData = await ref
+            .read(appointmentRepositoryProvider)
+            .fetchAppointment(widget.appointmentId);
 
         // Clients get the shared view (private notes are never returned).
-        note = await service.getSharedMeetingNote(
-        widget.appointmentId,
-        );
-    } catch (e) {
+        note = await ref
+            .read(meetingNotesRepositoryProvider)
+            .fetchSharedNote(widget.appointmentId);
+    } on AppException catch (e) {
         _log.warning('Load client note error', e);
     }
 
@@ -359,8 +357,8 @@ class _ClientMeetingNotesScreenState
 
                     buildPersonTile(
                       title: "Lawyer",
-                      name: appointmentData?['lawyer_name'] ?? '',
-                      imageUrl: appointmentData?['lawyer_image'],
+                      name: appointmentData?.lawyerName ?? '',
+                      imageUrl: appointmentData?.lawyerImage,
                     ),
 
                     const SizedBox(height: 14),
@@ -368,10 +366,10 @@ class _ClientMeetingNotesScreenState
                     buildInfoTile(
                       Icons.calendar_today,
                       "Date",
-                      appointmentData?['appointment_date'] != null
+                      appointmentData?.appointmentDate != null
                           ? DateFormat('dd MMM yyyy').format(
                               DateTime.parse(
-                                appointmentData!['appointment_date'],
+                                appointmentData!.appointmentDate,
                               ),
                             )
                           : '',
@@ -382,7 +380,7 @@ class _ClientMeetingNotesScreenState
                     buildInfoTile(
                       Icons.access_time,
                       "Time",
-                      appointmentData?['slot_time'] ?? '',
+                      appointmentData?.slotTime ?? '',
                     ),
                   ],
                 ),

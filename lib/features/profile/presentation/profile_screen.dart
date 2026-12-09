@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lawlink/core/errors/app_exception.dart';
 import 'package:lawlink/features/auth/data/auth_repository.dart';
 import 'package:lawlink/features/auth/presentation/providers/session_providers.dart';
+import 'package:lawlink/features/lawyers/presentation/providers/lawyer_providers.dart';
 
 import 'package:lawlink/features/profile/presentation/edit_profile_screen.dart';
 
@@ -231,6 +232,8 @@ class _ProfileScreenState
                                 // the profile (drawer, header…) refreshes.
                                 if (updated == true && mounted) {
                                   ref.invalidate(currentProfileProvider);
+                                  // Lawyer rows are synced by a DB trigger.
+                                  ref.invalidate(currentLawyerProvider);
                                 }
                               },
                             ),

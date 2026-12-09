@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lawlink/app/routes.dart';
 
-import 'package:lawlink/features/chat/data/chat_service.dart';
+import 'package:lawlink/features/chat/presentation/providers/chat_providers.dart';
 
 import 'package:lawlink/features/chat/presentation/chat_list_screen.dart';
 
@@ -43,9 +44,6 @@ class _LawyerMainScreenState
       currentIndex = widget.initialIndex; // build() always follows didUpdateWidget
     }
   }
-
-  final chatService =
-      ChatService();
 
   final screens = [
 
@@ -161,20 +159,11 @@ class _LawyerMainScreenState
               NavigationDestination(
 
                 icon:
-                    StreamBuilder<int>(
+                    Consumer(
 
-                  stream:
-                      chatService
-                          .streamTotalUnreadCount(),
+                  builder: (context, ref, _) {
 
-                  builder:
-                      (
-                    context,
-                    snapshot,
-                  ) {
-
-                    final unread =
-                        snapshot.data ?? 0;
+                    final unread = ref.watch(unreadMessageCountProvider).value ?? 0;
 
                     return Stack(
 
@@ -252,20 +241,11 @@ class _LawyerMainScreenState
                 ),
 
                 selectedIcon:
-                    StreamBuilder<int>(
+                    Consumer(
 
-                  stream:
-                      chatService
-                          .streamTotalUnreadCount(),
+                  builder: (context, ref, _) {
 
-                  builder:
-                      (
-                    context,
-                    snapshot,
-                  ) {
-
-                    final unread =
-                        snapshot.data ?? 0;
+                    final unread = ref.watch(unreadMessageCountProvider).value ?? 0;
 
                     return Stack(
 

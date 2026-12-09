@@ -1,153 +1,41 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-
-import 'package:lawlink/features/chat/data/chat_service.dart';
-import 'package:lawlink/core/theme/app_theme.dart';
-
-import 'package:lawlink/features/chat/presentation/chat_screen.dart';
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:lawlink/core/logging/app_logger.dart';
 
-const _log = AppLogger('ChatListScreen');
+import 'package:lawlink/core/theme/app_theme.dart';
+import 'package:lawlink/features/auth/presentation/providers/session_providers.dart';
+import 'package:lawlink/features/chat/domain/conversation_summary.dart';
+import 'package:lawlink/features/chat/presentation/chat_screen.dart';
+import 'package:lawlink/features/chat/presentation/providers/chat_providers.dart';
+import 'package:lawlink/shared/widgets/async_value_view.dart';
 
 class ChatListScreen
-    extends StatefulWidget {
+    extends ConsumerStatefulWidget {
 
   const ChatListScreen({
     super.key,
   });
 
   @override
-  State<ChatListScreen>
+  ConsumerState<ChatListScreen>
       createState() =>
           _ChatListScreenState();
 }
 
 class _ChatListScreenState
-    extends State<
+    extends ConsumerState<
         ChatListScreen> {
 
-  final ChatService service =
-      ChatService();
+  // The list is realtime (conversation_summaries provider), so the old
+  // 2-second polling timer that re-created the stream is gone.
 
-  Timer? refreshTimer;
-
-  @override
-  void initState() {
-
-    super.initState();
-
-    // AUTO REFRESH
-
-    refreshTimer =
-        Timer.periodic(
-
-      const Duration(
-        seconds: 2,
-      ),
-
-      (_) {
-
-        if (mounted) {
-
-          setState(() {});
-        }
-      },
-    );
-  }
-
-  @override
-  void dispose() {
-
-    refreshTimer?.cancel();
-
-    super.dispose();
-  }
-
-    String formatTime(
-      String? time,
-    ) {
-
-      if (time == null) {
-        return "";
-      }
-
-      try {
-
-        final dt =
-            DateTime.parse(
-              time,
-            );
-
-        return DateFormat(
-          'hh:mm a',
-        ).format(dt);
-
-      } catch (e) {
-
-        _log.warning('Time format error', e);
-
-        return "";
-      }
-    }
-
-  // =========================
-  // GET NAME
-  // =========================
-
-  String getName(
-
-    Map<String, dynamic> conv,
-
-    bool isClient,
-  ) {
-
-    try {
-
-      final lawyerData =
-          conv['lawyer']
-              as Map<
-                  String,
-                  dynamic>?;
-
-      final clientData =
-          conv['client']
-              as Map<
-                  String,
-                  dynamic>?;
-
-      if (isClient) {
-
-        return (lawyerData?[
-                    'name'] ??
-                "Lawyer")
-            .toString();
-
-      } else {
-
-        return (clientData?[
-                    'name'] ??
-                "Client")
-            .toString();
-      }
-
-    } catch (e) {
-
-      return "Unknown";
-    }
-  }
+  String formatTime(DateTime time) => DateFormat('hh:mm a').format(time);
 
   @override
   Widget build(
     BuildContext context,
   ) {
-
-    final user =
-        Supabase.instance.client
-            .auth.currentUser;
+    final myId = ref.watch(currentUserIdProvider) ?? '';
 
     return Scaffold(
 
@@ -202,42 +90,13 @@ class _ChatListScreenState
       // BODY
       // =========================
 
-      body: StreamBuilder<
-          List<
-              Map<String,
-                  dynamic>>>(
-        stream:
-            service.streamChats(),
+      body: AsyncValueView<List<ConversationSummary>>(
 
-        builder:
-            (
-          context,
-          snapshot,
-        ) {
+        value: ref.watch(conversationSummariesProvider),
 
-          if (snapshot
-              .hasError) {
+        onRetry: () => ref.invalidate(conversationSummariesProvider),
 
-            return Center(
-
-              child: Text(
-                "Error: ${snapshot.error}",
-              ),
-            );
-          }
-
-          if (!snapshot
-              .hasData) {
-
-            return const Center(
-
-              child:
-                  CircularProgressIndicator(),
-            );
-          }
-
-          final list =
-              snapshot.data!;
+        data: (list) {
 
           // =========================
           // EMPTY STATE
@@ -384,92 +243,21 @@ class _ChatListScreenState
                 final conv =
                     list[index];
 
-                final isClient =
-                    conv['client_id'] ==
-                        user?.id;
+                final name = conv.otherPartyName(myId);
 
-                final name =
-                    getName(
-                  conv,
-                  isClient,
-                );
+                final otherUserId = conv.otherPartyId(myId);
 
-                final otherUserId =
-                    isClient
+                final lastMessage = conv.lastMessage;
 
-                        ? (conv['lawyer_id'] ??
-                                '')
-                            .toString()
+                final lastTime = formatTime(conv.lastMessageTime);
 
-                        : (conv['client_id'] ??
-                                '')
-                            .toString();
+                final unreadCount = conv.unreadCount;
 
-                final lastMessage =
-                    (conv['last_message'] ??
-                            "No messages yet")
-                        .toString();
+                final isSeen = conv.isSeen;
 
-                final lastTime =
-                    formatTime(
-                  conv[
-                      'last_message_time'],
-                );
+                final isMyMessage = conv.lastMessageIsMine(myId);
 
-                final unreadCount =
-                    conv['unread_count'] ??
-                        0;
-
-                final isSeen =
-                    conv['is_seen'] ==
-                        true;
-
-                final lastSenderId =
-                    conv['last_sender_id']
-                        ?.toString();
-
-                final isMyMessage =
-                    lastSenderId ==
-                        user?.id;
-
-                // =========================
-                // PROFILE IMAGE
-                // =========================
-
-                final Map<
-                        String,
-                        dynamic>?
-                    lawyerData =
-                    conv['lawyer']
-                        as Map<
-                            String,
-                            dynamic>?;
-
-                final Map<
-                        String,
-                        dynamic>?
-                    clientData =
-                    conv['client']
-                        as Map<
-                            String,
-                            dynamic>?;
-
-                String? imageUrl;
-
-                if (isClient) {
-
-                  imageUrl =
-                      lawyerData?[
-                              'profile_image']
-                          ?.toString();
-
-                } else {
-
-                  imageUrl =
-                      clientData?[
-                              'profile_image']
-                          ?.toString();
-                }
+                final imageUrl = conv.otherPartyImage(myId);
 
                 return GestureDetector(
 
@@ -489,8 +277,6 @@ class _ChatListScreenState
                         ),
                       ),
                     );
-
-                    setState(() {});
                   },
 
                   child:

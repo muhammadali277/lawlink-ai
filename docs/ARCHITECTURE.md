@@ -54,13 +54,29 @@ lib/
 
 Detail screens that take objects (lawyer profile, chat thread, meeting notes) are still pushed imperatively. They get their own URLs, such as `/lawyers/:id`, once their data comes from repositories.
 
+## Data layer
+
+| Feature | Repository (`data/`) | Providers (`presentation/providers/`) | Models (`domain/`) |
+|---|---|---|---|
+| auth | `AuthRepository` | `authStateChangesProvider`, `currentUserIdProvider`, `currentProfileProvider` | `SignUpRequest` |
+| profile | `ProfileRepository` (profile, avatar upload) | — | `UserProfile`, `UserRole` |
+| appointments | `AppointmentRepository` (book/approve/cancel via RPC), `SlotRepository` | `clientAppointmentsProvider`, `lawyerAppointmentsProvider`, `mySlotsProvider` | `Appointment`, `LawyerSlot` |
+| chat | `ChatRepository` | `conversationSummariesProvider` (one query via the `conversation_summaries` view), `unreadMessageCountProvider`, `conversationMessagesProvider(id)` | `ConversationSummary`, `ChatMessage` |
+| lawyers | `LawyerRepository` (directory, profile, courts) | `verifiedLawyersProvider`, `currentLawyerProvider`, `courtsProvider` | `Lawyer`, `Court` |
+| notifications | `NotificationRepository`, `NotifyService`, `PushNotificationService` | `notificationsProvider`, `unreadNotificationCountProvider` | `AppNotification` |
+| meeting_notes | `MeetingNotesRepository` | — | `MeetingNote` |
+| admin | `AdminRepository` | `adminLawyersProvider` | uses `Lawyer` |
+
+Screens render providers with `AsyncValueView`, which gives consistent loading, error and retry states. They call repositories only from event handlers (taps, submits), never in `initState` or `build`.
+
 ## Migration status (Phase 2)
 
 | Area | State |
 |---|---|
-| Folder structure, package imports | ✅ done |
-| Riverpod + go_router + guards | ✅ done |
-| Auth (login/signup/logout), session, profile | ✅ repository + providers |
-| Push notifications | ✅ injectable, platform-safe |
-| Logger, AppException, `withOpacity` → `withValues` | ✅ done |
-| Appointments, chat, lawyers, notifications, meeting notes, admin, profile edit | ⏳ Phase 2 · Part B: services → repositories + typed models, remove remaining `Supabase.instance` from screens |
+| Folder structure, package imports | ✅ |
+| Riverpod + go_router + guards | ✅ |
+| Repositories + typed models for every feature | ✅ |
+| No `Supabase.instance` / `.from()` in `presentation/` or `shared/` | ✅ |
+| Chat list in one query (`conversation_summaries`), no polling | ✅ |
+| Logger, AppException, `withOpacity` → `withValues` | ✅ |
+| URL routes for detail screens (`/lawyers/:id`, `/chats/:id`, …) | ⏳ Phase 4 |
