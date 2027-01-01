@@ -27,6 +27,14 @@ final unreadMessageCountProvider = Provider<int>((ref) {
   return summaries.fold(0, (sum, c) => sum + c.unreadCount);
 });
 
+/// Header data of one conversation (`/chats/:conversationId`): who the
+/// other party is. Null when the id is unknown or not the caller's.
+final conversationSummaryProvider = FutureProvider.autoDispose
+    .family<ConversationSummary?, String>(
+      (ref, id) =>
+          ref.watch(chatRepositoryProvider).fetchConversationSummary(id),
+    );
+
 /// Messages of one conversation, oldest → newest, newest page first.
 /// Auto-disposed when the chat closes (which also closes its channel).
 final conversationMessagesProvider = AsyncNotifierProvider.autoDispose

@@ -186,12 +186,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             // =========================
             // SIGNUP REDIRECT
             // =========================
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            // Wrap (not Row) so the prompt and button flow onto two lines on
+            // narrow screens or with large text instead of overflowing.
+            Wrap(
+              alignment: WrapAlignment.center,
+
+              crossAxisAlignment: WrapCrossAlignment.center,
 
               children: [
                 const Text(
                   "Don't have an account?",
+                  textAlign: TextAlign.center,
 
                   style: TextStyle(color: Color(0xFF64748B), fontSize: 15),
                 ),

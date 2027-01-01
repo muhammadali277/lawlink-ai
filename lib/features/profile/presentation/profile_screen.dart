@@ -6,7 +6,9 @@ import 'package:lawlink/features/auth/data/auth_repository.dart';
 import 'package:lawlink/features/auth/presentation/providers/session_providers.dart';
 import 'package:lawlink/features/lawyers/presentation/providers/lawyer_providers.dart';
 
-import 'package:lawlink/features/profile/presentation/edit_profile_screen.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:lawlink/app/routes.dart';
 
 import 'package:lawlink/features/profile/presentation/widgets/profile_header_card.dart';
 import 'package:lawlink/features/profile/presentation/widgets/profile_action_tile.dart';
@@ -128,12 +130,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           iconColor: const Color(0xFF1E3A8A),
 
                           onTap: () async {
-                            final updated = await Navigator.push(
-                              context,
-
-                              MaterialPageRoute(
-                                builder: (_) => const EditProfileScreen(),
-                              ),
+                            final updated = await context.push<bool>(
+                              AppRoutes.editProfile,
                             );
 
                             // Runs in a tap callback (not during build), so

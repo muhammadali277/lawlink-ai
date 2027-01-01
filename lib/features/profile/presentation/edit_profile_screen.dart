@@ -3,11 +3,14 @@ import 'dart:typed_data';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'package:lawlink/app/routes.dart';
 import 'package:lawlink/core/errors/app_exception.dart';
 import 'package:lawlink/features/auth/presentation/providers/session_providers.dart';
 import 'package:lawlink/features/profile/data/profile_repository.dart';
+import 'package:lawlink/shared/widgets/app_back_button.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -118,7 +121,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Profile Updated Successfully')),
       );
-      Navigator.pop(context, true);
+      // Opened from the profile tab → return "updated"; opened directly from
+      // a link → there is nothing to pop, so go home instead.
+      if (context.canPop()) {
+        context.pop(true);
+      } else {
+        context.go(AppRoutes.splash);
+      }
     } on AppException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -134,7 +143,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F7FB),
 
-      appBar: AppBar(title: const Text("Edit Profile")),
+      appBar: AppBar(
+        leading: const AppBackButton(fallbackLocation: AppRoutes.splash),
+        title: const Text("Edit Profile"),
+      ),
 
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),

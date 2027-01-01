@@ -2,553 +2,225 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import 'package:lawlink/app/routes.dart';
 import 'package:lawlink/core/errors/app_exception.dart';
-import 'package:lawlink/core/logging/app_logger.dart';
+import 'package:lawlink/core/pagination/paginated.dart';
+import 'package:lawlink/core/theme/app_theme.dart';
 import 'package:lawlink/features/auth/presentation/providers/session_providers.dart';
 import 'package:lawlink/features/chat/data/chat_repository.dart';
 import 'package:lawlink/features/chat/domain/chat_message.dart';
+import 'package:lawlink/features/chat/domain/conversation_summary.dart';
 import 'package:lawlink/features/chat/presentation/providers/chat_providers.dart';
-import 'package:lawlink/features/profile/data/profile_repository.dart';
-import 'package:lawlink/core/pagination/paginated.dart';
-import 'package:lawlink/shared/widgets/app_avatar.dart';
+import 'package:lawlink/features/chat/presentation/widgets/chat_header_title.dart';
+import 'package:lawlink/features/chat/presentation/widgets/chat_input_bar.dart';
+import 'package:lawlink/features/chat/presentation/widgets/load_earlier_messages.dart';
+import 'package:lawlink/features/chat/presentation/widgets/message_bubble.dart';
+import 'package:lawlink/shared/widgets/app_back_button.dart';
 import 'package:lawlink/shared/widgets/async_value_view.dart';
-import 'package:lawlink/shared/widgets/pagination.dart';
+import 'package:lawlink/shared/widgets/not_found_view.dart';
 
-const _log = AppLogger('ChatScreen');
+/// `/chats/:conversationId` — one conversation, loaded by id.
+class ChatScreen extends ConsumerWidget {
+  const ChatScreen({super.key, required this.conversationId});
 
-class ChatScreen extends ConsumerStatefulWidget {
-  final String lawyerId;
-
-  const ChatScreen({super.key, required this.lawyerId});
+  final String conversationId;
 
   @override
-  ConsumerState<ChatScreen> createState() => _ChatScreenState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final myId = ref.watch(currentUserIdProvider);
+    final async = ref.watch(conversationSummaryProvider(conversationId));
+
+    return async.when(
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (e, _) => Scaffold(
+        appBar: AppBar(),
+        body: ErrorView(
+          message: AppException.from(e).message,
+          onRetry: () =>
+              ref.invalidate(conversationSummaryProvider(conversationId)),
+        ),
+      ),
+      data: (ConversationSummary? summary) {
+        if (summary == null || myId == null) {
+          return const NotFoundPage(
+            title: 'Conversation not found',
+            message: "This chat doesn't exist or isn't one of yours.",
+          );
+        }
+        return _ChatThread(summary: summary, myId: myId);
+      },
+    );
+  }
 }
 
-class _ChatScreenState extends ConsumerState<ChatScreen> {
-  ChatRepository get _chat => ref.read(chatRepositoryProvider);
+class _ChatThread extends ConsumerStatefulWidget {
+  const _ChatThread({required this.summary, required this.myId});
 
-  final TextEditingController controller = TextEditingController();
-
-  final ScrollController scrollController = ScrollController();
-
-  String? conversationId;
-
-  /// The other participant's user id (named lawyerId for historical reasons:
-  /// for a lawyer it is the client's id).
-  String get otherUserId => widget.lawyerId;
-
-  String get myId => ref.read(currentUserIdProvider) ?? '';
-
-  /// Id of the newest incoming message already marked as seen, so we only
-  /// call the server when something new arrived.
-  String? _lastMarkedMessageId;
-
-  // =========================
-  // OTHER USER INFO
-  // =========================
-
-  String otherUserName = "User";
-
-  String? otherUserImage;
-
-  bool initialScrollDone = false;
+  final ConversationSummary summary;
+  final String myId;
 
   @override
-  void initState() {
-    super.initState();
+  ConsumerState<_ChatThread> createState() => _ChatThreadState();
+}
 
-    initChat();
+class _ChatThreadState extends ConsumerState<_ChatThread> {
+  // Created once, not per message per rebuild.
+  static final _timeFormat = DateFormat('hh:mm a');
 
-    loadOtherUserInfo();
+  final _scroll = ScrollController();
+
+  /// Newest incoming message already marked as seen, so the server is only
+  /// called when something new arrives.
+  String? _lastMarkedMessageId;
+  bool _initialScrollDone = false;
+
+  ChatRepository get _chat => ref.read(chatRepositoryProvider);
+  String get _conversationId => widget.summary.id;
+  String get _otherUserId => widget.summary.otherPartyId(widget.myId);
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
   }
 
-  // =========================
-  // LOAD OTHER USER INFO
-  // =========================
-
-  Future<void> loadOtherUserInfo() async {
-    try {
-      final other = await ref
-          .read(profileRepositoryProvider)
-          .fetchProfile(otherUserId);
-      if (!mounted || other == null) return;
-      setState(() {
-        otherUserName = other.name;
-        otherUserImage = other.profileImage;
-      });
-    } on AppException catch (e) {
-      _log.warning('Load user info error', e);
-    }
-  }
-
-  // =========================
-  // INIT CHAT
-  // =========================
-
-  Future<void> initChat() async {
-    try {
-      // The router only shows this screen once the profile is loaded.
-      final isLawyer =
-          ref.read(currentProfileProvider).value?.isLawyer ?? false;
-
-      final id = await _chat.getOrCreateConversation(
-        clientId: isLawyer ? otherUserId : myId,
-        lawyerId: isLawyer ? myId : otherUserId,
-      );
-
-      if (mounted) setState(() => conversationId = id);
-    } on AppException catch (e) {
-      _log.warning('Init chat error', e);
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.message)));
-    }
-  }
-
-  /// Prepends the previous page while keeping the visible messages in place
-  /// (content added above would otherwise push them down).
-  Future<void> _loadOlderMessages() async {
-    final id = conversationId;
-    if (id == null) return;
-    final extentBefore = scrollController.hasClients
-        ? scrollController.position.maxScrollExtent
-        : 0.0;
-
-    await ref.read(conversationMessagesProvider(id).notifier).loadOlder();
-
+  void _scrollToBottom({bool animated = true}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !scrollController.hasClients) return;
-      final position = scrollController.position;
-      final added = position.maxScrollExtent - extentBefore;
+      if (!_scroll.hasClients) return;
+      final end = _scroll.position.maxScrollExtent;
+      if (animated) {
+        _scroll.animateTo(
+          end,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
+      } else {
+        _scroll.jumpTo(end);
+      }
+    });
+  }
+
+  /// Prepends the previous page while keeping the visible messages in place.
+  Future<void> _loadOlder() async {
+    final before = _scroll.hasClients ? _scroll.position.maxScrollExtent : 0.0;
+    await ref
+        .read(conversationMessagesProvider(_conversationId).notifier)
+        .loadOlder();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final position = _scroll.position;
+      final added = position.maxScrollExtent - before;
       if (added > 0) position.jumpTo(position.pixels + added);
     });
   }
 
   /// Marks incoming messages as seen after the frame (never during build).
   void _markSeenIfNeeded(List<ChatMessage> messages) {
-    final incoming = messages.where((m) => m.receiverId == myId);
+    final incoming = messages.where((m) => m.receiverId == widget.myId);
     if (incoming.isEmpty) return;
     final newest = incoming.last;
-    if (newest.id == _lastMarkedMessageId || !incoming.any((m) => !m.isSeen))
+    if (newest.id == _lastMarkedMessageId || !incoming.any((m) => !m.isSeen)) {
       return;
+    }
     _lastMarkedMessageId = newest.id;
-    final id = conversationId!;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _chat.markConversationSeen(conversationId: id, myId: myId);
+      _chat.markConversationSeen(
+        conversationId: _conversationId,
+        myId: widget.myId,
+      );
     });
   }
 
-  // =========================
-  // AUTO SCROLL
-  // =========================
-
-  void scrollToBottom({bool animated = true}) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!scrollController.hasClients) {
-        return;
+  Future<bool> _send(String text) async {
+    _scrollToBottom();
+    try {
+      await _chat.sendMessage(
+        conversationId: _conversationId,
+        senderId: widget.myId,
+        receiverId: _otherUserId,
+        text: text,
+      );
+      _scrollToBottom();
+      return true;
+    } on AppException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
       }
-
-      final position = scrollController.position.maxScrollExtent;
-
-      if (animated) {
-        scrollController.animateTo(
-          position,
-
-          duration: const Duration(milliseconds: 250),
-
-          curve: Curves.easeOut,
-        );
-      } else {
-        scrollController.jumpTo(position);
-      }
-    });
-  }
-
-  // =========================
-  // FORMAT TIME
-  // =========================
-
-  // Created once, not per message per rebuild.
-  static final _timeFormat = DateFormat('hh:mm a');
-
-  String formatTime(DateTime time) => _timeFormat.format(time);
-
-  @override
-  void dispose() {
-    controller.dispose();
-
-    scrollController.dispose();
-
-    super.dispose();
+      return false;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (conversationId == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
+    final summary = widget.summary;
+    final iAmClient = summary.isClient(widget.myId);
+    final provider = conversationMessagesProvider(_conversationId);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F7FB),
-
-      // =========================
-      // APPBAR
-      // =========================
+      backgroundColor: AppTheme.background,
       appBar: AppBar(
-        elevation: 0,
-
         scrolledUnderElevation: 0,
-
-        backgroundColor: const Color(0xFFF4F7FB),
-
-        foregroundColor: const Color(0xFF0F172A),
-
+        backgroundColor: AppTheme.background,
         titleSpacing: 0,
-
-        title: Row(
-          children: [
-            Hero(
-              tag: 'chat_${widget.lawyerId}',
-
-              child: AppAvatar(
-                imageUrl: otherUserImage,
-                radius: 24,
-                backgroundColor: const Color(0xFFDBEAFE),
-                placeholder: const Icon(Icons.person, color: Color(0xFF1E3A8A)),
-              ),
-            ),
-
-            const SizedBox(width: 14),
-
-            Expanded(
-              child: Text(
-                otherUserName,
-
-                style: const TextStyle(
-                  fontSize: 19,
-
-                  fontWeight: FontWeight.bold,
-
-                  color: Color(0xFF0F172A),
-                ),
-
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
+        leading: AppBackButton(
+          fallbackLocation: iAmClient
+              ? AppRoutes.client(ClientTab.chats)
+              : AppRoutes.lawyer(LawyerTab.chats),
+        ),
+        title: ChatHeaderTitle(
+          name: summary.otherPartyName(widget.myId),
+          imageUrl: summary.otherPartyImage(widget.myId),
+          heroTag: 'chat_$_otherUserId',
         ),
       ),
-
-      // =========================
-      // BODY
-      // =========================
       body: Column(
         children: [
-          // =========================
-          // MESSAGES
-          // =========================
-
           Expanded(
             child: AsyncValueView<Paginated<ChatMessage>>(
-              value: ref.watch(conversationMessagesProvider(conversationId!)),
-
-              data: (page) {
-                final messages = page.items;
-
-                // Row 0 is "load earlier messages" while older pages exist.
-                final headerRows = page.hasMore || page.loadMoreError != null
-                    ? 1
-                    : 0;
-
-                _markSeenIfNeeded(messages);
-
-                // =========================
-                // INITIAL SCROLL
-                // =========================
-
-                if (!initialScrollDone && messages.isNotEmpty) {
-                  initialScrollDone = true;
-
-                  scrollToBottom(animated: false);
-                }
-
-                if (messages.isEmpty) {
-                  return const Center(child: Text("No messages yet"));
-                }
-
-                return ListView.builder(
-                  controller: scrollController,
-
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-
-                    vertical: 20,
-                  ),
-
-                  itemCount: messages.length + headerRows,
-
-                  itemBuilder: (context, index) {
-                    if (index < headerRows) {
-                      return _LoadEarlierMessages(
-                        page: page,
-                        onPressed: _loadOlderMessages,
-                      );
-                    }
-
-                    final msg = messages[index - headerRows];
-
-                    final isMe = msg.senderId == myId;
-
-                    final text = msg.content;
-
-                    final time = formatTime(msg.createdAt);
-
-                    final isSeen = msg.isSeen;
-
-                    return Align(
-                      alignment: isMe
-                          ? Alignment.centerRight
-                          : Alignment.centerLeft,
-
-                      child: Container(
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.of(context).size.width * 0.74,
-                        ),
-
-                        margin: const EdgeInsets.only(bottom: 14),
-
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-
-                          vertical: 14,
-                        ),
-
-                        decoration: BoxDecoration(
-                          color: isMe ? const Color(0xFF1E3A8A) : Colors.white,
-
-                          borderRadius: BorderRadius.only(
-                            topLeft: const Radius.circular(24),
-
-                            topRight: const Radius.circular(24),
-
-                            bottomLeft: Radius.circular(isMe ? 24 : 6),
-
-                            bottomRight: Radius.circular(isMe ? 6 : 24),
-                          ),
-
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.04),
-
-                              blurRadius: 16,
-
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
-                        ),
-
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-
-                          children: [
-                            Text(
-                              text,
-
-                              style: TextStyle(
-                                fontSize: 15.5,
-
-                                height: 1.45,
-
-                                color: isMe ? Colors.white : Colors.black87,
-                              ),
-                            ),
-
-                            const SizedBox(height: 10),
-
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-
-                              children: [
-                                Text(
-                                  time,
-
-                                  style: TextStyle(
-                                    fontSize: 11,
-
-                                    color: isMe ? Colors.white70 : Colors.grey,
-                                  ),
-                                ),
-
-                                if (isMe) ...[
-                                  const SizedBox(width: 6),
-
-                                  Icon(
-                                    isSeen ? Icons.done_all : Icons.done,
-
-                                    size: 16,
-
-                                    color: isSeen
-                                        ? Colors.lightBlueAccent
-                                        : Colors.white70,
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
+              value: ref.watch(provider),
+              onRetry: () => ref.invalidate(provider),
+              data: (page) => _buildMessages(page),
             ),
           ),
-
-          // =========================
-          // INPUT AREA
-          // =========================
-          SafeArea(
-            child: Container(
-              padding: const EdgeInsets.only(
-                left: 16,
-
-                right: 16,
-
-                top: 12,
-
-                bottom: 14,
-              ),
-
-              decoration: BoxDecoration(
-                color: Colors.white,
-
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-
-                    blurRadius: 20,
-
-                    offset: const Offset(0, -4),
-                  ),
-                ],
-              ),
-
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-
-                children: [
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9),
-
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-
-                      child: TextField(
-                        controller: controller,
-
-                        minLines: 1,
-
-                        maxLines: 5,
-
-                        textCapitalization: TextCapitalization.sentences,
-
-                        decoration: const InputDecoration(
-                          hintText: "Type your message...",
-
-                          border: InputBorder.none,
-
-                          hintStyle: TextStyle(color: Color(0xFF94A3B8)),
-
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 20,
-
-                            vertical: 16,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(width: 12),
-
-                  GestureDetector(
-                    onTap: () async {
-                      final message = controller.text.trim();
-
-                      if (message.isEmpty) {
-                        return;
-                      }
-
-                      controller.clear();
-
-                      scrollToBottom();
-
-                      try {
-                        await _chat.sendMessage(
-                          conversationId: conversationId!,
-                          senderId: myId,
-                          receiverId: otherUserId,
-                          text: message,
-                        );
-
-                        scrollToBottom();
-                      } catch (e) {
-                        if (!mounted) return;
-
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text('$e')));
-                      }
-                    },
-
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF1E3A8A),
-
-                        shape: BoxShape.circle,
-                      ),
-
-                      child: const Icon(
-                        Icons.send_rounded,
-
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          ChatInputBar(onSend: _send),
         ],
       ),
     );
   }
-}
 
-/// Header row of a chat thread: loads the previous page of messages.
-class _LoadEarlierMessages extends StatelessWidget {
-  const _LoadEarlierMessages({required this.page, required this.onPressed});
+  Widget _buildMessages(Paginated<ChatMessage> page) {
+    final messages = page.items;
+    _markSeenIfNeeded(messages);
 
-  final Paginated<ChatMessage> page;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    if (page.isLoadingMore || page.loadMoreError != null) {
-      return PaginationStatus(page: page, onRetry: onPressed);
+    if (!_initialScrollDone && messages.isNotEmpty) {
+      _initialScrollDone = true;
+      _scrollToBottom(animated: false);
     }
-    return Center(
-      child: TextButton.icon(
-        onPressed: onPressed,
-        icon: const Icon(Icons.history),
-        label: const Text('Load earlier messages'),
-      ),
+    if (messages.isEmpty) {
+      return const Center(child: Text('No messages yet. Say hello!'));
+    }
+
+    // Row 0 is "load earlier messages" while older pages exist.
+    final headerRows = page.hasMore || page.loadMoreError != null ? 1 : 0;
+    return ListView.builder(
+      controller: _scroll,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      itemCount: messages.length + headerRows,
+      itemBuilder: (context, index) {
+        if (index < headerRows) {
+          return LoadEarlierMessages(page: page, onPressed: _loadOlder);
+        }
+        final message = messages[index - headerRows];
+        return MessageBubble(
+          key: ValueKey(message.id),
+          message: message,
+          isMe: message.senderId == widget.myId,
+          time: _timeFormat.format(message.createdAt),
+        );
+      },
     );
   }
 }

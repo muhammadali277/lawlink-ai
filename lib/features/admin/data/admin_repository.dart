@@ -24,6 +24,16 @@ class AdminRepository {
     return rows.map(Lawyer.fromMap).toList();
   });
 
+  /// Any lawyer by id (admins can read every row), or null if missing.
+  Future<Lawyer?> fetchLawyer(String lawyerId) => _guard(() async {
+    final row = await _client
+        .from('lawyers')
+        .select()
+        .eq('id', lawyerId)
+        .maybeSingle();
+    return row == null ? null : Lawyer.fromMap(row);
+  });
+
   /// verified_at / verified_by are stamped by the database trigger.
   Future<void> verifyLawyer(String lawyerId) => _guard(() async {
     await _client

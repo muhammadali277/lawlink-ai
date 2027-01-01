@@ -16,8 +16,8 @@ Each phase ships as one or more commits that keep `flutter analyze` at 0 errors 
 | 1 | Database as code: schema, RLS, RPCs, pgTAP | ✅ Done |
 | 2 | Architecture: feature-first, Riverpod, go_router, repositories, typed models | ✅ Done |
 | 3 | Performance: pagination, change-only realtime, image caching, derived providers | ✅ Done |
-| 4 | CI/CD and quality gates | 🚧 In progress |
-| 5 | Navigation and screen decomposition | Planned |
+| 4 | CI/CD and quality gates | ✅ Done |
+| 5 | Navigation and screen decomposition | 🚧 In review (`feat/phase-5-routes`) |
 | 6 | Reliability and observability | Planned |
 | 7 | Enterprise design system, Pakistan legal UX, accessibility, responsiveness | Planned |
 | 8 | v1.0 release and portfolio packaging | Planned |
@@ -34,7 +34,7 @@ Each phase ships as one or more commits that keep `flutter analyze` at 0 errors 
 - **2. Architecture:** `data / domain / presentation` per feature, Riverpod 3, go_router with auth and role guards, `AppLogger`, `AppException`, repositories for all Supabase access, and typed models.
 - **3. Performance:** keyset and offset pagination, change-only realtime channels, server-side unread counts, `cached_network_image` avatars decoded at display size, and derived providers instead of computing in `build()`.
 
-## 🚧 Phase 4 — CI/CD and quality gates
+## ✅ Phase 4 — CI/CD and quality gates
 
 **Goal:** no change reaches `main` without automated checks.
 
@@ -47,9 +47,20 @@ Each phase ships as one or more commits that keep `flutter analyze` at 0 errors 
 - Branch protection (ruleset) on `main` with the four required checks, plus Netlify deploy previews per PR. Steps are in [`docs/CI.md`](CI.md).
 - Edge function CORS accepts Netlify deploy-preview origins through a safe `*` pattern.
 
-## Phase 5 — Navigation and screen decomposition
+## 🚧 Phase 5 — Navigation and screen decomposition
 
 **Goal:** every screen has a URL, and no screen file is a monolith.
+
+**Delivered (in review on `feat/phase-5-routes`):**
+
+- Every detail page has an id-based route and loads its own data. Malformed ids are rejected by the router (`isUuid`); unknown or hidden ids show a not-found page.
+- `/profile/edit` was added, and `/notifications` is now pushed by URL instead of `MaterialPageRoute`.
+- Booking moved out of the lawyer profile into its own page, `/lawyers/:id/book`.
+- The four monolith screens now range from 107 to 257 lines; their parts live in `presentation/widgets/`.
+- Form state and validation moved into `SignupFormNotifier`, `BookingNotifier` and `LawyerReviewNotifier`, with unit tests.
+- New tests: router deep links, unknown ids and role guards; dashboard, signup and booking widget tests; not-found view.
+
+**Original plan:**
 
 - Replace the remaining `Navigator.push` / `MaterialPageRoute` calls (7 files) with go_router routes that take ids and load their own data:
   - `/lawyers/:id`, `/lawyers/:id/book`

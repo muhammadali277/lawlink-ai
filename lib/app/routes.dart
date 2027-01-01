@@ -21,6 +21,22 @@ abstract final class AppRoutes {
   static const adminVerifyLawyers = '/admin/verify-lawyers';
 
   static const notifications = '/notifications';
+  static const editProfile = '/profile/edit';
+
+  // ---- Detail pages: id-based, so refresh and shared links work ------------
+  // Route patterns (used by the router) and builders (used by callers).
+  static const lawyerProfilePattern = '/lawyers/:id';
+  static const lawyerBookingPattern = '/lawyers/:id/book';
+  static const chatPattern = '/chats/:conversationId';
+  static const appointmentNotesPattern = '/appointments/:id/notes';
+  static const adminLawyerPattern = '/admin/lawyers/:id';
+
+  static String lawyerProfile(String lawyerId) => '/lawyers/$lawyerId';
+  static String lawyerBooking(String lawyerId) => '/lawyers/$lawyerId/book';
+  static String chat(String conversationId) => '/chats/$conversationId';
+  static String appointmentNotes(String appointmentId) =>
+      '/appointments/$appointmentId/notes';
+  static String adminLawyer(String lawyerId) => '/admin/lawyers/$lawyerId';
 
   /// Landing page for a signed-in user.
   static String homeFor(UserRole role) => switch (role) {
@@ -34,13 +50,29 @@ abstract final class AppRoutes {
       location == login || location == signup;
 
   /// Role guard: may [role] open [location]?
+  ///
+  /// This only decides which pages a role can *reach*. What data a page can
+  /// load is enforced by RLS on the server.
   static bool isAllowed(String location, UserRole role) {
-    bool under(String prefix) =>
-        location == prefix || location.startsWith('$prefix/');
+    final path = Uri.parse(location).path;
+    final segments = path.split('/').where((s) => s.isNotEmpty).toList();
+    bool under(String prefix) => path == prefix || path.startsWith('$prefix/');
+
     if (under(admin)) return role == UserRole.admin;
     if (under(lawyerShell)) return role == UserRole.lawyer;
     if (under(clientShell)) return role == UserRole.client;
-    return true; // shared pages, e.g. /notifications
+
+    if (under('/lawyers')) {
+      // Booking is for clients; profiles are for clients and admins.
+      final isBooking = segments.length >= 3 && segments[2] == 'book';
+      return isBooking
+          ? role == UserRole.client
+          : role == UserRole.client || role == UserRole.admin;
+    }
+    if (under('/chats') || under('/appointments')) {
+      return role == UserRole.client || role == UserRole.lawyer;
+    }
+    return true; // shared pages, e.g. /notifications, /profile/edit
   }
 }
 

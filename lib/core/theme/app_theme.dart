@@ -18,6 +18,51 @@ class AppTheme {
   static const Color cardColor = Colors.white;
 
   // =========================
+  // TOKENS (interim, replaced by the Phase 7 design system)
+  // New widgets read colours from here or from Theme.of(context), never
+  // from `Colors.*` or inline hex values.
+  // =========================
+
+  /// Headings and strong text on light surfaces.
+  static const Color ink = Color(0xFF0F172A);
+
+  /// Secondary text and icons.
+  static const Color muted = Color(0xFF64748B);
+
+  /// Text and icons on [primary] / [heroGradient].
+  static const Color onPrimary = Color(0xFFFFFFFF);
+
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color surfaceMuted = Color(0xFFF8FAFC);
+
+  /// Tinted background for primary-coloured icons and chips.
+  static const Color primarySoft = Color(0xFFDBEAFE);
+
+  static const Color border = Color(0xFFE2E8F0);
+
+  static const Color success = Color(0xFF16A34A);
+  static const Color warning = Color(0xFFD97706);
+  static const Color danger = Color(0xFFDC2626);
+
+  /// Soft card shadow colour (black at ~4%).
+  static const Color shadow = Color(0x0A000000);
+
+  static const LinearGradient heroGradient = LinearGradient(
+    colors: [ink, primary],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const List<BoxShadow> cardShadow = [
+    BoxShadow(color: shadow, blurRadius: 16, offset: Offset(0, 8)),
+  ];
+
+  // Dark auth screens (login / signup).
+  static const Color authPanel = Color(0xFF020617);
+  static const Color authText = Color(0xFFCBD5E1);
+  static const Color authHint = Color(0xFF94A3B8);
+
+  // =========================
   // LIGHT THEME
   // =========================
 

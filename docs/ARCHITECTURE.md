@@ -50,22 +50,33 @@ lib/
 | `/lawyer/{dashboard,appointments,chats,profile}` | Lawyer shell | lawyer |
 | `/lawyer/manage-slots` | Manage slots | lawyer |
 | `/admin`, `/admin/verify-lawyers` | Admin | admin |
-| `/notifications` | Notifications | any signed-in user |
+| `/notifications`, `/profile/edit` | Notifications, edit profile | any signed-in user |
+| `/lawyers/:id` | Lawyer profile | client, admin |
+| `/lawyers/:id/book` | Booking (nested under the profile) | client |
+| `/chats/:conversationId` | Chat thread | client, lawyer |
+| `/appointments/:id/notes` | Meeting notes: editor for the appointment's lawyer, read-only for its client | client, lawyer |
+| `/admin/lawyers/:id` | Review one lawyer application | admin |
 
-Detail screens that take objects (lawyer profile, chat thread, meeting notes) are still pushed imperatively. Phase 5 gives them id-based URLs such as `/lawyers/:id` (see [`ROADMAP.md`](ROADMAP.md)).
+**Detail pages are id-based.** Each takes only an id from the URL and loads its own data through a provider, so browser refresh, back/forward and shared links work on web. Build URLs with `AppRoutes.lawyerProfile(id)`, `AppRoutes.chat(id)` and so on; never push screens with `Navigator.push`/`MaterialPageRoute`.
+
+- **Bad or unknown ids.** The router checks the id is a UUID (`isUuid`) before building the page, so a malformed link shows "not found" without a query. A well-formed id that doesn't exist, or that RLS hides from the caller, makes the repository return `null`, and the page shows a `NotFoundView` with a way home.
+- **Instant first paint.** Lists may pass the row they already have as `extra` (e.g. the directory passes the `Lawyer`). The page renders it at once and still loads by id, which is the only path after a refresh.
+- **Back from a deep link.** Detail pages use `AppBackButton`, which pops when there is history and otherwise goes to a sensible parent (e.g. the chats tab).
+- **Starting a chat.** `openChatWith(context, ref, otherUserId:)` gets or creates the conversation, then navigates to `/chats/:conversationId`.
+- **Role guard.** `AppRoutes.isAllowed` decides which roles can reach each path; RLS still decides what data they see.
 
 ## Data layer
 
 | Feature | Repository (`data/`) | Providers (`presentation/providers/`) | Models (`domain/`) |
 |---|---|---|---|
-| auth | `AuthRepository` | `authStateChangesProvider`, `currentUserIdProvider`, `currentProfileProvider` | `SignUpRequest` |
+| auth | `AuthRepository` | `authStateChangesProvider`, `currentUserIdProvider`, `currentProfileProvider`, `signupFormProvider` (signup form) | `SignUpRequest`, `SignupValidators` |
 | profile | `ProfileRepository` (profile, avatar upload) | — | `UserProfile`, `UserRole` |
-| appointments | `AppointmentRepository` (book/approve/cancel via RPC), `SlotRepository` | `clientAppointmentsProvider`, `lawyerAppointmentsProvider`, `mySlotsProvider` | `Appointment`, `LawyerSlot` |
-| chat | `ChatRepository` | `conversationSummariesProvider` (one query via the `conversation_summaries` view), `unreadMessageCountProvider` (derived), `conversationMessagesProvider(id)` (paginated) | `ConversationSummary`, `ChatMessage` |
-| lawyers | `LawyerRepository` (directory, profile, courts) | `lawyerFiltersProvider`, `lawyerDirectoryProvider` (paginated), `currentLawyerProvider`, `courtsProvider` | `Lawyer`, `Court` |
+| appointments | `AppointmentRepository` (book/approve/cancel via RPC), `SlotRepository` | `clientAppointmentsProvider`, `lawyerAppointmentsProvider`, `mySlotsProvider`, `appointmentByIdProvider(id)`, `bookingProvider(lawyerId)` (booking form) | `Appointment`, `LawyerSlot`, `MeetingType` |
+| chat | `ChatRepository` | `conversationSummariesProvider` (one query via the `conversation_summaries` view), `conversationSummaryProvider(id)`, `unreadMessageCountProvider` (derived), `conversationMessagesProvider(id)` (paginated) | `ConversationSummary`, `ChatMessage` |
+| lawyers | `LawyerRepository` (directory, profile, courts) | `lawyerFiltersProvider`, `lawyerDirectoryProvider` (paginated), `lawyerProfileProvider(id)`, `lawyerCourtsProvider(id)`, `currentLawyerProvider`, `courtsProvider` | `Lawyer`, `Court`, `CourtCatalog` |
 | notifications | `NotificationRepository`, `NotifyService`, `PushNotificationService` | `notificationsProvider` (paginated), `unreadNotificationCountProvider` (server count) | `AppNotification` |
 | meeting_notes | `MeetingNotesRepository` | — | `MeetingNote` |
-| admin | `AdminRepository` | `adminLawyersProvider` | uses `Lawyer` |
+| admin | `AdminRepository` | `adminLawyersProvider`, `adminLawyerProvider(id)`, `lawyerReviewProvider(id)` (verify/reject) | uses `Lawyer` |
 
 Screens render providers with `AsyncValueView`, which gives consistent loading, error and retry states. They call repositories only from event handlers (taps, submits), never in `initState` or `build`.
 
@@ -110,6 +121,11 @@ These rules apply to new code now, so later phases plug in without rewrites.
 - **Billing is its own feature.** It lives in `features/billing/{data,domain,presentation}` plus `supabase/functions/billing-*`. Payment providers sit behind a `PaymentGateway` adapter. Webhooks (signature-verified, idempotent) are the only writers of subscription status.
 - **Money and time.** Amounts are integer minor units plus an ISO currency (`PKR`, `USD`), never `double`. Periods and expiry are `timestamptz` in UTC; the UI shows Pakistan time.
 
+## Forms and screen size (Phase 5)
+
+- **Form state lives in notifiers.** Widgets keep only text controllers and focus; choices, validation and submission live in a notifier that tests can drive without a UI: `SignupFormNotifier` (+ `SignupValidators`), `BookingNotifier`, `LawyerReviewNotifier`. Field validators are plain static functions, used both by `TextFormField.validator` and again on submit.
+- **Screens compose, widgets render.** A screen file wires providers and navigation; visual pieces live in the feature's `presentation/widgets/`. Aim for files under ~400 lines.
+
 ## Quality gates
 
 CI ([`docs/CI.md`](CI.md)) blocks merges to `main` unless formatting, analysis (no warnings), Flutter tests, pgTAP database tests, edge-function checks and the web build all pass.
@@ -128,6 +144,8 @@ CI ([`docs/CI.md`](CI.md)) blocks merges to `main` unless formatting, analysis (
 | Image caching (`AppAvatar`, `AppNetworkImage`) | ✅ Phase 3 |
 | Derived providers, no work in `build()` | ✅ Phase 3 |
 | CI quality gates (format, analyze, tests, pgTAP, edge functions, web build) | ✅ Phase 4 |
-| URL routes for detail screens (`/lawyers/:id`, `/chats/:id`, …) | ⏳ Phase 5 |
+| Id-based routes for detail pages, deep links, not-found states | ✅ Phase 5 |
+| Large screens split into widgets; form state and validation in notifiers | ✅ Phase 5 |
+| Router, screen and form tests | ✅ Phase 5 |
 | Design tokens, shared UI components, responsive layouts, a11y | ⏳ Phase 7 |
 | Organizations, entitlements, billing | ⏳ Phases 9–10 |

@@ -63,4 +63,18 @@ void main() {
     expect(m.isSeen, isTrue);
     expect(m.createdAt.toUtc(), DateTime.utc(2026, 12, 9, 10));
   });
+
+  group('ChatMessage.validateDraft', () {
+    test('normal and blank drafts are not errors', () {
+      expect(ChatMessage.validateDraft('Assalam o Alaikum'), isNull);
+      expect(ChatMessage.validateDraft('   '), isNull);
+    });
+
+    test('overlong drafts are refused', () {
+      expect(
+        ChatMessage.validateDraft('x' * (ChatMessage.maxLength + 1)),
+        isNotNull,
+      );
+    });
+  });
 }
