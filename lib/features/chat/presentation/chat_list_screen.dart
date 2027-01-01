@@ -5,7 +5,9 @@ import 'package:intl/intl.dart';
 import 'package:lawlink/core/theme/app_theme.dart';
 import 'package:lawlink/features/auth/presentation/providers/session_providers.dart';
 import 'package:lawlink/features/chat/domain/conversation_summary.dart';
-import 'package:lawlink/features/chat/presentation/chat_screen.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:lawlink/app/routes.dart';
 import 'package:lawlink/features/chat/presentation/providers/chat_providers.dart';
 import 'package:lawlink/shared/widgets/async_value_view.dart';
 import 'package:lawlink/shared/widgets/app_avatar.dart';
@@ -173,15 +175,7 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
                 final imageUrl = conv.otherPartyImage(myId);
 
                 return GestureDetector(
-                  onTap: () async {
-                    await Navigator.push(
-                      context,
-
-                      MaterialPageRoute(
-                        builder: (_) => ChatScreen(lawyerId: otherUserId),
-                      ),
-                    );
-                  },
+                  onTap: () => context.push(AppRoutes.chat(conv.id)),
 
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 220),

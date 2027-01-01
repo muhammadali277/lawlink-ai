@@ -20,6 +20,15 @@ class ChatMessage {
   final bool isSeen;
   final DateTime createdAt;
 
+  /// Longest message the composer accepts.
+  static const maxLength = 2000;
+
+  /// Why [draft] cannot be sent, or null when it can. Blank drafts are not
+  /// errors: the composer simply ignores them.
+  static String? validateDraft(String draft) => draft.trim().length > maxLength
+      ? 'Messages can be at most $maxLength characters.'
+      : null;
+
   factory ChatMessage.fromMap(Map<String, dynamic> map) => ChatMessage(
     id: map['id'] as String,
     conversationId: map['conversation_id'] as String,

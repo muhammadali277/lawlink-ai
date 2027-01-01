@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import 'package:lawlink/app/routes.dart';
+import 'package:lawlink/shared/widgets/app_back_button.dart';
 import 'package:lawlink/features/meeting_notes/domain/meeting_note.dart';
 import 'package:lawlink/core/errors/app_exception.dart';
 import 'package:lawlink/features/appointments/data/appointment_repository.dart';
@@ -249,6 +251,10 @@ class _ClientMeetingNotesScreenState
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FB),
       appBar: AppBar(
+        // Works after a refresh or from a notification link as well.
+        leading: AppBackButton(
+          fallbackLocation: AppRoutes.client(ClientTab.appointments),
+        ),
         elevation: 0,
         scrolledUnderElevation: 0,
         backgroundColor: Colors.white,

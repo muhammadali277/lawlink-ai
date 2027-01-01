@@ -18,9 +18,9 @@ import 'package:lawlink/features/notifications/presentation/widgets/notification
 
 import 'package:lawlink/shared/widgets/navigation/app_drawer.dart';
 
-import 'package:lawlink/features/notifications/presentation/notification_screen.dart';
+import 'package:go_router/go_router.dart';
 
-import 'package:lawlink/features/lawyers/presentation/lawyer_detail_screen.dart';
+import 'package:lawlink/app/routes.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -200,15 +200,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
 
                         child: NotificationBadgeIcon(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-
-                              MaterialPageRoute(
-                                builder: (_) => const NotificationScreen(),
-                              ),
-                            );
-                          },
+                          onTap: () => context.push(AppRoutes.notifications),
                         ),
                       ),
                     ],
@@ -393,17 +385,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   return LawyerDiscoveryCard(
                                     lawyer: lawyer,
 
-                                    onTap: () {
-                                      Navigator.push(
-                                        context,
-
-                                        MaterialPageRoute(
-                                          builder: (_) => LawyerDetailScreen(
-                                            lawyer: lawyer,
-                                          ),
-                                        ),
-                                      );
-                                    },
+                                    onTap: () => context.push(
+                                      AppRoutes.lawyerProfile(lawyer.id),
+                                      extra: lawyer,
+                                    ),
                                   );
                                 }).toList(),
                               ),

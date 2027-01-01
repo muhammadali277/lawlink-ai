@@ -10,7 +10,11 @@ import 'package:lawlink/features/notifications/data/notify_service.dart';
 
 /// A client that is never used for network calls; it only satisfies the
 /// repository constructors.
-final _unusedClient = SupabaseClient('http://localhost:54321', 'test-anon-key');
+final _unusedClient = SupabaseClient(
+  'http://localhost:54321',
+  'test-anon-key',
+  authOptions: const AuthClientOptions(autoRefreshToken: false),
+);
 
 class _FakeAppointmentRepository extends AppointmentRepository {
   _FakeAppointmentRepository(this._items)

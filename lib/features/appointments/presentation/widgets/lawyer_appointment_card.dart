@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:lawlink/features/appointments/domain/appointment.dart';
 import 'package:lawlink/features/appointments/presentation/widgets/appointment_status_chip.dart';
 import 'package:lawlink/features/appointments/presentation/widgets/appointment_info_row.dart';
-import 'package:lawlink/features/meeting_notes/presentation/meeting_notes_screen.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:lawlink/app/routes.dart';
 import 'package:lawlink/shared/widgets/app_avatar.dart';
 
 class LawyerAppointmentCard extends StatelessWidget {
@@ -389,15 +391,12 @@ class LawyerAppointmentCard extends StatelessWidget {
                     ),
                   ),
                   onPressed: () {
+                    // Close the details sheet, then open the notes page.
+                    // The router is read first: the sheet's context is gone
+                    // once it is popped.
+                    final router = GoRouter.of(context);
                     Navigator.pop(context);
-
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            MeetingNotesScreen(appointmentId: appointment.id),
-                      ),
-                    );
+                    router.push(AppRoutes.appointmentNotes(appointment.id));
                   },
                 ),
               ),

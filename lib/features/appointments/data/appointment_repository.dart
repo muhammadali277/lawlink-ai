@@ -51,6 +51,17 @@ class AppointmentRepository {
       .map(_toAppointments)
       .handleError(_rethrowAsAppException);
 
+  /// The appointment, or null when it does not exist or the caller is not
+  /// one of its two parties (RLS hides it).
+  Future<Appointment?> findAppointment(String id) => _guard(() async {
+    final row = await _client
+        .from('appointments')
+        .select()
+        .eq('id', id)
+        .maybeSingle();
+    return row == null ? null : Appointment.fromMap(row);
+  });
+
   Future<Appointment> fetchAppointment(String id) => _guard(() async {
     final row = await _client
         .from('appointments')

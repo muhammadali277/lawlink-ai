@@ -5,17 +5,29 @@ import 'package:go_router/go_router.dart';
 import 'package:lawlink/app/not_found_screen.dart';
 import 'package:lawlink/app/routes.dart';
 import 'package:lawlink/core/navigation/app_keys.dart';
+import 'package:lawlink/core/utils/ids.dart';
 import 'package:lawlink/features/admin/presentation/admin_dashboard.dart';
+import 'package:lawlink/features/admin/presentation/admin_lawyer_review_screen.dart';
 import 'package:lawlink/features/admin/presentation/verify_lawyers_screen.dart';
+import 'package:lawlink/features/appointments/presentation/booking_screen.dart';
 import 'package:lawlink/features/appointments/presentation/manage_slots_screen.dart';
 import 'package:lawlink/features/auth/presentation/account_problem_screen.dart';
 import 'package:lawlink/features/auth/presentation/login_screen.dart';
 import 'package:lawlink/features/auth/presentation/providers/session_providers.dart';
 import 'package:lawlink/features/auth/presentation/signup_screen.dart';
 import 'package:lawlink/features/auth/presentation/splash_screen.dart';
+import 'package:lawlink/features/chat/presentation/chat_screen.dart';
+import 'package:lawlink/features/lawyers/domain/lawyer.dart';
+import 'package:lawlink/features/lawyers/presentation/lawyer_detail_screen.dart';
+import 'package:lawlink/features/meeting_notes/presentation/appointment_notes_page.dart';
 import 'package:lawlink/features/notifications/presentation/notification_screen.dart';
+import 'package:lawlink/features/profile/presentation/edit_profile_screen.dart';
 import 'package:lawlink/features/shell/presentation/client_main_screen.dart';
 import 'package:lawlink/features/shell/presentation/lawyer_main_screen.dart';
+
+/// Where the app starts when the platform gives no URL (mobile cold start).
+/// Tests override it to open a deep link directly.
+final initialLocationProvider = Provider<String>((ref) => AppRoutes.splash);
 
 /// App-wide router with URL-based routes and auth/role guards.
 ///
@@ -26,7 +38,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   final router = GoRouter(
     navigatorKey: navigatorKey,
-    initialLocation: AppRoutes.splash,
+    initialLocation: ref.read(initialLocationProvider),
     refreshListenable: refresh,
     redirect: (context, state) => _guard(ref, state),
     errorBuilder: (context, state) => const NotFoundScreen(),
@@ -84,11 +96,58 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.adminVerifyLawyers,
         builder: (_, __) => const VerifyLawyersScreen(),
       ),
+      GoRoute(
+        path: AppRoutes.adminLawyerPattern,
+        builder: (_, state) =>
+            _withId(state, 'id', (id) => AdminLawyerReviewScreen(lawyerId: id)),
+      ),
+
+      // ---- Detail pages (id-based deep links) ------------------------------
+      GoRoute(
+        path: AppRoutes.lawyerProfilePattern,
+        builder: (_, state) => _withId(
+          state,
+          'id',
+          (id) => LawyerDetailScreen(
+            lawyerId: id,
+            // Passed by the directory so the page renders instantly; after a
+            // refresh or from a shared link it is null and the page loads.
+            initial: state.extra is Lawyer ? state.extra as Lawyer : null,
+          ),
+        ),
+        routes: [
+          GoRoute(
+            path: 'book',
+            builder: (_, state) =>
+                _withId(state, 'id', (id) => LawyerBookingScreen(lawyerId: id)),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: AppRoutes.chatPattern,
+        builder: (_, state) => _withId(
+          state,
+          'conversationId',
+          (id) => ChatScreen(conversationId: id),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.appointmentNotesPattern,
+        builder: (_, state) => _withId(
+          state,
+          'id',
+          (id) => AppointmentNotesPage(appointmentId: id),
+        ),
+      ),
 
       // ---- Shared -----------------------------------------------------------
       GoRoute(
         path: AppRoutes.notifications,
         builder: (_, __) => const NotificationScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.editProfile,
+        builder: (_, __) => const EditProfileScreen(),
       ),
     ],
   );
@@ -99,6 +158,17 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
+
+/// Builds a detail page only for a well-formed id; anything else (typos,
+/// tampered links) shows "not found" without querying the database.
+Widget _withId(
+  GoRouterState state,
+  String param,
+  Widget Function(String id) page,
+) {
+  final id = state.pathParameters[param];
+  return isUuid(id) ? page(id!) : const NotFoundScreen();
+}
 
 /// Decides where the user may be. Returns null to stay, or a new location.
 String? _guard(Ref ref, GoRouterState state) {

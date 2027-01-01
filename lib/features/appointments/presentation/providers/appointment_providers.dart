@@ -31,6 +31,13 @@ final mySlotsProvider = StreamProvider<List<LawyerSlot>>((ref) {
   return ref.watch(slotRepositoryProvider).watchSlots(userId);
 });
 
+/// One appointment by id (`/appointments/:id/notes`); null when missing or
+/// not visible to the signed-in user.
+final appointmentByIdProvider = FutureProvider.autoDispose
+    .family<Appointment?, String>(
+      (ref, id) => ref.watch(appointmentRepositoryProvider).findAppointment(id),
+    );
+
 /// Status counts of the signed-in lawyer's appointments. Computed once per
 /// data change instead of on every rebuild of every widget that shows them.
 final lawyerAppointmentCountsProvider = Provider<AppointmentCounts>((ref) {

@@ -9,6 +9,14 @@ abstract final class AppointmentStatus {
   static const completed = 'completed';
 }
 
+/// Values of `appointments.meeting_type`.
+abstract final class MeetingType {
+  static const online = 'online';
+  static const office = 'office';
+
+  static const values = [online, office];
+}
+
 /// Typed row of `public.appointments`.
 ///
 /// Name/image fields are display copies maintained server-side by the

@@ -67,6 +67,18 @@ class ChatRepository {
         return rows.map(ConversationSummary.fromMap).toList();
       });
 
+  /// One conversation with both parties' display data, or null when it does
+  /// not exist or the caller is not part of it (RLS).
+  Future<ConversationSummary?> fetchConversationSummary(String id) =>
+      _guard(() async {
+        final row = await _client
+            .from('conversation_summaries')
+            .select()
+            .eq('id', id)
+            .maybeSingle();
+        return row == null ? null : ConversationSummary.fromMap(row);
+      });
+
   /// Live chat list. Re-queries the view (debounced) when a conversation
   /// changes or a message addressed to [myId] is inserted / marked seen.
   /// Uses change-only realtime channels, so no table snapshots are

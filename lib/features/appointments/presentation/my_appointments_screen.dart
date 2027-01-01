@@ -7,8 +7,10 @@ import 'package:lawlink/features/appointments/presentation/providers/appointment
 import 'package:lawlink/shared/widgets/async_value_view.dart';
 
 import 'package:lawlink/core/theme/app_theme.dart';
-import 'package:lawlink/features/chat/presentation/chat_screen.dart';
-import 'package:lawlink/features/meeting_notes/presentation/client_meeting_notes_screen.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:lawlink/app/routes.dart';
+import 'package:lawlink/features/chat/presentation/open_chat.dart';
 import 'package:lawlink/shared/widgets/app_avatar.dart';
 
 class MyAppointmentsScreen extends ConsumerStatefulWidget {
@@ -266,15 +268,11 @@ class _MyAppointmentsScreenState extends ConsumerState<MyAppointmentsScreen>
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
 
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-
-                          MaterialPageRoute(
-                            builder: (_) => ChatScreen(lawyerId: appt.lawyerId),
-                          ),
-                        );
-                      },
+                      onPressed: () => openChatWith(
+                        context,
+                        ref,
+                        otherUserId: appt.lawyerId,
+                      ),
 
                       icon: const Icon(
                         Icons.chat_bubble_outline,
@@ -306,16 +304,8 @@ class _MyAppointmentsScreenState extends ConsumerState<MyAppointmentsScreen>
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => ClientMeetingNotesScreen(
-                              appointmentId: appt.id,
-                            ),
-                          ),
-                        );
-                      },
+                      onPressed: () =>
+                          context.push(AppRoutes.appointmentNotes(appt.id)),
                       icon: const Icon(Icons.notes, color: AppTheme.primary),
                       label: const Text(
                         "View Meeting Notes",

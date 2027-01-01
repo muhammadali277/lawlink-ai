@@ -96,3 +96,18 @@ final currentLawyerProvider = FutureProvider<Lawyer?>((ref) async {
 final courtsProvider = FutureProvider<List<Court>>(
   (ref) => ref.watch(lawyerRepositoryProvider).fetchAllCourts(),
 );
+
+/// One lawyer's profile by id, for `/lawyers/:id` and the booking page.
+/// Null when the id does not exist or RLS hides it from the caller.
+final lawyerProfileProvider = FutureProvider.autoDispose
+    .family<Lawyer?, String>(
+      (ref, lawyerId) =>
+          ref.watch(lawyerRepositoryProvider).fetchLawyer(lawyerId),
+    );
+
+/// Courts a lawyer practises in (profile page and admin review).
+final lawyerCourtsProvider = FutureProvider.autoDispose
+    .family<List<Court>, String>(
+      (ref, lawyerId) =>
+          ref.watch(lawyerRepositoryProvider).fetchCourtsForLawyer(lawyerId),
+    );
